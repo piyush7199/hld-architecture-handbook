@@ -28,7 +28,7 @@ These are the theoretical laws and constraints that govern all distributed syste
 | File | Concept | Why It Matters |
 |---|---|---|
 | [1.1.1](./1.1.1-cap-theorem.md) | CAP Theorem | Which operations can still complete during a network split? |
-| [1.1.2](./1.1.2-latency-throughput-scale.md) · [Quick](./1.1.2-latency-throughput-scale.md#quick-reference) | Latency, Throughput, Scaling | How much work can the system finish within its latency target? |
+| [1.1.2](./1.1.2-latency-throughput-scale.md) | Latency, Throughput, Scaling | How much work can the system finish within its latency target? |
 | [1.1.3](./1.1.3-availability-reliability.md) | Availability and Reliability | The "nines" (99.9%, 99.99%) and what they mean operationally |
 | [1.1.4](./1.1.4-data-consistency-models.md) | Data Consistency Models | Strong vs eventual vs causal — when each is appropriate |
 | [1.1.5](./1.1.5-back-of-envelope-calculations.md) | Back-of-Envelope Calculations | The skill that makes or breaks system design interviews |

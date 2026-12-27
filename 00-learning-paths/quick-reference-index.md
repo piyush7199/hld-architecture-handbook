@@ -224,7 +224,7 @@
 | Concept | File |
 |---|---|
 | CAP Theorem | [1.1.1](../01-principles/1.1.1-cap-theorem.md) |
-| Latency, Throughput, Scaling | [1.1.2](../01-principles/1.1.2-latency-throughput-scale.md) · [Quick](../01-principles/1.1.2-latency-throughput-scale.md#quick-reference) |
+| Latency, Throughput, Scaling | [1.1.2](../01-principles/1.1.2-latency-throughput-scale.md) |
 | Availability and Reliability | [1.1.3](../01-principles/1.1.3-availability-reliability.md) |
 | Data Consistency Models | [1.1.4](../01-principles/1.1.4-data-consistency-models.md) |
 | Back-of-Envelope Calculations | [1.1.5](../01-principles/1.1.5-back-of-envelope-calculations.md) |
