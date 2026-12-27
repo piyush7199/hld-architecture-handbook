@@ -27,8 +27,8 @@ These are the theoretical laws and constraints that govern all distributed syste
 
 | File | Concept | Why It Matters |
 |---|---|---|
-| [1.1.1](./1.1.1-cap-theorem.md) · [Quick](./1.1.1-cap-theorem-quick.md) | CAP Theorem | Which operations can still complete during a network split? |
-| [1.1.2](./1.1.2-latency-throughput-scale.md) | Latency, Throughput, Scaling | The engineering cost function — what you're optimizing for |
+| [1.1.1](./1.1.1-cap-theorem.md) · [Quick](./1.1.1-cap-theorem.md#quick-reference) | CAP Theorem | Which operations can still complete during a network split? |
+| [1.1.2](./1.1.2-latency-throughput-scale.md) · [Quick](./1.1.2-latency-throughput-scale.md#quick-reference) | Latency, Throughput, Scaling | How much work can the system finish within its latency target? |
 | [1.1.3](./1.1.3-availability-reliability.md) | Availability and Reliability | The "nines" (99.9%, 99.99%) and what they mean operationally |
 | [1.1.4](./1.1.4-data-consistency-models.md) | Data Consistency Models | Strong vs eventual vs causal — when each is appropriate |
 | [1.1.5](./1.1.5-back-of-envelope-calculations.md) | Back-of-Envelope Calculations | The skill that makes or breaks system design interviews |
@@ -96,15 +96,11 @@ Architecture Styles (1.2.1)
 
 ---
 
-## File Format: Deep and Quick Versions
+## How to Use the Guides
 
-Each principle has two files:
-- `1.x.y-topic-name.md` — **Full chapter** with explanations, diagrams, examples, and a worked design challenge
-- `1.x.y-topic-name-quick.md` — **Quick reference** with a summary, decision guide, and interview questions
+For **1.1.1 and 1.1.2**, use the **Quick** link in the table to jump to the summary. Continue down the same page for diagrams, examples, interview questions, and a worked design challenge.
 
-**For interview prep:** Read the quick file first. If a topic comes up in an interview, the quick file gives you everything you need in 5 minutes.
-
-**For deep understanding:** Read the full file for complete context, Mermaid diagrams, and worked design challenges.
+The remaining principles still have a separate `-quick.md` file beside each full chapter.
 
 ---
 
