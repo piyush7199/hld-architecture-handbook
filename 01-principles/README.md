@@ -27,7 +27,7 @@ These are the theoretical laws and constraints that govern all distributed syste
 
 | File | Concept | Why It Matters |
 |---|---|---|
-| [1.1.1](./1.1.1-cap-theorem.md) · [Quick](./1.1.1-cap-theorem.md#quick-reference) | CAP Theorem | Which operations can still complete during a network split? |
+| [1.1.1](./1.1.1-cap-theorem.md) | CAP Theorem | Which operations can still complete during a network split? |
 | [1.1.2](./1.1.2-latency-throughput-scale.md) · [Quick](./1.1.2-latency-throughput-scale.md#quick-reference) | Latency, Throughput, Scaling | How much work can the system finish within its latency target? |
 | [1.1.3](./1.1.3-availability-reliability.md) | Availability and Reliability | The "nines" (99.9%, 99.99%) and what they mean operationally |
 | [1.1.4](./1.1.4-data-consistency-models.md) | Data Consistency Models | Strong vs eventual vs causal — when each is appropriate |
@@ -98,9 +98,9 @@ Architecture Styles (1.2.1)
 
 ## How to Use the Guides
 
-For **1.1.1 and 1.1.2**, use the **Quick** link in the table to jump to the summary. Continue down the same page for diagrams, examples, interview questions, and a worked design challenge.
+Open a topic from the table. In a combined guide, the quick reference appears first, followed by the explanation, diagrams, interview questions, and a worked design challenge.
 
-The remaining principles still have a separate `-quick.md` file beside each full chapter.
+Topics awaiting consolidation have a separate `-quick.md` file beside the full chapter.
 
 ---
 

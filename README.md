@@ -64,7 +64,7 @@ Each completed design challenge now includes **6 comprehensive files** for compl
 
 | Topic ID | Concept |
 |---|---|
-| 1.1.1 | [CAP Theorem](01-principles/1.1.1-cap-theorem.md) · [Quick](01-principles/1.1.1-cap-theorem.md#quick-reference) |
+| 1.1.1 | [CAP Theorem](01-principles/1.1.1-cap-theorem.md) |
 | 1.1.2 | [Latency, Throughput, and Scaling](01-principles/1.1.2-latency-throughput-scale.md) · [Quick](01-principles/1.1.2-latency-throughput-scale.md#quick-reference) |
 | 1.1.3 | [Availability and Reliability](01-principles/1.1.3-availability-reliability.md) |
 | 1.1.4 | [Data Consistency Models](01-principles/1.1.4-data-consistency-models.md) |

@@ -137,9 +137,9 @@
 | Situation | Model | Go To |
 |---|---|---|
 | Transfer funds across accounts | Atomic transaction with suitable isolation to protect both balances | [Distributed transactions](../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md) |
-| Reserve the last item | Linearizable conditional update | [CAP Theorem](../01-principles/1.1.1-cap-theorem.md) · [Quick](../01-principles/1.1.1-cap-theorem.md#quick-reference) |
+| Reserve the last item | Linearizable conditional update | [CAP Theorem](../01-principles/1.1.1-cap-theorem.md) |
 | Shopping cart, user profile | Read-your-own-writes | [Consistency Models](../01-principles/1.1.4-data-consistency-models.md) |
-| Display like counts | Eventual with reconciliation | [CAP Theorem](../01-principles/1.1.1-cap-theorem.md) · [Quick](../01-principles/1.1.1-cap-theorem.md#quick-reference) |
+| Display like counts | Eventual with reconciliation | [CAP Theorem](../01-principles/1.1.1-cap-theorem.md) |
 | DNS, CDN edge | Eventual | [PACELC Theorem](../01-principles/1.1.11-pacelc-theorem-consensus.md) |
 | Collaborative editing | CRDT (conflict-free) | [Collaborative Editor Challenge](../03-challenges/3.4.6-collaborative-editor/) |
 
@@ -223,7 +223,7 @@
 
 | Concept | File |
 |---|---|
-| CAP Theorem | [1.1.1](../01-principles/1.1.1-cap-theorem.md) · [Quick](../01-principles/1.1.1-cap-theorem.md#quick-reference) |
+| CAP Theorem | [1.1.1](../01-principles/1.1.1-cap-theorem.md) |
 | Latency, Throughput, Scaling | [1.1.2](../01-principles/1.1.2-latency-throughput-scale.md) · [Quick](../01-principles/1.1.2-latency-throughput-scale.md#quick-reference) |
 | Availability and Reliability | [1.1.3](../01-principles/1.1.3-availability-reliability.md) |
 | Data Consistency Models | [1.1.4](../01-principles/1.1.4-data-consistency-models.md) |
