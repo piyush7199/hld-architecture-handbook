@@ -70,3 +70,20 @@ Each challenge directory contains:
 | **3.5.7** | **[Design Authenticator App](./3.5.7-authenticator-app/)** | Security | Time-based One-Time Password (TOTP, RFC 6238) algorithm; HMAC-SHA1 counter calculation; Clock skew tolerance. |
 | **3.5.8** | **[Design Single Sign-On (SSO) System](./3.5.8-single-sign-on-sso/)** | Identity | OAuth 2.0 Authorization Code Grant with PKCE vs. SAML 2.0; OIDC JWT token validation; Silent refresh rotation. |
 | **3.6.1** | **[Design Enterprise LLM & RAG Copilot](./3.6.1-llm-rag-copilot-system/)** | GenAI | vLLM Continuous Batching; PagedAttention KV Cache block allocation; Hybrid HNSW+BM25 Search; RBAC ACL Vector Filtering. |
+
+---
+
+### 🟣 New Challenges (Added 2025-2026)
+
+| ID | Challenge | Domain | Core Architectural Trade-offs |
+| :--- | :--- | :--- | :--- |
+| **3.7.1** | **[Design a File Storage System](./3.7.1-file-storage-system/)** | Storage | Content-addressed chunk deduplication (SHA-256); Block-level delta sync; WebSocket push vs. polling; Conflict copy resolution. |
+| **3.7.2** | **[Design a Distributed Job Scheduler](./3.7.2-job-scheduler/)** | Infrastructure | etcd leader election; DB optimistic lock claiming; At-least-once + idempotent handlers; Kafka replay vs. SQS; 1-second polling. |
+| **3.7.3** | **[Design a Fraud Detection System](./3.7.3-fraud-detection/)** | ML / Fintech | Rules engine (blocklist, velocity) + ML ensemble (GBT + NN); Redis INCR for velocity features; Allow REVIEW vs. block; Weekly retraining. |
+| **3.7.4** | **[Design a Search Engine](./3.7.4-search-engine/)** | Search | Inverted index vs. vector index; BM25 relevance scoring; Scatter-gather distributed query; Lucene segments and merging. |
+| **3.7.5** | **[Design an E-Commerce Checkout](./3.7.5-ecommerce-checkout/)** | Commerce | Saga pattern with compensating transactions; Redis DECRBY for flash sale inventory; Idempotency keys to prevent double charges. |
+| **3.7.6** | **[Design a Log Aggregation System](./3.7.6-log-aggregation/)** | Observability | Kafka buffer for reconnect storms; Elasticsearch (hot) + ClickHouse (warm) + S3 (cold); PII redaction in stream processor. |
+| **3.7.7** | **[Design an API Gateway](./3.7.7-api-gateway/)** | Infrastructure | Trie routing O(path) vs. regex O(N×path); JWT cache for 1M req/sec; Redis shared rate limit counters; Circuit breaker per upstream. |
+| **3.7.8** | **[Design a Multiplayer Game Backend](./3.7.8-multiplayer-game-backend/)** | Gaming | UDP for game state (no head-of-line blocking); Authoritative server (anti-cheat); ELO matchmaking with expanding range. |
+| **3.7.9** | **[Design an IoT Data Ingestion System](./3.7.9-iot-data-ingestion/)** | IoT | MQTT persistent connections vs. HTTP; Kafka for device reconnect storms; TimescaleDB (time-series); MQTT QoS levels. |
+| **3.7.10** | **[Design a Distributed Task Queue](./3.7.10-distributed-task-queue/)** | Infrastructure | Redis ZADD for priority+FIFO; Atomic Lua dequeue; Weighted random dequeue prevents starvation; DLQ + exponential backoff. |

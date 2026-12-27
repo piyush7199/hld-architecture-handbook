@@ -1,28 +1,36 @@
-# 💡 HLD Architecture Handbook: The Intuitive System Designer
+# HLD Architecture Handbook: System Design for Engineers
 
-## Project Goal
+## What This Is
 
-This repository, the **HLD Architecture Handbook**, is designed to be a comprehensive, self-paced learning guide for
-mastering **High-Level Design (HLD)** and large-scale system architecture. We focus on providing
-**intuitive definitions** and **in-depth explanations** of core concepts, followed by structured design challenges. The
-ultimate goal is to help you understand **the 'Why'** behind every architectural choice—the trade-offs, constraints, and
-future-proofing considerations necessary for building systems at scale.
+A comprehensive, self-paced system design resource for engineers preparing for SWE/Staff/Principal interviews at FAANG and Big Tech, and for engineers deepening their distributed systems knowledge on the job.
 
-**Audience:** Engineers with basic programming knowledge looking to transition from small-scale development to designing
-highly scalable, reliable, and performant distributed systems.
+**Focus:** Understanding the WHY behind every architectural decision — trade-offs, constraints, failure modes, and production realities.
 
-## 📁 Repository Structure
+**Updated:** December 2026. Covers modern AI/ML systems, agentic AI, and 2025-era interview topics.
 
-The content is organized into three progressive categories:
+---
 
-| Folder                                                                 | Category Name         | Focus                                                                                                                                       |
-|------------------------------------------------------------------------|-----------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| [01-principles](./01-principles)                                       | Core Principles       | Core theoretical concepts: Scale, Availability, CAP Theorem, and foundational architecture styles.                                          |
-| [02-components](./02-components)                                       | Components Deep Dive  | In-depth analysis of specialized databases, caching, sharding, messaging, and concurrency control.                                          |
-| [03-challenges](./03-challenges)                                       | Design Challenges     | Real-world design problems (e.g., URL Shortener, Twitter, E-commerce Flash Sale) applying the concepts learned in the first two categories. |
-| [system-design-reference.md](./system-design-reference.md)             | Quick Reference Guide | Latency numbers, comparison tables, formulas, and decision matrices.                                                                        |
-| [resources-and-further-reading.md](./resources-and-further-reading.md) | Learning Resources    | Books, papers, courses, blogs, and tools for continued learning.                                                                            |
-| README.md                                                              | (This File)           | The main project index and roadmap.                                                                                                         |
+## Start Here: Learning Paths
+
+| Path | Description | Time |
+|---|---|---|
+| [30-Day Interview Prep](./00-learning-paths/interview-prep-30-day.md) | Day-by-day study plan for FAANG/Big Tech system design interviews | 30 days |
+| [Staff Engineer Track](./00-learning-paths/staff-engineer-track.md) | Deep theory, production patterns, and cross-cutting concerns for L6+ growth | 15+ weeks |
+| [Quick Reference Index](./00-learning-paths/quick-reference-index.md) | Find any topic in <10 seconds — lookup by problem type | Reference |
+
+---
+
+## Repository Structure
+
+| Section | Contents | Files |
+|---|---|---|
+| [00-learning-paths](./00-learning-paths) | Structured study plans and topic index | 3 |
+| [01-principles](./01-principles) | Foundational distributed systems theory | 19 |
+| [02-components](./02-components) | Deep dives: databases, caching, messaging, AI/ML, resilience | 70+ |
+| [03-challenges](./03-challenges) | 28 real-world design problems, 6 files each | 169 |
+| [04-case-studies](./04-case-studies) | Netflix, Uber, Discord, Cloudflare, Twitter, Stripe teardowns | 7 |
+| [system-design-reference.md](./system-design-reference.md) | Latency numbers, formulas, comparison tables | 1 |
+| [resources-and-further-reading.md](./resources-and-further-reading.md) | Books, papers, courses, blogs | 1 |
 
 ### 📊 New: Comprehensive Design Challenges Structure
 
@@ -200,18 +208,34 @@ Each completed design challenge now includes **6 comprehensive files** for compl
 |---|---|---|
 | 2.7.1 | [Generative AI & LLM Inference RAG Architecture](02-components/2.7-ai-ml-systems/2.7.1-llm-inference-rag-architecture.md) | LLM serving, PagedAttention, KV Cache, RAG hybrid search, streaming tokens. |
 | 2.7.2 | [Machine Learning Feature Store](02-components/2.7-ai-ml-systems/2.7.2-machine-learning-feature-store.md) | Point-in-time joins, online/offline feature sync, Feast/Tecton. |
+| 2.7.3 | [RAG System Design](02-components/2.7-ai-ml-systems/2.7.3-rag-system-design.md) | Chunking, vector DBs, hybrid search, reranking, access control, evaluation. |
+| 2.7.4 | [LLM Fine-Tuning Systems](02-components/2.7-ai-ml-systems/2.7.4-llm-fine-tuning-systems.md) | LoRA, QLoRA, SFT, DPO, training infrastructure, evaluation, deployment. |
+| 2.7.5 | [AI Inference Serving Systems](02-components/2.7-ai-ml-systems/2.7.5-ai-inference-serving-systems.md) | vLLM, PagedAttention, continuous batching, quantization, autoscaling, cost optimization. |
+| 2.7.6 | [MLOps Pipeline Architecture](02-components/2.7-ai-ml-systems/2.7.6-mlops-pipeline-architecture.md) | Data pipelines, experiment tracking, model registry, CI/CD, drift monitoring. |
+| 2.7.7 | [Embedding and Semantic Search](02-components/2.7-ai-ml-systems/2.7.7-embedding-and-semantic-search.md) | Embedding models, HNSW, hybrid search, cross-encoder reranking, production indexing. |
+| 2.7.8 | [AI Safety and Guardrails Systems](02-components/2.7-ai-ml-systems/2.7.8-ai-safety-guardrails-systems.md) | Input/output guardrails, prompt injection defense, hallucination detection, content policy. |
+| 2.7.9 | [Multimodal AI Systems](02-components/2.7-ai-ml-systems/2.7.9-multimodal-ai-systems.md) | Vision-language models, audio processing, video understanding, multimodal RAG. |
+| 2.7.10 | [Agentic AI System Design](02-components/2.7-ai-ml-systems/2.7.10-agentic-ai-system-design.md) | ReAct, tool design, memory architecture, multi-agent orchestration, safety, observability. |
 
 ### 2.8 Resilience Engineering (Folder: [2.8-resilience-engineering](./02-components/2.8-resilience-engineering))
 
 | Topic ID | Concept | Focus |
 |---|---|---|
-| 2.8.1 | [Chaos Engineering & Resilience](02-components/2.8-resilience-engineering/2.8.1-chaos-engineering-resilience.md) | Circuit breakers, bulkhead, load shedding, cascading failure prevention, RPO/RTO. |
+| 2.8.1 | [Chaos Engineering & Resilience](02-components/2.8-resilience-engineering/2.8.1-chaos-engineering-resilience.md) | Chaos Monkey, fault injection, resilience principles, RPO/RTO. |
+| 2.8.2 | [Circuit Breaker Patterns](02-components/2.8-resilience-engineering/2.8.2-circuit-breaker-patterns.md) | States, configuration, fallback strategies, Resilience4j, service mesh integration. |
+| 2.8.3 | [Bulkhead and Isolation Patterns](02-components/2.8-resilience-engineering/2.8.3-bulkhead-and-isolation-patterns.md) | Thread pool isolation, connection pool isolation, semaphores, multi-tenant isolation. |
+| 2.8.4 | [Distributed System Failure Modes](02-components/2.8-resilience-engineering/2.8.4-distributed-system-failure-modes.md) | Crash/omission/timing/Byzantine/fail-slow failures, split-brain, clock skew, cascading failures. |
+| 2.8.5 | [Disaster Recovery and Business Continuity](02-components/2.8-resilience-engineering/2.8.5-disaster-recovery-and-business-continuity.md) | RTO/RPO, active-active vs passive, backup strategies, DR drills, failover mechanisms. |
+| 2.8.6 | [Load Shedding and Backpressure](02-components/2.8-resilience-engineering/2.8.6-load-shedding-and-backpressure.md) | Admission control, priority-based shedding, bounded queues, backpressure propagation. |
 
 ### 2.9 API & Schema Evolution (Folder: [2.9-api-schema-design](./02-components/2.9-api-schema-design))
 
 | Topic ID | Concept | Focus |
 |---|---|---|
 | 2.9.1 | [API Design & Schema Evolution](02-components/2.9-api-schema-design/2.9.1-api-design-schema-evolution.md) | Backward/forward compatibility, Protobuf/Avro schema registries, versioning strategies. |
+| 2.9.2 | [REST API Design Best Practices](02-components/2.9-api-schema-design/2.9.2-rest-api-design-best-practices.md) | Resource design, HTTP semantics, pagination, versioning, idempotency keys. |
+| 2.9.3 | [GraphQL Schema Design](02-components/2.9-api-schema-design/2.9.3-graphql-schema-design.md) | Schema design, N+1 problem, DataLoader, subscriptions, authorization, schema evolution. |
+| 2.9.4 | [gRPC and Protocol Buffers Deep Dive](02-components/2.9-api-schema-design/2.9.4-grpc-and-protobuf-deep-dive.md) | Protobuf encoding, streaming types, schema evolution rules, interceptors, service mesh. |
 
 ## 🗺️ Design Challenges Roadmap (Category 3)
 
@@ -266,8 +290,33 @@ Each completed design challenge now includes **6 comprehensive files** for compl
 | 3.5.7 | [**Design Authenticator App**](03-challenges/3.5.7-authenticator-app/) | TOTP Algorithm, Offline Operation, Device HSM, Push Auth |
 | 3.5.8 | [**Design Single Sign-On (SSO) System**](03-challenges/3.5.8-single-sign-on-sso/) | OAuth 2.0 / OIDC, SAML 2.0, JWT Tokens, Token Rotation |
 | 3.6.1 | [**Design Enterprise LLM & RAG Copilot**](03-challenges/3.6.1-llm-rag-copilot-system/) (Enterprise ChatGPT) | vLLM Serving, PagedAttention, Hybrid HNSW+BM25 Search, RBAC ACL Vector Filtering, Token Streaming |
+| 3.7.1 | [**Design a File Storage System**](03-challenges/3.7.1-file-storage-system/) (Dropbox/Google Drive) | Content-addressed chunks, block-level delta sync, WebSocket sync, conflict copy |
+| 3.7.2 | [**Design a Distributed Job Scheduler**](03-challenges/3.7.2-job-scheduler/) (Cron at scale) | etcd leader election, DB claiming, Kafka replay, exponential backoff retry |
+| 3.7.3 | [**Design a Fraud Detection System**](03-challenges/3.7.3-fraud-detection/) (Stripe Radar) | Rules + ML ensemble, velocity features in Redis, GBT + NN scoring |
+| 3.7.4 | [**Design a Search Engine**](03-challenges/3.7.4-search-engine/) (Elasticsearch-scale) | Inverted index, BM25, scatter-gather, Lucene segments |
+| 3.7.5 | [**Design an E-Commerce Checkout**](03-challenges/3.7.5-ecommerce-checkout/) (Shopify-scale) | Saga pattern, Redis flash sale inventory, idempotency |
+| 3.7.6 | [**Design a Log Aggregation System**](03-challenges/3.7.6-log-aggregation/) (ELK-scale) | Kafka buffer, Elasticsearch hot + ClickHouse warm + S3 cold |
+| 3.7.7 | [**Design an API Gateway**](03-challenges/3.7.7-api-gateway/) (Kong/Envoy-scale) | Trie routing, JWT cache, Redis rate limits, circuit breakers |
+| 3.7.8 | [**Design a Multiplayer Game Backend**](03-challenges/3.7.8-multiplayer-game-backend/) (Battle royale) | UDP, authoritative server, ELO matchmaking, Redis leaderboard |
+| 3.7.9 | [**Design an IoT Data Ingestion System**](03-challenges/3.7.9-iot-data-ingestion/) (100M devices) | MQTT, Kafka buffer, TimescaleDB, MQTT QoS levels |
+| 3.7.10 | [**Design a Distributed Task Queue**](03-challenges/3.7.10-distributed-task-queue/) (Celery/BullMQ) | Redis ZADD priority, atomic dequeue, DLQ, exponential backoff |
 
---- 
+---
+
+## Category 4: Real-World Case Studies (Folder: [04-case-studies](./04-case-studies))
+
+Architectural teardowns of how production systems at scale actually work — the specific decisions made, the constraints that drove them, and the lessons that generalize.
+
+| Company | System | Core Architectural Challenge |
+|---|---|---|
+| [Netflix](04-case-studies/netflix-streaming.md) | Video streaming at 300M subscribers | Microservices resilience, CDN, chaos engineering |
+| [Uber](04-case-studies/uber-dispatch.md) | Real-time ride dispatch | Geospatial matching, surge pricing, global scale |
+| [Discord](04-case-studies/discord-messaging.md) | 100B messages/day | Message storage evolution: MongoDB → Cassandra → ScyllaDB |
+| [Cloudflare](04-case-studies/cloudflare-cdn.md) | Global DDoS protection | Anycast routing, edge compute, 285+ PoPs |
+| [Twitter/X](04-case-studies/twitter-timeline.md) | Timeline for 500M users | Fanout at scale, the celebrity problem |
+| [Stripe](04-case-studies/stripe-payments.md) | Payment processing with 99.999% consistency | Idempotency, event sourcing, global coordination |
+
+---
 
 ## 📚 Additional Resources
 
