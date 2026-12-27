@@ -1,6 +1,6 @@
 # Core Principles
 
-> These 18 files are the foundation. Every design challenge in this repo uses concepts from here.
+> These 18 topics are the foundation. Every design challenge in this repo uses concepts from here.
 > Read them in order the first time. After that, use this index to look up specific concepts.
 
 ---
@@ -15,7 +15,7 @@ Principles answer the **WHY**:
 - Why does a payment system require idempotency? (retries + duplicate prevention)
 - Why does a chat app use eventual consistency but a bank uses strong consistency?
 
-The 18 files here cover every foundational concept used in distributed systems design.
+The 18 topics here cover every foundational concept used in distributed systems design.
 
 ---
 
@@ -27,7 +27,7 @@ These are the theoretical laws and constraints that govern all distributed syste
 
 | File | Concept | Why It Matters |
 |---|---|---|
-| [1.1.1](./1.1.1-cap-theorem.md) | CAP Theorem | Every database trade-off discussion starts here |
+| [1.1.1](./1.1.1-cap-theorem.md) · [Quick](./1.1.1-cap-theorem-quick.md) | CAP Theorem | Which operations can still complete during a network split? |
 | [1.1.2](./1.1.2-latency-throughput-scale.md) | Latency, Throughput, Scaling | The engineering cost function — what you're optimizing for |
 | [1.1.3](./1.1.3-availability-reliability.md) | Availability and Reliability | The "nines" (99.9%, 99.99%) and what they mean operationally |
 | [1.1.4](./1.1.4-data-consistency-models.md) | Data Consistency Models | Strong vs eventual vs causal — when each is appropriate |
@@ -83,7 +83,7 @@ Architecture Styles (1.2.1)
 ## Key Concepts to Memorize Before Any Interview
 
 **From Group 1 (1.1.x):**
-- CAP: you can have at most 2 of Consistency, Availability, Partition Tolerance
+- **CAP** — During a partition, a replicated read/write service cannot guarantee both linearizability and availability.
 - The "nines": 99.9% = 8.7h downtime/year, 99.99% = 52m/year, 99.999% = 5m/year
 - Latency numbers: L1 cache 1ns, RAM 100ns, SSD 150µs, HDD 10ms, cross-DC 500µs
 - Idempotency key pattern: client generates UUID, server deduplicates on it
@@ -99,8 +99,8 @@ Architecture Styles (1.2.1)
 ## File Format: Deep and Quick Versions
 
 Each principle has two files:
-- `1.x.y-topic-name.md` — **Deep version** (500-1000+ lines): full explanation with diagrams, examples, design challenges
-- `1.x.y-topic-name-quick.md` — **Quick version** (150-300 lines): interview-focused TL;DR, decision tables, numbers to memorize
+- `1.x.y-topic-name.md` — **Full chapter** with explanations, diagrams, examples, and a worked design challenge
+- `1.x.y-topic-name-quick.md` — **Quick reference** with a summary, decision guide, and interview questions
 
 **For interview prep:** Read the quick file first. If a topic comes up in an interview, the quick file gives you everything you need in 5 minutes.
 
