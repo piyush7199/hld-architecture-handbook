@@ -1,15 +1,15 @@
 # 3.5.5 Design Live Commenting (Facebook Live/Twitch)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -35,6 +35,20 @@ Unlike traditional chat systems, live commenting requires:
 - **Ephemeral Priority**: Real-time delivery more critical than durability
 - **Massive Concurrency**: Handle millions of simultaneous connections per stream
 - **Adaptive Throttling**: Sample comments during extreme traffic to prevent overload
+
+### Design review
+
+**What must hold** — A viewer resuming a live room needs an explicit position or a clear indication that history was truncated.
+
+**Trace one operation.** Assign room sequence numbers, publish once per gateway and let each gateway deliver to its own subscribers using bounded buffers.
+
+**Trade-off.** Batching reduces network operations but adds waiting time. Slow viewers need a resync path before queues exhaust memory.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Pause a viewer during a burst and reconnect after the in-memory buffer has rolled over. | Replay retained messages or show an explicit gap and fresh snapshot. Healthy viewers keep receiving new comments. |
+
+Related component — [Push vs Pull Data Flow](../../02-components/2.3-messaging-streaming/2.3.6-push-vs-pull-data-flow.md)
 
 ---
 
@@ -980,7 +994,7 @@ across all regions.
 - **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Event streaming for comment persistence
 - **[2.1.9 Cassandra Deep Dive](../../02-components/2.1-databases/2.1.9-cassandra-deep-dive.md)** - Time-series storage for comment history
 - **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - Pub/Sub for broadcast
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - Database sharding strategies
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Database sharding strategies
 - **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Caching strategies
 
 ### Related Design Challenges
@@ -1432,4 +1446,3 @@ Architecture:
 
 This comprehensive design covers all aspects of building a live commenting system at extreme scale, with deep dives into
 architecture, trade-offs, and real-world implementation strategies.
-

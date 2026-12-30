@@ -1,5 +1,15 @@
 # Live Commenting System - Quick Overview
 
+## Interview drill
+
+**What does fan-out cost at 50 messages/s and 100,000 viewers?**
+
+Five million deliveries/s before filtering. At 200 bytes per delivery, payload alone is about 1 GB/s across gateways.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
 A real-time commenting system for live streaming platforms (Facebook Live, Twitch) that delivers comments to millions of concurrent viewers with sub-second latency. It handles massive fanout (1 comment → 5M viewers), extreme write bursts (10k comments/sec), real-time moderation, and maintains persistent WebSocket connections for instant delivery.
