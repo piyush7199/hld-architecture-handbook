@@ -1,15 +1,15 @@
 # 3.4.4 Design a Recommendation System (Real-Time Personalization)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - Lambda architecture, feature store, model serving flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Real-time serving, batch training, feature updates
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -26,6 +26,20 @@ videos, articles) with extremely low latency (<50ms). The system must:
 
 **Similar Systems:** Netflix recommendations, Amazon product recommendations, YouTube video suggestions, TikTok "For
 You" feed, Spotify Discover Weekly
+
+### Design review
+
+**What must hold** — Final recommendations must satisfy current eligibility rules even when retrieval and ranking use older features.
+
+**Trace one operation.** Retrieve candidates, remove excluded items, rank with versioned features and check eligibility again before returning the list.
+
+**Trade-off.** A larger candidate pool can improve recall but consumes more ranker time. Keep a deadline-aware fallback from eligible items.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Disable the online feature store and remove a popular item during the outage. | The fallback excludes the removed item. Measure fallback coverage, latency and list diversity separately. |
+
+Related component — [Machine Learning Feature Store & Real-Time ML Pipelines](../../02-components/2.7-ai-ml-systems/2.7.2-machine-learning-feature-store.md)
 
 ---
 
@@ -916,12 +930,12 @@ Training: Logistic regression (binary classification)
 
 ### Related System Design Components
 
-- **[2.3.5 Batch vs Stream Processing](../../02-components/2.3.5-batch-vs-stream-processing.md)** - Lambda Architecture
-- **[2.2.1 Caching Deep Dive](../../02-components/2.2.1-caching-deep-dive.md)** - Feature Store caching
-- **[2.1.11 Redis Deep Dive](../../02-components/2.1.11-redis-deep-dive.md)** - In-memory feature store
-- **[2.3.2 Kafka Deep Dive](../../02-components/2.3.2-kafka-deep-dive.md)** - Real-time event streaming
-- **[2.3.7 Apache Spark Deep Dive](../../02-components/2.3.7-apache-spark-deep-dive.md)** - Batch training pipeline
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - Data storage strategies
+- **[2.3.5 Batch vs Stream Processing](../../02-components/2.3-messaging-streaming/2.3.5-batch-vs-stream-processing.md)** - Lambda Architecture
+- **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Feature Store caching
+- **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - In-memory feature store
+- **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Real-time event streaming
+- **[2.3.7 Apache Spark Deep Dive](../../02-components/2.3-messaging-streaming/2.3.7-apache-spark-deep-dive.md)** - Batch training pipeline
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Data storage strategies
 
 ### Related Design Challenges
 
