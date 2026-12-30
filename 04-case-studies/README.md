@@ -1,49 +1,31 @@
-# Case Studies: Real-World Architecture Teardowns
+# System design case studies
 
-> These case studies analyze how production systems at scale actually work — the specific decisions companies made, the constraints that drove them, and the lessons that generalize.
->
-> **How to read a case study:** Don't just absorb the architecture. Ask: (1) What constraint forced this decision? (2) What was sacrificed? (3) What would I do differently?
+Pick a question you find difficult. Sketch the answer before opening the case, then compare your reasoning with the published evidence. Each chapter distinguishes what the company documented from the numbers and scenarios used for practice.
 
----
+## Choose a case
 
-## Case Studies
-
-| Company | System | Core Architectural Challenge |
+| Case | Question to answer | Try the related design |
 |---|---|---|
-| [Netflix](./netflix-streaming.md) | Video streaming at 300M subscribers | Microservices resilience, CDN, chaos engineering |
-| [Uber](./uber-dispatch.md) | Real-time ride dispatch | Geospatial matching, surge pricing, global scale |
-| [Discord](./discord-messaging.md) | 100B messages/day | Message storage evolution: MongoDB → Cassandra → ScyllaDB |
-| [Cloudflare](./cloudflare-cdn.md) | Global DDoS protection | Anycast routing, edge compute, 200+ PoPs |
-| [Twitter/X](./twitter-timeline.md) | Timeline for 500M users | Fanout at scale, the celebrity problem |
-| [Stripe](./stripe-payments.md) | Payment processing with 99.999% consistency | Idempotency, consistency, global coordination |
+| [Netflix](./netflix-streaming.md) | Why can a successful playback request still leave the viewer waiting? | [Video streaming](../03-challenges/3.4.8-video-streaming-system/) |
+| [Uber](./uber-dispatch.md) | When can choosing a slower pickup for one rider reduce the wait for everyone? | [Ride matching](../03-challenges/3.3.2-uber-ride-matching/) |
+| [Discord](./discord-messaging.md) | Why can one announcement slow down unrelated channels? | [Live chat](../03-challenges/3.3.1-live-chat-system/) |
+| [Cloudflare](./cloudflare-cdn.md) | Why might rerouting fail to restore service during an edge outage? | [Global rate limiting](../03-challenges/3.2.4-global-rate-limiter/) |
+| [Twitter](./twitter-timeline.md) | When should the system prepare a post for followers, and when should it fetch the post on demand? | [Home timeline](../03-challenges/3.2.1-twitter-timeline/) |
+| [Stripe](./stripe-payments.md) | What can a merchant safely repeat after a payment response goes missing? | [Checkout](../03-challenges/3.7.5-ecommerce-checkout/) |
 
----
+## Compare two designs
 
-## Learning Goals
+**Netflix and Cloudflare — what happens on a miss?** Netflix can steer a player to an appliance that already holds a requested file. A lower-tier Cloudflare cache can ask an upper tier for an object. Draw the paths and mark which links carry additional bytes when demand shifts.
 
-Each case study develops specific skills:
+**Discord and Twitter — where does repeated work accumulate?** Many Discord readers can share one pending lookup for a message. One Twitter post can trigger millions of inbox updates. Predict what happens to each design if every reader requests different data.
 
-**Netflix** → How to build resilient systems at scale using chaos engineering, service isolation, and graceful degradation.
+**Uber and Stripe — who owns the final decision?** A stale driver acceptance and a lost payment response both leave a client uncertain. Identify the authoritative record, the safe retry and the side effect that might already have happened.
 
-**Uber** → How to design real-time geospatial systems, handle eventual consistency in dispatch, and build multi-region architecture.
+## Use a case in an interview
 
-**Discord** → How database choice constraints evolve over time — when to migrate, what the migration costs, and what to optimize for.
+1. Explain the constraint in one sentence and name the source or time period.
+2. Trace the operation that matters to the user. Pick a point where a response could be lost.
+3. Change one assumption in the worked example. Explain whether the same design still makes sense.
+4. Name one measurement that could disprove your recommendation.
 
-**Cloudflare** → How to design systems where the network IS the product: BGP, anycast, edge compute, and absorbing attacks at the infrastructure level.
-
-**Twitter** → How to handle the fundamental tension between write amplification (fanout on write) and read latency (fanout on read) at social network scale.
-
-**Stripe** → How to achieve near-perfect consistency in a financial system without sacrificing availability — idempotency keys, the outbox pattern, and distributed coordination.
-
----
-
-## How These Connect to the Handbook
-
-| Case Study | Key Principles Used | Key Components Used |
-|---|---|---|
-| Netflix | [Failure Modes](../01-principles/1.1.6-failure-modes-fault-tolerance.md), [Architecture Styles](../01-principles/1.2.1-system-architecture-styles.md) | [Chaos Engineering](../02-components/2.8-resilience-engineering/2.8.1-chaos-engineering-resilience.md), [CDN](../02-components/2.2-caching/2.2.4-cdn-deep-dive.md) |
-| Uber | [Data Partitioning](../01-principles/1.1.8-data-partitioning-sharding.md), [CAP Theorem](../01-principles/1.1.1-cap-theorem.md) | [Redis Geo](../02-components/2.1-databases/2.1.11-redis-deep-dive.md), [Kafka](../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md) |
-| Discord | [Data Consistency](../01-principles/1.1.4-data-consistency-models.md) | [Cassandra](../02-components/2.1-databases/2.1.9-cassandra-deep-dive.md), [MongoDB](../02-components/2.1-databases/2.1.10-mongodb-deep-dive.md) |
-| Cloudflare | [Replication](../01-principles/1.1.9-replication-strategies.md), [Multi-Region](../01-principles/1.2.6-multi-region-active-active.md) | [DNS](../02-components/2.0-communication/2.0.7-dns-deep-dive.md), [CDN](../02-components/2.2-caching/2.2.4-cdn-deep-dive.md) |
-| Twitter | [CAP Theorem](../01-principles/1.1.1-cap-theorem.md), [Partitioning](../01-principles/1.1.8-data-partitioning-sharding.md) | [Cassandra](../02-components/2.1-databases/2.1.9-cassandra-deep-dive.md), [Redis](../02-components/2.1-databases/2.1.11-redis-deep-dive.md) |
-| Stripe | [Idempotency](../01-principles/1.1.7-idempotency.md), [Distributed Transactions](../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md) | [PostgreSQL](../02-components/2.1-databases/2.1.7-postgresql-deep-dive.md) |
+For a timed practice session, use the [interview playbook](../01-principles/1.2.7-hld-interview-playbook.md). For a longer review, continue with the [staff engineer track](../00-learning-paths/staff-engineer-track.md).

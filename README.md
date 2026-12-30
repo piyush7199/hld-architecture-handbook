@@ -274,18 +274,18 @@ Each problem links to a full design. The [challenge index](./03-challenges/READM
 
 ---
 
-## Category 4: Real-World Case Studies (Folder: [04-case-studies](./04-case-studies))
+## Category 4 — Real-world case studies
 
-Architectural teardowns of how production systems at scale actually work — the specific decisions made, the constraints that drove them, and the lessons that generalize.
+The [case study index](./04-case-studies/README.md) pairs each published account with a design exercise. The chapters distinguish historical decisions from illustrative examples.
 
-| Company | System | Core Architectural Challenge |
+| Company | System | Design focus |
 |---|---|---|
-| [Netflix](04-case-studies/netflix-streaming.md) | Video streaming at 300M subscribers | Microservices resilience, CDN, chaos engineering |
-| [Uber](04-case-studies/uber-dispatch.md) | Real-time ride dispatch | Geospatial matching, surge pricing, global scale |
-| [Discord](04-case-studies/discord-messaging.md) | 100B messages/day | Message storage evolution: MongoDB → Cassandra → ScyllaDB |
-| [Cloudflare](04-case-studies/cloudflare-cdn.md) | Global DDoS protection | Anycast routing, edge compute, 285+ PoPs |
-| [Twitter/X](04-case-studies/twitter-timeline.md) | Timeline for 500M users | Fanout at scale, the celebrity problem |
-| [Stripe](04-case-studies/stripe-payments.md) | Payment processing with 99.999% consistency | Idempotency, event sourcing, global coordination |
+| [Netflix](04-case-studies/netflix-streaming.md) | Video playback | Open Connect placement, steering and startup delays |
+| [Uber](04-case-studies/uber-dispatch.md) | Ride dispatch | Spatial search, batched matching and assignment races |
+| [Discord](04-case-studies/discord-messaging.md) | Message storage | Hot partitions, shared reads and a live database migration |
+| [Cloudflare](04-case-studies/cloudflare-cdn.md) | Edge delivery | Anycast, tiered caching and a global rule rollout |
+| [Twitter](04-case-studies/twitter-timeline.md) | Historical home timeline | Fanout cost, feed freshness and visibility checks |
+| [Stripe](04-case-studies/stripe-payments.md) | Payment integration | PaymentIntent recovery, webhook delivery and fulfillment |
 
 ---
 
