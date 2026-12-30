@@ -7,13 +7,14 @@ including alternatives considered, trade-offs, and conditions that would change 
 
 ## Table of Contents
 
-1. [Fanout Strategy: Hybrid vs Pure Push vs Pure Pull](#1-fanout-strategy-hybrid-vs-pure-push-vs-pure-pull)
-2. [Messaging Queue: Kafka vs RabbitMQ vs AWS SQS](#2-messaging-queue-kafka-vs-rabbitmq-vs-aws-sqs)
-3. [Timeline Storage: Redis vs Cassandra vs PostgreSQL](#3-timeline-storage-redis-vs-cassandra-vs-postgresql)
-4. [Celebrity Handling: Fanout Skip vs Pull on Read vs Separate Queue](#4-celebrity-handling-fanout-skip-vs-pull-on-read-vs-separate-queue)
-5. [Activity-Based Filtering: Include vs Skip Inactive Users](#5-activity-based-filtering-include-vs-skip-inactive-users)
-6. [Data Consistency: ACID vs BASE](#6-data-consistency-acid-vs-base)
-7. [Trade-offs Summary](#7-trade-offs-summary)
+1. [1. Fanout Strategy: Hybrid vs Pure Push vs Pure Pull](#1-fanout-strategy-hybrid-vs-pure-push-vs-pure-pull)
+2. [2. Timeline Storage: Cassandra vs DynamoDB vs PostgreSQL](#2-timeline-storage-cassandra-vs-dynamodb-vs-postgresql)
+3. [3. Message Queue: Kafka vs RabbitMQ vs AWS SQS](#3-message-queue-kafka-vs-rabbitmq-vs-aws-sqs)
+4. [4. Tweet Storage: PostgreSQL vs MySQL vs Cassandra](#4-tweet-storage-postgresql-vs-mysql-vs-cassandra)
+5. [5. Follower Graph: Neo4j vs PostgreSQL vs Redis](#5-follower-graph-neo4j-vs-postgresql-vs-redis)
+6. [6. Caching Strategy: Redis vs Memcached](#6-caching-strategy-redis-vs-memcached)
+7. [7. Consistency Model: ACID vs BASE](#7-consistency-model-acid-vs-base)
+8. [Summary Table: All Decisions](#summary-table-all-decisions)
 
 ---
 

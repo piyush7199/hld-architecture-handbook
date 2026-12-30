@@ -1,15 +1,15 @@
 # 3.2.1 Design a Twitter/X Timeline (Microblogging Feed)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -19,6 +19,20 @@ Design a scalable microblogging timeline system (like Twitter/X) that allows use
 view a personalized feed containing tweets from people they follow. The system must handle 500 million monthly active
 users, process 200 million tweets per day, serve 10 billion timeline loads per day with sub-200ms latency, and
 efficiently solve the "Fanout Problem" — distributing one tweet to millions of followers' timelines in near-real-time.
+
+### Design review
+
+**What must hold** — The same post should appear once even when it reaches a timeline through two fan-out paths.
+
+**Trace one operation.** Commit the post and publish its ID. Merge pushed IDs with pulled posts at read time, recheck visibility, then paginate in stable order.
+
+**Trade-off.** Push reduces read cost for ordinary accounts. Pull avoids huge writes for high-fanout accounts at the price of read-time merging.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Switch a creator from push to pull while a delayed delivery is still queued. | A reader sees one eligible copy and no deleted posts. Compare the merge result with the source post IDs. |
+
+Related component — [Push vs Pull Data Flow](../../02-components/2.3-messaging-streaming/2.3.6-push-vs-pull-data-flow.md)
 
 ---
 
@@ -520,7 +534,7 @@ Else:
 **Mitigation:**
 
 - **Consistent Hashing:** Distribute popular `user_id` keys across Redis cluster (
-  see [2.2.2](../../02-components/2.2.2-consistent-hashing.md))
+  see [2.2.2](../../02-components/2.2-caching/2.2.2-consistent-hashing.md))
 - **Multi-Master Redis:** High availability, automatic failover
 - **CDN Caching:** For public profiles/timelines (read-only)
 - **Connection Pooling:** Reuse connections to Redis (avoid TCP overhead)
@@ -837,15 +851,15 @@ Does not scale for celebrity users. When @Cristiano posts, fanning out to 500M f
 
 - **[1.1.1 CAP Theorem](../../01-principles/1.1.1-cap-theorem.md)** - Understanding consistency trade-offs
 - **[1.1.4 Data Consistency Models](../../01-principles/1.1.4-data-consistency-models.md)** - ACID vs BASE
-- **[2.3.1 Asynchronous Communication](../../02-components/2.3.1-asynchronous-communication.md)** - Kafka, queues,
+- **[2.3.1 Asynchronous Communication](../../02-components/2.3-messaging-streaming/2.3.1-asynchronous-communication.md)** - Kafka, queues,
   pub/sub patterns
-- **[2.3.2 Kafka Deep Dive](../../02-components/2.3.2-kafka-deep-dive.md)** - Partitions, consumer groups, offset
+- **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Partitions, consumer groups, offset
   management
-- **[2.1.2 NoSQL Deep Dive](../../02-components/2.1.2-no-sql-deep-dive.md)** - Cassandra, wide-column stores, BASE
+- **[2.1.2 NoSQL Deep Dive](../../02-components/2.1-databases/2.1.2-no-sql-deep-dive.md)** - Cassandra, wide-column stores, BASE
   principle
-- **[2.2.2 Consistent Hashing](../../02-components/2.2.2-consistent-hashing.md)** - Distributing cache keys across Redis
+- **[2.2.2 Consistent Hashing](../../02-components/2.2-caching/2.2.2-consistent-hashing.md)** - Distributing cache keys across Redis
   cluster
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - Sharding, replication strategies
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Sharding, replication strategies
 
 ### Related Design Challenges
 
