@@ -1,15 +1,15 @@
 # 3.2.4 Design a Global Rate Limiter
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -19,6 +19,20 @@ Design a globally distributed rate limiter service that enforces request limits 
 system must prevent users or IP addresses from exceeding their allocated quota (e.g., 10 requests per second) while
 maintaining sub-millisecond latency and handling 500,000 QPS across the entire API fleet. The solution must be strongly
 consistent to prevent quota leakage while remaining highly available to avoid blocking legitimate traffic.
+
+### Design review
+
+**What must hold** — The algorithm must match the promised window, burst policy and region scope.
+
+**Trace one operation.** Resolve the caller and route, apply an atomic debit and return a retry delay when the caller exhausts its allowance.
+
+**Trade-off.** Local allocations reduce coordination. Disjoint grants bound overshoot but can strand spare quota in idle regions.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Isolate a region after it receives its last allocation. | The region cannot mint more capacity independently. Audit consumption plus unspent grants against the global budget. |
+
+Related component — [Rate Limiting Algorithms](../../02-components/2.5-algorithms/2.5.1-rate-limiting-algorithms.md)
 
 ---
 
@@ -721,13 +735,13 @@ provides more flexibility.
 
 ### Related System Design Components
 
-- **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5.1-rate-limiting-algorithms.md)** - Token Bucket, Leaky
+- **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5-algorithms/2.5.1-rate-limiting-algorithms.md)** - Token Bucket, Leaky
   Bucket, Fixed/Sliding Window
-- **[2.1.11 Redis Deep Dive](../../02-components/2.1.11-redis-deep-dive.md)** - In-memory storage, atomic operations
-- **[2.2.2 Consistent Hashing](../../02-components/2.2.2-consistent-hashing.md)** - Distributing load across Redis
+- **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - In-memory storage, atomic operations
+- **[2.2.2 Consistent Hashing](../../02-components/2.2-caching/2.2.2-consistent-hashing.md)** - Distributing load across Redis
   shards
 - **[1.2.3 API Gateway & Service Mesh](../../01-principles/1.2.3-api-gateway-servicemesh.md)** - Gateway architecture
-- **[2.5.3 Distributed Locking](../../02-components/2.5.3-distributed-locking.md)** - Why locks are not needed for rate
+- **[2.5.3 Distributed Locking](../../02-components/2.5-algorithms/2.5.3-distributed-locking.md)** - Why locks are not needed for rate
   limiting
 
 ### Related Design Challenges
