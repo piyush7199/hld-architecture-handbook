@@ -1,15 +1,15 @@
 # 3.3.2 Design Uber/Lyft Ride Matching System
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -22,6 +22,20 @@ request → match → pickup → trip → payment), and ensure high availability
 
 **Core Challenge:** Efficiently index and query millions of moving objects (drivers) in two-dimensional space (
 latitude/longitude) with sub-second latency while handling 1M+ location updates per second.
+
+### Design review
+
+**What must hold** — Only one outstanding assignment can become binding for a driver at a given time.
+
+**Trace one operation.** Look up nearby candidates, rank by travel time and conditionally claim a driver against the current availability version. Persist the ride assignment before sending confirmation.
+
+**Trade-off.** Fresh location writes improve ranking but increase index churn. A final availability check protects correctness even with a stale index.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Two dispatchers offer rides to the same driver across a cell boundary. | One claim wins. The loser tries another candidate. Measure conflicting attempts and dangling reservations. |
+
+Related component — [Specialized Databases](../../02-components/2.1-databases/2.1.3-specialized-databases.md)
 
 ---
 
@@ -1239,11 +1253,11 @@ For new rider C:
 
 ### Related System Design Components
 
-- **[2.1.11 Redis Deep Dive](../../02-components/2.1.11-redis-deep-dive.md)** - Redis Geo commands (GEOADD, GEORADIUS)
-- **[2.3.2 Kafka Deep Dive](../../02-components/2.3.2-kafka-deep-dive.md)** - Message streaming, buffering
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - PostgreSQL sharding strategies
-- **[2.2.2 Consistent Hashing](../../02-components/2.2.2-consistent-hashing.md)** - Load distribution
-- **[2.0.3 Real-Time Communication](../../02-components/2.0.3-real-time-communication.md)** - WebSocket patterns for
+- **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - Redis Geo commands (GEOADD, GEORADIUS)
+- **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Message streaming, buffering
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - PostgreSQL sharding strategies
+- **[2.2.2 Consistent Hashing](../../02-components/2.2-caching/2.2.2-consistent-hashing.md)** - Load distribution
+- **[2.0.3 Real-Time Communication](../../02-components/2.0-communication/2.0.3-real-time-communication.md)** - WebSocket patterns for
   real-time updates
 
 ### Related Design Challenges
