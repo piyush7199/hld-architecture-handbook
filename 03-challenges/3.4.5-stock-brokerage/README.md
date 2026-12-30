@@ -1,16 +1,15 @@
 # 3.4.5 Design a Stock Brokerage Platform (Zerodha/Groww)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, real-time data flow, WebSocket topology
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Order entry, quote subscription, search flows, ledger updates
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of WebSockets, Event Sourcing,
-  protocol choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations for quote handling and ledger
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -27,6 +26,20 @@ users to:
 
 The system must handle 100,000 market data updates/sec from exchanges and broadcast them to 200 million concurrent
 WebSocket streams while maintaining financial data consistency.
+
+### Design review
+
+**What must hold** — A lost exchange acknowledgment must not lead to a second independent order.
+
+**Trace one operation.** Reserve buying power, persist a client order ID and route the order. Reconcile execution reports using the exchange order and execution IDs.
+
+**Trade-off.** An unresolved order can temporarily tie up funds. Releasing those funds immediately risks accepting incompatible new obligations.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Disconnect after submission, then deliver a partial fill twice before reconnecting. | One fill reaches the ledger and remaining exposure stays reserved until terminal status is verified. Reconcile cumulative quantity with venue records. |
+
+Related component — [RDBMS](../../02-components/2.1-databases/2.1.1-rdbms-deep-dive.md)
 
 ---
 
@@ -232,7 +245,7 @@ The architecture splits into three independent flows:
 
 **Scalable Solution: Multi-Level Pub/Sub Hierarchy**
 
-> 📊 **See architecture diagram:** [HLD Diagrams - Multi-Level Pub/Sub](./hld-diagram.md#multi-level-pubsub)
+> 📊 **See architecture diagram:** [HLD Diagrams - Multi-Level Pub/Sub](./hld-diagram.md#multi-level-pubsub-architecture)
 
 **Step 1: Centralized Ingestion**
 
@@ -296,7 +309,7 @@ Users (10M total, 200M subscriptions)
 
 **Technical Flow:**
 
-> 📊 **See sequence diagram:** [Sequence Diagrams - Search Flow](./sequence-diagrams.md#search-flow)
+> 📊 **See sequence diagram:** [Sequence Diagrams - Search Flow](./sequence-diagrams.md#stock-search-and-quote-hydration)
 
 ```
 User → Search API → Elasticsearch (prefix query: "AP*") → [AAPL, APPL, ...]
@@ -326,7 +339,7 @@ UI (display search results with live prices)
 
 **Technical Flow:**
 
-> 📊 **See sequence diagram:** [Sequence Diagrams - Order Entry](./sequence-diagrams.md#order-entry)
+> 📊 **See sequence diagram:** [Sequence Diagrams - Order Entry](./sequence-diagrams.md#order-placement-happy-path)
 
 **Step 1: Validation (100ms)**
 
@@ -482,7 +495,7 @@ Current balance = SUM(all DEPOSIT/WITHDRAWAL events) - SUM(margin_used from pend
 
 **FIX Session Management:**
 
-> 📊 **See sequence diagram:** [Sequence Diagrams - FIX Session](./sequence-diagrams.md#fix-session)
+> 📊 **See sequence diagram:** [Sequence Diagrams - FIX Session](./sequence-diagrams.md#fix-session-establishment)
 
 **Logon Sequence:**
 
@@ -623,7 +636,7 @@ Check: $300,000 + $500,000 = $800,000 ≤ $1,000,000 ✅ PASS
 
 **Circuit Breaker Implementation:**
 
-> 📊 **See architecture diagram:** [HLD Diagrams - Circuit Breaker](./hld-diagram.md#circuit-breaker)
+> 📊 **See architecture diagram:** [HLD Diagrams - Circuit Breaker](./hld-diagram.md#failure-scenarios-and-recovery)
 
 **Market-Wide Circuit Breaker (Regulatory):**
 
@@ -847,7 +860,7 @@ GROUP BY symbol;
 
 **Geographic Distribution:**
 
-> 📊 **See architecture diagram:** [HLD Diagrams - Multi-Region](./hld-diagram.md#multi-region)
+> 📊 **See architecture diagram:** [HLD Diagrams - Multi-Region](./hld-diagram.md#multi-region-deployment)
 
 **Regions:**
 
@@ -1059,7 +1072,7 @@ protocol.
 
 **FIX Session Lifecycle:**
 
-> 📊 **See sequence diagram:** [Sequence Diagrams - FIX Session](./sequence-diagrams.md#fix-session)
+> 📊 **See sequence diagram:** [Sequence Diagrams - FIX Session](./sequence-diagrams.md#fix-session-establishment)
 
 **Step 1: Logon (Session Initialization)**
 
@@ -1811,7 +1824,7 @@ WHERE round_trip_count >= 10;
 
 ### 6.1 WebSocket Server Topology
 
-> 📊 **See architecture diagram:** [HLD Diagrams - WebSocket Topology](./hld-diagram.md#websocket-topology)
+> 📊 **See architecture diagram:** [HLD Diagrams - WebSocket Topology](./hld-diagram.md#websocket-server-topology)
 
 **Cluster Configuration:**
 
@@ -2154,8 +2167,8 @@ Node.js (Single-Threaded Event Loop)
   for market data
 - **[2.1.13 Elasticsearch Deep Dive](../../02-components/2.1-databases/2.1.13-elasticsearch-deep-dive.md)** - Search and
   discovery
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - PostgreSQL sharding strategies
-- **[2.2.1 Caching Deep Dive](../../02-components/2.2.1-caching-deep-dive.md)** - Redis caching patterns
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - PostgreSQL sharding strategies
+- **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Redis caching patterns
 
 ### Related Design Challenges
 
