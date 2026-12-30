@@ -1,19 +1,35 @@
 # 3.7.7 Design an API Gateway
 
-> 📚 **Note:** For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
-## Visual Diagrams & Resources
+## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, request pipeline, cluster
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Request routing, auth, rate limiting flows
-- **[Design Decisions](./this-over-that.md)** - Architecture choices and trade-offs
-- **[Pseudocode](./pseudocode.md)** - Routing, rate limiting, auth middleware algorithms
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
 ## 1. Problem Statement
 
-Design an API Gateway that sits in front of all backend microservices. The gateway handles: request routing, authentication/authorization, rate limiting, SSL termination, request transformation, caching, and observability. It must handle 1 million requests per second with < 10ms added latency.
+Design an API Gateway that sits in front of all backend microservices. The gateway handles: request routing, authentication/authorization, rate limiting, SSL termination, request transformation, caching, and observability. It must handle 1 million requests per second with less than 10 ms of added latency at p99.
+
+### Design review
+
+**What must hold** — Every request must use a complete route and policy version, including during configuration changes.
+
+**Trace one operation.** Match the route, authenticate, authorize, debit the applicable quota and forward within the remaining deadline.
+
+**Trade-off.** Local routing avoids control-plane calls per request but requires validated snapshots and a stale-configuration policy.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Push an invalid route referencing a missing authorization policy. | The old valid snapshot remains active and the rejected version is observable. Verify protected endpoints cannot bypass checks. |
+
+Related component — [API Gateway](../../02-components/2.0-communication/2.0.5-api-gateway-deep-dive.md)
 
 ---
 
@@ -24,11 +40,11 @@ Design an API Gateway that sits in front of all backend microservices. The gatew
 - Authenticate requests (JWT validation, API key validation)
 - Authorize: enforce RBAC per endpoint
 - Rate limit: per-user, per-IP, per-API key, per-tenant quotas
-- SSL/TLS termination: HTTPS at gateway, HTTP to backends (within datacenter)
+- SSL/TLS termination: HTTPS at gateway, authenticated TLS to backends
 - Request/response transformation: add/remove headers, rewrite URLs
 - Load balancing to multiple instances of each backend service
 - Circuit breaking: stop calling failing backends
-- Caching: response caching for GET endpoints
+- Caching: shared caching for explicitly public GET responses
 
 ### Non-Functional Requirements
 - **Throughput:** 1 million requests/second
@@ -39,55 +55,23 @@ Design an API Gateway that sits in front of all backend microservices. The gatew
 ### Capacity Estimation
 
 ```
-1M req/sec × 10ms max overhead = gateway must process each request in <10ms
-
-Gateway nodes:
-  One node: 50K-100K req/sec (depending on complexity)
-  At 1M req/sec: 10-20 gateway nodes minimum
-  With 2× headroom: 20-40 nodes
-
-Memory per node:
-  Route table: ~100MB (thousands of routes)
-  Rate limit counters: ~1GB (Redis shared state)
-  JWT signing keys: ~1MB
-  
-Network: 1M req/sec × 1KB avg request = 1 GB/sec ingress
+1M requests/s × 1 kB average request = 1 GB/s ingress before framing
+1M requests/s × 3 ms mean gateway work = 3,000 in flight in gateway processing
+1M requests/s × 5% validation misses × 1 ms CPU per miss = 50 CPU cores
 ```
 
----
+These are illustrative measurements for steady traffic. Budget separately for time waiting on upstreams, response bytes, TLS and failure headroom. Measure p99 overhead on individual traces. Subtracting two p99s gives no reliable estimate.
 
 ## 3. High-Level Architecture
 
+```text
+Client → Load balancer → Gateway fleet → Healthy upstreams
+                              ↑  ↕
+             Route snapshots  │  Shared quota store
+Control plane → Validator ────┘
 ```
-Clients (browser, mobile, third-party)
-       │ HTTPS
-       ▼
-[Load Balancer]  ← L4/L7, distributes to gateway nodes
-       │
-       ▼
-[API Gateway Cluster]  ← 20+ stateless nodes
-  Request pipeline per request (< 10ms budget):
-    1. SSL termination (1ms)
-    2. Auth: JWT validate / API key lookup (2ms, in-memory JWT cache)
-    3. Rate limiting: check Redis counters (1ms)
-    4. Routing: match URL to backend (< 1ms, in-memory trie)
-    5. Request transform: add headers, rewrite URL (< 0.5ms)
-    6. Load balance: pick backend instance (< 0.5ms, round-robin)
-    7. Forward to backend service (network: variable)
-    8. Response transform: add CORS headers, etc. (< 0.5ms)
-    9. Response cache: cache 200 GET responses (optional)
-       │
-       ▼
-[Backend Services]
-  - user-service
-  - product-service
-  - payment-service
-  - etc.
 
-[Shared State]
-  Redis Cluster: rate limit counters, auth token cache, response cache
-  Config Store (etcd): route table, auth rules (pushed to gateway nodes)
-```
+Resolve the host, method and canonical path against one immutable snapshot. Authenticate, authorize, check quota, then strip untrusted identity headers and inject verified identity before forwarding. Validate upstream and policy references before swapping snapshots. Keep the last valid version on rejection and fail closed on protected routes if their policy exceeds its freshness limit.
 
 ---
 
@@ -100,6 +84,7 @@ routes:
   - id: user-service-v1
     match:
       host: api.example.com
+      method: GET
       path: /v1/users
       path_prefix: true  # Match /v1/users and /v1/users/*
     upstream:
@@ -107,7 +92,7 @@ routes:
       load_balancing: round_robin
       timeout_ms: 5000
       retry:
-        attempts: 3
+        attempts: 2  # includes first attempt, subject to remaining deadline
         retryable_status: [502, 503, 504]
     plugins:
       - name: auth
@@ -116,12 +101,13 @@ routes:
           scopes: [read:users]
       - name: rate_limit
         config:
-          per_user: 100   # 100 req/min per user
+          algorithm: fixed_window
+          window_seconds: 60
+          per_user: 100
           per_ip: 1000
       - name: cache
         config:
-          ttl_seconds: 60
-          methods: [GET]
+          enabled: false
 
   - id: health-check
     match:
@@ -139,7 +125,8 @@ auth_providers:
     issuer: https://auth.example.com
     audience: api.example.com
     jwks_url: https://auth.example.com/.well-known/jwks.json
-    cache_ttl: 300  # Cache valid tokens for 5 minutes
+    max_cache_seconds: 300
+    algorithms: [RS256]
   
   - type: api_key
     header: X-API-Key
@@ -152,56 +139,23 @@ auth_providers:
 
 ### Request Routing
 
-**Trie-based router (fastest for prefix matching):**
-```
-Routes:
-  /v1/users           → user-service
-  /v1/users/:id       → user-service
-  /v1/products        → product-service
-  /v1/payments        → payment-service
-  /health             → no auth required
+Use a trie for segment prefixes. Prefer exact matches, then the longest permitted prefix. The route `/v1/users` includes `/v1/users/42` and excludes `/v1/users-old`. Reject ambiguous path encodings so gateway and backend agree on the protected resource.
 
-Trie lookup: O(path length) = O(1) effectively for bounded paths
-Regex matching: O(N × path) where N = routes — too slow at 1M req/sec
-```
+### Authentication and authorization
 
-### Authentication
+Use a maintained verifier with an algorithm allowlist and keys bound to the configured issuer. Validate signature, issuer, audience, expiration and applicable time constraints. See [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html).
 
-**JWT validation pipeline:**
-```
-Extract token from Authorization: Bearer <token>
-↓
-Check local token cache (hit rate ~95% for valid tokens)
-  → Cache hit: return cached claims (< 0.1ms)
-  → Cache miss:
-    1. Decode JWT header → get key ID (kid)
-    2. Lookup JWKS (public keys) by kid → cached from JWKS endpoint
-    3. Verify signature using RSA/ECDSA public key
-    4. Verify: exp > now, iss matches, aud matches
-    5. Store in cache with TTL = min(token_exp, 300s)
-```
+A local validation cache can key entries by token digest and verifier configuration version. Limit lifetime to the smaller of 300 seconds and remaining token validity, subject to revocation policy. Check time constraints and current route permissions on every hit. The backend must also authorize access to the individual user record.
 
-**Why cache JWT validation?**
-RSA signature verification: 1-5ms. At 1M req/sec with 95% cache hit rate: 50K validations/sec at 1-5ms each = acceptable. Without cache: 1M × 1ms = 1,000 node-seconds of CPU per second (impossible).
+### Rate limiting
 
-### Rate Limiting
+For the sample route, update counters for the applicable identities in one atomic operation where co-located. Include tenant, route and window in the keys. If dimensions are sharded independently, document whether a rejected request still consumes a permit in another dimension.
 
-**Token bucket using Redis:**
-```
-Redis Lua script (atomic):
-  current = GET ratelimit:{user_id}:{window}
-  IF current == nil: SET ratelimit:{user_id}:{window} 1 EX {window_seconds}; RETURN 1
-  IF current >= limit: RETURN 0 (rate limited)
-  INCR ratelimit:{user_id}:{window}
-  RETURN 1 (allowed)
+A fixed window admits 100 requests just before a minute boundary and another 100 just after. For smoother bursts, use a token bucket. Atomically refill to `min(capacity, tokens + elapsed_seconds × rate)`, update the timestamp, then spend one available token. Capacity 20 and refill 100/60 per second allow a burst of 20 and sustain 100/minute. A limiter outage on a strict route returns 503. Compare the [two debit algorithms](./pseudocode.md#debit-a-fixed-window).
 
-Sliding window counter (more accurate):
-  Uses multiple keys: one per time bucket (second-level granularity)
-  Sum across last N buckets for smooth rate limiting
-```
+### Forwarding and caching
 
-**Local rate limiting before Redis (for extreme throughput):**
-Each gateway node keeps a local counter. Only sync to Redis when local counter exceeds threshold (reduces Redis round trips by 10-100×).
+Apply the remaining request deadline to each attempt. Retry transient failures only when the operation is safe to repeat and a retry budget remains. Keep personalized responses out of shared caches. On public routes respect freshness, `Vary`, cookie and privacy directives.
 
 ### Circuit Breaker per Backend
 
@@ -248,23 +202,14 @@ Per backend service:
 
 ## 7. Why This Over That?
 
-**Why not use Nginx directly (without custom gateway code)?**
-Nginx handles routing and SSL but doesn't have native JWT validation, tenant-based rate limiting, service discovery integration, or programmatic route management. For simple setups, Nginx + Lua works. For complex multi-tenant, auth-integrated gateways, a programmable gateway (Kong, custom) is needed.
-
-**Why Redis for rate limit state, not in-memory per node?**
-If rate limits are per-node (in-memory), users can bypass by sending requests to different nodes (round-robin distributes 10 req/sec across 10 nodes = 100 req/sec effective). Redis shared state enforces the limit globally.
-
-**Why trie for routing, not regex list?**
-At 1M req/sec, O(N × path_length) regex matching with 1,000 routes = 1 billion operations/second just for routing. Trie: O(path_length) regardless of route count.
-
----
+Shared quota state constrains a caller across nodes but adds a dependency to each request. Short-lived allocations of permits to nodes can reduce calls, at the cost of temporarily stranding unused capacity. Test uneven load and store outages before choosing a policy.
 
 ## 8. Trade-offs Summary
 
 | Decision | Choice | Trade-off |
 |---|---|---|
-| Routing | Trie (prefix match) | O(path) vs. O(N×path) for regex |
-| Auth | JWT with local cache | Cache invalidation complexity vs. 1-5ms validation cost |
-| Rate limiting | Redis shared state | 1ms Redis overhead vs. per-node inconsistency |
+| Routing | Trie (prefix match) | Predictable lookup vs. limited pattern syntax |
+| Auth | JWT with local cache | Cache invalidation complexity vs. verification CPU |
+| Rate limiting | Redis shared state | Shared store latency vs. per-node inconsistency |
 | Circuit breaker | Per-backend | Prevents cascading failures vs. complexity |
-| Gateway nodes | Stateless (20-40 nodes) | Redis dependency vs. unlimited horizontal scale |
+| Gateway nodes | Local snapshots | Fast routing vs. policy propagation delay |
