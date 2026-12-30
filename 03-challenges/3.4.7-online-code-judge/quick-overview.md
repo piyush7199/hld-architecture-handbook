@@ -1,5 +1,15 @@
 # Online Code Judge - Quick Overview
 
+## Interview drill
+
+**How do you keep a slow language from delaying every submission?**
+
+Maintain bounded per-class queues and reserve execution slots for short jobs. Track wait time and starvation by class.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 
