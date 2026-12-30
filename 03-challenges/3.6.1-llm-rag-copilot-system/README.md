@@ -1,24 +1,41 @@
-# Design an Enterprise LLM & RAG Copilot System (ChatGPT for Enterprise)
+# 3.6.1 Design an Enterprise LLM and RAG Copilot
 
-## Executive Summary
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
+
+## 📊 Visual Diagrams & Resources
+
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
+
+---
+
+## 1. Problem Statement
 
 Designing an **Enterprise LLM & RAG Copilot System** (such as Microsoft 365 Copilot, Enterprise ChatGPT, or GitHub Copilot for Internal Knowledge) requires serving billions of queries over millions of sensitive company documents while meeting strict enterprise latency SLAs ($< 400\text{ms}$ Time-To-First-Token) and rigid Role-Based Access Control (RBAC) security boundaries.
 
 This document provides a comprehensive, production-grade High-Level Design (HLD) covering embedding pipelines, hybrid vector-sparse search, prompt prefix caching, continuous batching GPU inference, and streaming token delivery.
 
+### Design review
+
+**What must hold** — Every passage, citation and cached answer must be authorized for the current tenant and requester.
+
+**Trace one operation.** Resolve permissions, restrict both lexical and vector retrieval, fuse candidates, recheck source versions and stream an answer with citations.
+
+**Trade-off.** More context can improve coverage but consumes prefill time. Drop redundant passages before sacrificing evidence diversity.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Revoke access to a source after caching an answer, then repeat the question as another user. | Neither the response nor the citations reveal the revoked source. Measure authorization denials and time to first token on cache hits and misses. |
+
+Related component — [RAG System Design](../../02-components/2.7-ai-ml-systems/2.7.3-rag-system-design.md)
+
 ---
 
-## Navigation & Artifact Index
-
-- **[quick-overview.md](./quick-overview.md)** — Architectural summary, core metrics, and revision cheat sheet.
-- **[hld-diagram.md](./hld-diagram.md)** — System architecture diagrams (12+ Mermaid diagrams).
-- **[sequence-diagrams.md](./sequence-diagrams.md)** — Interaction flows & sequence diagrams.
-- **[this-over-that.md](./this-over-that.md)** — Deep-dive design trade-offs & technology choices.
-- **[pseudocode.md](./pseudocode.md)** — Production algorithms for HNSW ANN search, vLLM continuous batching, and token streaming.
-
----
-
-## 1. Requirements & Scope
+## 2. Requirements and Scale Estimation
 
 ### Functional Requirements
 1. **Multi-Source Knowledge Ingestion:** Real-time and batch ingestion of PDF, Docx, Slack, Confluence, and GitHub code repositories.
@@ -30,13 +47,13 @@ This document provides a comprehensive, production-grade High-Level Design (HLD)
 ### Non-Functional Requirements (SLAs & Constraints)
 - **Time-To-First-Token (TTFT):** $< 400\text{ms}$ (p99).
 - **Inter-Token Latency (ITL):** $< 30\text{ms}$ per token.
-- **Scale:** 10,000 active concurrent enterprise users; 100 Million indexing documents.
+- **Scale:** 10,000 active concurrent enterprise users; 100 million source documents.
 - **Availability:** $99.99\%$ Uptime.
 - **Data Security:** Zero external data leakage (all embeddings and LLM inference run inside air-gapped or private cloud VPCs).
 
 ---
 
-## 2. High-Level Architecture
+## 3. High-Level Architecture
 
 ```mermaid
 flowchart TD
@@ -52,11 +69,11 @@ flowchart TD
 
     subgraph Semantic Cache Layer
         Guard --> Cache{Semantic Cache: Redis}
-        Cache -- Hit (<20ms) --> Gateway
+        Cache -->|Candidate hit| Check["Recheck permissions and versions"] --> Gateway
     end
 
-    subgraph Hybrid Retrieval Engine (RAG)
-        Guard -- Miss --> EmbSvc[Embedding Service]
+    subgraph hybrid["Hybrid Retrieval Engine (RAG)"]
+        Cache -- Miss --> EmbSvc[Embedding Service]
         EmbSvc --> Qdrant[(Vector DB: Qdrant Cluster)]
         Guard --> BM25[(Sparse Engine: Elasticsearch)]
         
@@ -80,7 +97,7 @@ flowchart TD
 
 ---
 
-## 3. Deep-Dive Subsystem Architecture
+## 4. Deep-Dive Subsystem Architecture
 
 ### 1. Document Ingestion & Vector Indexing Pipeline
 - **Parsing:** Documents are parsed into clean text using Apache Tika / Unstructured.io.
@@ -90,15 +107,35 @@ flowchart TD
 
 ### 2. Hybrid Search & Re-ranking Algorithm
 1. Query vectors are executed against Qdrant HNSW index with a payload filter constraint.
-2. Sparse BM25 queries run against Elasticsearch to capture exact product codes or acronyms.
+2. Sparse BM25 queries use the same tenant and group constraints in Elasticsearch to capture exact product codes or acronyms.
 3. **Reciprocal Rank Fusion (RRF)** score formula:
    $$RRF(d) = \sum_{m \in M} \frac{1}{k + r_m(d)}$$
 4. Top 100 merged items are passed through a Cross-Encoder Re-ranker (`bge-reranker-large`), selecting the top 5 highest-confidence chunks ($>0.82$).
 
 ---
 
-## 4. Bottleneck Resolution & Performance Strategies
+## 5. Bottleneck Resolution & Performance Strategies
 
-1. **GPU Memory Bottleneck (PagedAttention):** Allocates KV Cache dynamically in non-contiguous VRAM pages, supporting up to 4x batch size per H100 GPU node.
-2. **First Token Delay (TTFT):** Implements **Prefix Caching** on vLLM to preserve system prompt states across user sessions.
-3. **Data Security & Privacy:** Hardware-enforced Confidential Computing (NVIDIA H100 Confidential VMs) preventing memory snooping.
+Measure first-token latency from the client. A candidate 400 ms budget allocates 35 ms to identity and policy, 90 ms to parallel retrieval, 55 ms to reranking, 180 ms to queueing and prefill, and 40 ms to transport. These are planning ceilings. Measure the joint distribution because individual stage percentiles do not add to the request percentile.
+
+Limit context by token count. Use a shorter ranked list if prefill exceeds budget. Cache compatible prompt prefixes within an authorization boundary and record the policy, corpus and model versions. A cache hit must pass the same permission checks as a fresh response.
+
+---
+
+## 6. Capacity and admission
+
+Suppose 10,000 active users each ask one question per minute. That is roughly 167 requests/s. With 300 generated tokens per answer the fleet must sustain about 50,000 output tokens/s, plus prompt processing. Profile chat and long-document questions separately. Limit queued tokens, preserve tenant quotas and offer a deferred response if capacity runs out.
+
+At an illustrative eight chunks per document, 100 million documents produce 800 million vectors. With 768 float32 components, the raw vectors alone need about 2.46 TB before metadata, replicas and the graph index. Measure the actual chunk distribution before selecting shard counts.
+
+## 7. Updates and recovery
+
+Key each chunk by tenant, document, revision and position. Build both indexes from the same revision, then advance a publication marker only after both are ready. Remove old revisions asynchronously. A revocation takes priority over indexing progress. Check source permissions and revision before loading text into the model, including for a cached answer.
+
+When one search backend fails, use the remaining authorized path only if evidence quality meets the minimum. When policy lookup fails, withhold protected content. A disconnected stream must release GPU state and stop generation. Record the last acknowledged response position separately from the user prompt.
+
+## 8. Evaluation and rollout
+
+Test exact identifiers, ambiguous terms, conflicting sources, unanswerable questions and recently revoked documents. Compare lexical, vector and hybrid recall on the same authorized corpus. Score citation support and abstention independently of retrieval. Treat an unauthorized passage in the prompt as a failure even if the response hides it.
+
+Canary a new embedding model against a separate compatible index. Keep the previous model and index paired for rollback. Monitor first-token latency by context size, tokens per second, queue time, access-check failures, stale citations and cold-start behavior.

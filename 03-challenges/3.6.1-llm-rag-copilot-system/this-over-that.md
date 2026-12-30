@@ -4,7 +4,7 @@
 
 ### Decision: Choose **Qdrant (Self-Hosted / Managed)**
 - **Why over Pinecone:** Enterprise data privacy requires running vector infrastructure within private VPCs / air-gapped networks. Pinecone is closed-source SaaS only.
-- **Why over pgvector:** While `pgvector` is convenient for small projects, Qdrant's HNSW implementation delivers $10\text{x}$ higher throughput at scale under concurrent payload filter loads (100M+ vectors).
+- **Selection test.** Compare filtered recall, p99 latency, rebuild time and operating cost on the same corpus. Prefer a separate index only when measured gains justify operating it.
 
 ---
 
