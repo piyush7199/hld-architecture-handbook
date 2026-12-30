@@ -1,15 +1,15 @@
 # 3.4.2 Design a Global News Feed (Google News/Aggregator)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, ingestion pipeline, NLP processing flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Article ingestion, deduplication, personalization flows
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -38,6 +38,20 @@ Traditional databases cannot handle:
 2. **Full-text search:** Billions of documents with <50ms latency
 3. **Near-duplicate detection:** "Apple releases iPhone 15" from 10K sources
 4. **Real-time personalization:** User reads article → feed updates instantly
+
+### Design review
+
+**What must hold** — Syndicated copies should not crowd out independent coverage of the same event.
+
+**Trace one operation.** Extract canonical URLs and content features, group near-duplicates, rank clusters and choose a representative with source attribution.
+
+**Trade-off.** Aggressive grouping improves diversity but risks suppressing genuinely new reporting. Keep member documents available for re-ranking.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Feed a correction after the original article has reached several regional caches. | The corrected version supersedes the old one and refreshes derived summaries. Track correction delay and duplicate clusters. |
+
+Related component — [Elasticsearch](../../02-components/2.1-databases/2.1.13-elasticsearch-deep-dive.md)
 
 ---
 
@@ -1117,9 +1131,9 @@ Example:
   search and indexing
 - **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Stream processing
   and ingestion pipeline
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - PostgreSQL sharding strategies
-- **[2.2.1 Caching Deep Dive](../../02-components/2.2.1-caching-deep-dive.md)** - Redis caching for personalization
-- **[2.3.7 Apache Spark Deep Dive](../../02-components/2.3.7-apache-spark-deep-dive.md)** - Batch processing for
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - PostgreSQL sharding strategies
+- **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Redis caching for personalization
+- **[2.3.7 Apache Spark Deep Dive](../../02-components/2.3-messaging-streaming/2.3.7-apache-spark-deep-dive.md)** - Batch processing for
   trending topics
 
 ### Related Design Challenges
@@ -1147,4 +1161,3 @@ Example:
 
 - *Information Retrieval* by Manning, Raghavan, Schütze - Search algorithms and ranking
 - *Mining of Massive Datasets* by Leskovec, Rajaraman, Ullman - LSH, similarity search, clustering
-

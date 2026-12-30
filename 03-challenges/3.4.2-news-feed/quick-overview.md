@@ -1,5 +1,15 @@
 # Global News Feed - Quick Overview
 
+## Interview drill
+
+**How do updates differ from duplicate stories?**
+
+A revision of the same article supersedes a source version. An independent outlet remains a distinct member of the cluster even when text overlaps.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 
