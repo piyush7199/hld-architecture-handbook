@@ -1,15 +1,15 @@
 # 3.5.1 Design a Payment Gateway (Stripe / PayPal)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -27,6 +27,20 @@ platforms. The system must handle authorization, capture, refunds, and chargebac
 - **Availability**: 99.99% uptime (critical path for all transactions)
 - **Fraud Prevention**: Detect and block fraudulent transactions in real-time
 - **Auditability**: Maintain immutable ledger for reconciliation
+
+### Design review
+
+**What must hold** — A retry of one payment intent must not cause a second independent charge.
+
+**Trace one operation.** Persist the attempt before sending it, correlate provider replies and callbacks, then commit the ledger transition and notification intent together.
+
+**Trade-off.** A pending outcome delays confirmation but keeps ambiguous provider results recoverable.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Lose a successful processor reply and deliver the success callback before a delayed timeout event. | One capture appears in the ledger, and a stale timeout cannot undo it. Compare provider settlements with local attempts. |
+
+Related component — [Distributed Transactions and Idempotency](../../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md)
 
 ---
 
@@ -971,7 +985,7 @@ UPDATE payments SET status='refunded'  // Lost history
 - **[2.3.4 Distributed Transactions and Idempotency](../../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md)** - Exactly-once processing
 - **[1.1.4 Data Consistency Models](../../01-principles/1.1.4-data-consistency-models.md)** - ACID vs BASE
 - **[2.4.1 Security Fundamentals](../../02-components/2.4-security-observability/2.4.1-security-fundamentals.md)** - Encryption, tokenization, PCI-DSS
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - PostgreSQL sharding strategies
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - PostgreSQL sharding strategies
 
 ### Related Design Challenges
 

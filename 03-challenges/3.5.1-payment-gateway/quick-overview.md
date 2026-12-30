@@ -1,5 +1,15 @@
 # Payment Gateway - Quick Overview
 
+## Interview drill
+
+**Why keep an unknown payment separate from a declined one?**
+
+A decline is definitive. An unknown charge may have succeeded. Reconcile the same provider reference before offering another attempt.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
 A payment gateway securely processes credit card transactions between merchants and banks. It handles authorization (reserve funds), capture (transfer money), tokenization (PCI-DSS compliance), idempotency (prevent duplicate charges), fraud detection, and webhooks (async notifications).
