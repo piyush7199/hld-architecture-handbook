@@ -1,19 +1,35 @@
 # 3.7.9 Design an IoT Data Ingestion System
 
-> 📚 **Note:** For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
-## Visual Diagrams & Resources
+## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, ingestion pipeline, device management
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Device registration, telemetry ingestion, alerting flows
-- **[Design Decisions](./this-over-that.md)** - MQTT vs HTTP, time-series DB choices, edge processing
-- **[Pseudocode](./pseudocode.md)** - Protocol handling, data aggregation, alerting algorithms
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
 ## 1. Problem Statement
 
 Design a system to ingest, process, store, and analyze data from 100 million IoT devices (smart home sensors, industrial machines, vehicles, wearables). Devices send telemetry at different frequencies. The system must handle device registration, data ingestion, real-time alerting, historical analytics, and device management.
+
+### Design review
+
+**What must hold** — A device reading must remain identifiable across offline buffering, reboot and redelivery.
+
+**Trace one operation.** Authenticate the device, retain its event ID through the broker and log, deduplicate at the sink and evaluate alerts using event time.
+
+**Trade-off.** Stronger delivery settings add protocol work. They do not replace idempotent processing at a downstream database.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Reconnect a device with a reset sequence counter and replay part of its offline buffer. | A boot epoch distinguishes new readings. Old messages keep their original IDs. Check gaps and duplicate alert counts. |
+
+Related component — [Apache Flink](../../02-components/2.3-messaging-streaming/2.3.8-apache-flink-deep-dive.md)
 
 ---
 
@@ -31,8 +47,8 @@ Design a system to ingest, process, store, and analyze data from 100 million IoT
 - **Devices:** 100 million registered, 10 million active at any time
 - **Telemetry rate:** 1 message per device per 5 minutes = 33,000 messages/second average
 - **Peak:** burst to 500,000 messages/second
-- **Storage:** average message 100 bytes = 3.3 TB/day raw
-- **Alert latency:** < 10 seconds from device event to alert
+- **Storage:** average message 100 bytes = 288 GB/day raw at the average rate
+- **Alert latency:** < 10 seconds from ingestion to alert for fresh readings. Measure device-to-ingest lag separately
 
 ### Capacity Estimation
 
@@ -41,9 +57,10 @@ Messages/second average: 10M active × 1/300 = 33,333/sec
 Peak burst: 500,000 messages/second (device reconnect storms after outage)
 
 Storage:
-  33,333 × 100 bytes = 3.3 MB/sec = 285 GB/day
-  With 1-year retention: ~104 TB
-  With compression (10:1 for time-series): ~10 TB
+  10M × 288 samples/day × 100 bytes = 288 GB/day
+  Seven days of raw payload = 2.016 TB before indexes and replicas
+  With 1-year retention: 105.12 TB
+  With compression (10:1 for time-series): ~10.5 TB
 
 Device metadata:
   100M devices × 1KB metadata = 100GB in DB
@@ -54,46 +71,34 @@ Device metadata:
 ## 3. High-Level Architecture
 
 ```
-IoT Devices (100M)
-  ├── MQTT protocol (most devices: lightweight, persistent connection)
-  ├── HTTP/HTTPS (simpler devices: batch upload)
-  └── CoAP (constrained devices: even lighter than MQTT)
-       │
-       ▼
-[MQTT Broker Cluster] (EMQ X, HiveMQ, or custom)
-  - Handles 10M persistent connections
-  - Authentication via device certificates
-  - Routes to Kafka
-       │
-       ▼
-[Kafka] (Buffer + backpressure, 100 partitions)
-       │
-       ▼
-[Stream Processors] (Flink)
-  ├── Schema validation and transformation
-  ├── Deduplication (devices may retry)
-  ├── Enrichment: device metadata lookup
-  ├── Aggregation: 1-min, 5-min, 1-hour rollups
-  ├── Alerting: check thresholds, trigger alerts
-  └── Route to storage tiers
-       │
-  ┌────┴─────────────────────────────────┐
-  ▼            ▼              ▼           ▼
-[TimescaleDB]  [ClickHouse]  [Redis]    [DynamoDB]
-  Raw telemetry Analytics    Real-time  Device state
-  7-day hot    historical    latest val and config
-  
-  ▼
-[Alert Service] → SMS, email, push, webhook
+Device journal → MQTT broker or HTTPS ingestion gateway
+                        ↓
+                Replicated log keyed by tenant and device
+                  ├── Recent telemetry → dashboard and latest values
+                  ├── Archive writer → historical analytics
+                  └── Event-time processor → alert outbox → delivery
+Device registry → broker policy and command service → device
 ```
 
----
+Separate storage and alert consumers so a slow historical export cannot stall a live alarm. Each consumer needs a checkpoint, replay policy and deduplication boundary.
 
 ## 4. Data Model
 
 ```sql
 -- TimescaleDB (PostgreSQL extension for time-series)
+CREATE TABLE accepted_readings (
+  tenant_id UUID NOT NULL,
+  device_id UUID NOT NULL,
+  boot_epoch UUID NOT NULL,
+  sequence_no BIGINT NOT NULL,
+  payload_hash TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, device_id, boot_epoch, sequence_no)
+);
+
 CREATE TABLE telemetry (
+  tenant_id   UUID NOT NULL,
+  boot_epoch  UUID NOT NULL,
+  sequence_no BIGINT NOT NULL,
   device_id   UUID NOT NULL,
   metric      VARCHAR(64) NOT NULL,   -- "temperature", "humidity", "GPS.lat", etc.
   value       DOUBLE PRECISION NOT NULL,
@@ -106,7 +111,7 @@ CREATE TABLE telemetry (
 SELECT create_hypertable('telemetry', 'timestamp', chunk_time_interval => INTERVAL '1 hour');
 
 -- Index for device queries
-CREATE INDEX ON telemetry (device_id, metric, timestamp DESC);
+CREATE INDEX ON telemetry (tenant_id, device_id, metric, timestamp DESC);
 
 CREATE TABLE devices (
   device_id       UUID PRIMARY KEY,
@@ -133,123 +138,40 @@ CREATE TABLE alert_rules (
 
 ---
 
+For this example each reading contains one metric. In one database transaction, insert its identity into `accepted_readings` and write telemetry only if the identity is new. On conflict, compare the payload hash and flag mismatches. Retain that identity through the supported replay horizon. At 2.88 billion readings per day, size and shard this ledger separately from the 100-byte raw payload estimate.
+
 ## 5. Component Design
 
-### Device Authentication
+### Identity and commands
 
-**X.509 certificates (best for high-security):**
-Each device has a unique certificate issued at manufacturing time. Gateway validates certificate against Certificate Authority (CA). No shared secret → compromise of one device doesn't affect others.
+Give each device an individual credential and bind its authenticated session to one tenant and device. Apply topic permissions to publishing and subscribing. A command carries an ID, configuration version and expiry. The device rejects expired commands, remembers completed IDs and reports the applied version. Confirm application before marking a rollout complete.
 
-**Token-based (simpler):**
-Device registers with username/password → receives JWT or long-lived API key. Simpler but requires secure token storage on device.
+### Delivery guarantees
 
-**JWT for MQTT:**
-```
-CONNECT packet:
-  username: device_id
-  password: JWT token (signed by auth service)
-  
-Broker validates JWT → allow connection
-JWT expires every 24 hours → device must refresh
-```
+The [MQTT 5.0 specification](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html) defines delivery between a protocol sender and receiver. Choose the guarantee for each hop.
 
-### MQTT Protocol Deep Dive
-
-MQTT is designed for IoT — low-overhead, persistent connections, QoS levels:
-
-**QoS 0 (at most once):** Fire and forget. UDP-equivalent over TCP. Message may be lost.
-**QoS 1 (at least once):** Acknowledged delivery. May be delivered multiple times.
-**QoS 2 (exactly once):** Four-way handshake. Guaranteed once. Highest overhead.
-
-**Topic structure:**
-```
-devices/{device_id}/telemetry          ← device publishes sensor data
-devices/{device_id}/commands           ← server publishes commands to device
-devices/{device_id}/status             ← device publishes status (online/offline)
-alerts/{owner_id}/+                   ← owner subscribes to all device alerts
-```
-
-### Handling 10 Million Persistent Connections
-
-A single MQTT broker can handle 100K-1M connections depending on hardware.
-
-```
-10M devices:
-  With 10K connections per broker: 1,000 broker nodes
-  
-Better: horizontal MQTT cluster (HiveMQ, EMQ X):
-  Clustered brokers share connection state
-  Devices connect to nearest broker (GeoDNS)
-  Device → Broker → Kafka → Stream processor
-  
-Memory per connection: ~1-10KB
-  10M × 5KB = 50GB across cluster
-  
-Heartbeat: devices send PINGREQ every 60s to keep alive
-  10M devices × 60s⁻¹ = 167K pings/sec
-```
-
-### Time-Series Storage
-
-**TimescaleDB (PostgreSQL extension):**
-- Automatic time-based partitioning (hypertables)
-- SQL interface (easy for engineers)
-- Compression: 20-100× on time-series data
-- Continuous aggregates: pre-compute 1-min, 1-hour rollups
-
-**ClickHouse (for analytics):**
-- Columnar storage
-- 100-1000× faster than row-based DB for aggregations
-- "What's the average temperature across all devices in California last month?"
-
-**Hot/warm/cold tiering:**
-```
-Hot (TimescaleDB, 7 days): raw telemetry, fast access
-Warm (ClickHouse, 30 days): aggregated data, analytics
-Cold (S3 Parquet, 1 year): compressed archives
-```
-
-### Alerting
-
-**Two-stage alerting:**
-```
-Stage 1: Stream processor checks thresholds (Flink, real-time)
-  If temperature > 100°C → trigger alert immediately
-  
-Stage 2: Anomaly detection (periodic batch job)
-  "Temperature 2 standard deviations above device's historical average"
-  Runs every 5 minutes on aggregated data
-```
-
-**Alert deduplication:**
-```
-Alert triggered at t=0
-Alert rule has cooldown = 5 minutes
-Next alert for same rule/device: blocked until t=300
-Stored in Redis with TTL = cooldown_sec
-```
-
----
-
-## 6. Why This Over That?
-
-**Why MQTT over HTTP for most devices?**
-HTTP: each message is a new connection (TCP overhead: 3-way handshake + TLS handshake = 100ms minimum). MQTT: persistent connection, messages are ~20-50 bytes overhead (vs 500+ for HTTP headers). At 33K messages/second, HTTP would require billions of connections/day. MQTT handles this with 10M persistent connections.
-
-**Why TimescaleDB over InfluxDB?**
-TimescaleDB is PostgreSQL — existing SQL knowledge, full JOIN support, familiar tooling. InfluxDB uses a custom query language (Flux/InfluxQL) and has limited JOIN support. For teams with SQL expertise, TimescaleDB is easier to maintain.
-
-**Why Kafka between MQTT and storage?**
-Device reconnect storms: 1M devices simultaneously reconnect after a network outage → spike to 1M messages/second. Kafka absorbs this spike. TimescaleDB can't handle 1M writes/second directly.
-
----
-
-## 7. Trade-offs Summary
-
-| Decision | Choice | Trade-off |
+| QoS | Protocol behavior | Example |
 |---|---|---|
-| Protocol | MQTT | Persistent connection overhead vs. HTTP connection overhead |
-| Auth | X.509 certificates | Complexity vs. per-device security isolation |
-| Hot storage | TimescaleDB | SQL familiarity vs. InfluxDB purpose-built for time-series |
-| Buffering | Kafka | Absorbs device reconnect storms vs. complexity |
-| Alert latency | < 10 seconds | Stream processing cost vs. batch processing simplicity |
+| 0 | At most once, no acknowledgment | Replaceable live status |
+| 1 | At least once, duplicates possible | Buffered measurements with stable IDs |
+| 2 | Exactly once on that hop with additional handshake state | Messages that justify the extra exchange |
+
+For critical readings, keep the device journal until an application receipt confirms replicated append. A broker acknowledgment alone cannot establish downstream persistence. A reboot generates a new epoch for new readings. Buffered readings keep their original epoch and sequence number.
+
+### Connection and replay budgets
+
+At 10M connected devices, an assumed 5 kB of session state takes 50 GB before socket buffers and replication. If every idle connection pings once a minute, plan for roughly 167,000 pings/s plus responses. Stagger reconnects with jitter and rate-limit backfills to protect live readings.
+
+Suppose an outage buffers 60M readings. At **sustained** recovery capacity of 100,000/s with 33,333/s live arrivals, catch-up takes roughly 900 seconds. A short 500,000/s peak gives no sustained recovery guarantee.
+
+### Event time and late data
+
+Update the latest-value cache only for a newer valid measurement. Check clock skew before advancing event-time windows. Late readings can correct historical charts. For live alarms, check freshness and deduplicate notifications by device, window and rule. Monitor sequence gaps, ingest lag and time since last contact.
+
+## 6. Design Trade-offs
+
+MQTT offers persistent subscriptions for commands and small publishes. HTTPS with connection reuse can simplify gateways that batch infrequent uploads. Compare battery use, connection memory, bytes per reading and behavior after a long outage.
+
+## 7. Recovery Exercise
+
+Disconnect a sensor just after its broker acknowledgment. Reboot it, publish a fresh reading, then replay its old buffer twice. Verify the old reading appears once in history, the latest value stays fresh and the device receives a durable receipt for each distinct ID.
