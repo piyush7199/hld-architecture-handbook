@@ -1,5 +1,15 @@
 # Authenticator App - Quick Overview
 
+## Interview drill
+
+**What survives when the device is offline?**
+
+A time-based code can be generated locally using the enrolled secret and clock. The relying service still needs to verify it and enforce replay controls.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
 Authenticator apps like Microsoft Authenticator and Google Authenticator generate time-based one-time passwords (TOTP) for multi-factor authentication. The key innovation is **offline operation** - codes are generated entirely on-device using a shared secret and current time, requiring zero internet connectivity.
