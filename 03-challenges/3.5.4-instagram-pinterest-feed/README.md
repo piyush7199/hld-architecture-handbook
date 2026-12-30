@@ -1,15 +1,15 @@
 # 3.5.4 Design Instagram/Pinterest Feed (Media-Heavy, Personalized)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -35,6 +35,20 @@ Unlike text-based systems like Twitter, Instagram/Pinterest requires:
 - **Visual Search**: ML models analyzing image content for recommendations (not just social graph)
 - **Higher Storage Costs**: $20+$ petabytes vs. $\sim 2$ petabytes for text
 - **CDN Dependency**: 90%+ of traffic is media delivery through CDN networks
+
+### Design review
+
+**What must hold** — A cached feed entry must not bypass a change to media visibility.
+
+**Trace one operation.** Wait for safe media variants, publish the post, distribute references and check visibility at delivery. Merge recommended and followed items by stable post ID.
+
+**Trade-off.** Precomputed feeds reduce latency but make deletion and privacy changes harder to propagate.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Make a formerly public post private after fan-out and request it through an old cached page. | The viewer cannot retrieve unauthorized media. Verify both the feed response and the object delivery path. |
+
+Related component — [CDN](../../02-components/2.2-caching/2.2.4-cdn-deep-dive.md)
 
 ---
 
@@ -1286,7 +1300,7 @@ within 5-10 videos watched.
 - **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Multi-layer caching strategies
 - **[2.1.7 PostgreSQL Deep Dive](../../02-components/2.1-databases/2.1.7-postgresql-deep-dive.md)** - Post metadata storage
 - **[2.1.13 Elasticsearch Deep Dive](../../02-components/2.1-databases/2.1.13-elasticsearch-deep-dive.md)** - Visual search, image indexing
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - Database sharding strategies
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Database sharding strategies
 
 ### Related Design Challenges
 
