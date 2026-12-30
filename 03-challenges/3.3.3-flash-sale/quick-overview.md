@@ -1,5 +1,15 @@
 # Flash Sale System - Quick Overview
 
+## Interview drill
+
+**What happens when one of ten equal buckets empties first?**
+
+Retry a bounded set of alternatives only after resolving the first claim. Distinguish a local miss from global exhaustion.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 
