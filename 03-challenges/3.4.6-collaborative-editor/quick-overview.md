@@ -1,5 +1,15 @@
 # Collaborative Editor - Quick Overview
 
+## Interview drill
+
+**Is convergence enough for a good editor?**
+
+No. A convergent merge can still move a cursor or delete unexpected text. Test representative editing intent, undo and cursor placement.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 
