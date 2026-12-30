@@ -1,15 +1,15 @@
 # 3.1.1 Design URL Shortener (TinyURL/Bitly)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -19,6 +19,20 @@ Design a highly available, scalable URL shortening service like TinyURL or Bitly
 memorable links. The system must handle billions of URLs, support extremely high read throughput (100:1 read-to-write
 ratio),
 provide sub-100ms redirect latency, and support custom aliases, expiration, and basic analytics.
+
+### Design review
+
+**What must hold** — An alias identifies one active destination. A cached entry must stop redirecting at the link deadline.
+
+**Trace one operation.** Claim the alias with a unique insert, commit its target and expiry, then populate the cache with a lifetime capped by the remaining validity.
+
+**Trade-off.** A permanent redirect reduces repeat lookups but can outlive an edit in a browser cache. Use temporary redirects with explicit cache controls for revocable links.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Warm a link just before expiry and delay the cleanup job. | New lookups reject the expired link without waiting for physical deletion. Count expired cache hits separately. |
+
+Related component — [Caching](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)
 
 ---
 
@@ -917,6 +931,8 @@ System must rehash with counter: hash(URL2 + "1") → xyz5678
 
 ### Edge Case 1: Expired Links
 
+Check expiry again on each redirect and cap cache lifetime at the remaining link lifetime. Background cleanup reclaims space after the redirect path has stopped serving the link.
+
 **Problem:** Links with expiry need automatic cleanup
 
 **Solution:**
@@ -929,6 +945,7 @@ Background job runs every hour:
    - Update status to 'EXPIRED'
    - Remove from cache
 3. Log cleanup count
+```
 
 *See `pseudocode.md::cleanup_expired_links()` for implementation*
 
@@ -1210,7 +1227,7 @@ Request: GET /xyz789
 
 ---
 
-## Summary
+### Summary
 
 A URL shortener system requires careful balance between:
 
@@ -1511,12 +1528,12 @@ Challenges:
 
 - **[2.1.7 PostgreSQL Deep Dive](../../02-components/2.1-databases/2.1.7-postgresql-deep-dive.md)** - Database design
   patterns
-- **[2.2.1 Redis Deep Dive](../../02-components/2.2-caching/2.2.1-redis-deep-dive.md)** - Caching strategies
+- **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - Caching strategies
 - **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5-algorithms/2.5.1-rate-limiting-algorithms.md)** - Token
   bucket, sliding window
-- **[1.1.2 Horizontal vs Vertical Scaling](../../01-principles/1.1.2-horizontal-vs-vertical-scaling.md)** - Scaling
+- **[1.1.2 Horizontal vs Vertical Scaling](../../01-principles/1.1.2-latency-throughput-scale.md)** - Scaling
   strategies
-- **[1.2.2 CAP Theorem](../../01-principles/1.2.2-cap-theorem.md)** - Consistency trade-offs
+- **[1.1.1 CAP Theorem](../../01-principles/1.1.1-cap-theorem.md)** - Consistency trade-offs
 
 ### Related Design Challenges
 

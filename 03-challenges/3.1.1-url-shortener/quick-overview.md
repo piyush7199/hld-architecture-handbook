@@ -1,5 +1,15 @@
 # URL Shortener - Quick Overview
 
+## Interview drill
+
+**Can an hourly cleanup job enforce a five-minute expiry?**
+
+No. Store an absolute expiry and check it on the serving path. A cache fill at minute four may live at most one more minute.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 
