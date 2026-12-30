@@ -1,15 +1,15 @@
 # 3.5.8 Design Single Sign-On (SSO) System (Okta / Auth0 / Microsoft Azure AD)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -44,6 +44,20 @@ Traditional authentication requires users to log in to each application separate
 3. **Support multiple protocols**: OAuth, SAML, OpenID Connect
 4. **Federate identities**: Connect with external providers
 5. **Scale globally**: Millions of users, thousands of applications
+
+### Design review
+
+**What must hold** — A relying application must bind the sign-in response to the intended issuer, client and initiating session.
+
+**Trace one operation.** Start authorization with session-bound state and PKCE, validate the callback, then verify the identity claims through the configured provider before creating a local session.
+
+**Trade-off.** Short local sessions reduce stale access but add renewal traffic. Central logout needs a mechanism to invalidate downstream sessions.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Revoke an account while two relying applications still have active sessions. | Each application enforces its documented revocation window. Track logout propagation and failed refreshes without collecting raw tokens. |
+
+Related component — [OAuth 2.0 & JWT](../../02-components/2.4-security-observability/2.4.4-oauth-jwt-deep-dive.md)
 
 ---
 
@@ -825,14 +839,14 @@ Set-Cookie: access_token=...; HttpOnly; Secure; SameSite=Strict
 
 ### Related System Design Components
 
-- **[2.4.4 OAuth & JWT Deep Dive](../02-components/2.4-security-observability/2.4.4-oauth-jwt-deep-dive.md)** - OAuth 2.0, JWT tokens, OpenID Connect
-- **[2.4.1 Security Fundamentals](../02-components/2.4-security-observability/2.4.1-security-fundamentals.md)** - Authentication, authorization, encryption
-- **[3.5.7 Authenticator App](./3.5.7-authenticator-app/README.md)** - MFA, TOTP, push notifications
+- **[2.4.4 OAuth & JWT Deep Dive](../../02-components/2.4-security-observability/2.4.4-oauth-jwt-deep-dive.md)** - OAuth 2.0, JWT tokens, OpenID Connect
+- **[2.4.1 Security Fundamentals](../../02-components/2.4-security-observability/2.4.1-security-fundamentals.md)** - Authentication, authorization, encryption
+- **[3.5.7 Authenticator App](../3.5.7-authenticator-app/README.md)** - MFA, TOTP, push notifications
 
 ### Related Design Challenges
 
-- **[3.5.1 Payment Gateway](./3.5.1-payment-gateway/README.md)** - Security, encryption, compliance
-- **[3.2.2 Notification Service](./3.2.2-notification-service/README.md)** - Push notifications for MFA
+- **[3.5.1 Payment Gateway](../3.5.1-payment-gateway/README.md)** - Security, encryption, compliance
+- **[3.2.2 Notification Service](../3.2.2-notification-service/README.md)** - Push notifications for MFA
 
 ### External Resources
 
@@ -861,4 +875,3 @@ Set-Cookie: access_token=...; HttpOnly; Secure; SameSite=Strict
 7. **Security**: Token signing, encryption, MFA, token blacklist
 
 **Design Philosophy**: **Security and scalability over simplicity** - multiple protocols, token management, and identity federation prioritize security and enterprise requirements, even if it means more complexity.
-
