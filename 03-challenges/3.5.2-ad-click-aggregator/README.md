@@ -1,15 +1,15 @@
 # 3.5.2 Design Ad Click Aggregator (Low-Latency Analytics)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -27,6 +27,20 @@ loss for billing, and operate cost-efficiently at petabyte scale.
 - Filter fraud before counting
 - Generate accurate billing from historical data
 - Store 15 PB of raw logs cost-effectively
+
+### Design review
+
+**What must hold** — Each eligible click should contribute at most once to the settled count for its billing window.
+
+**Trace one operation.** Preserve the click ID and event time, deduplicate, apply eligibility rules and update the correct campaign window before checkpointing.
+
+**Trade-off.** Early reporting improves visibility but later invalidations require a correction record with a traceable source.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Replay a partition after a sink commit and deliver a late fraud verdict. | The aggregate agrees with an independent recomputation. Track duplicate suppression, late corrections and unmatched verdicts. |
+
+Related component — [Apache Flink](../../02-components/2.3-messaging-streaming/2.3.8-apache-flink-deep-dive.md)
 
 ---
 
@@ -874,14 +888,14 @@ API Gateway → Kafka Producer → Flink Consumer → Redis
 
 ### Related System Design Components
 
-- **[2.3.2 Apache Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-apache-kafka-deep-dive.md)** -
+- **[2.3.2 Apache Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** -
   Event streaming
 - **[2.3.7 Apache Spark Deep Dive](../../02-components/2.3-messaging-streaming/2.3.7-apache-spark-deep-dive.md)** -
   Batch processing
 - **[2.3.8 Apache Flink Deep Dive](../../02-components/2.3-messaging-streaming/2.3.8-apache-flink-deep-dive.md)** -
   Stream processing
-- **[2.2.1 Redis Deep Dive](../../02-components/2.2-caching/2.2.1-redis-deep-dive.md)** - Real-time storage
-- **[2.5.4 Bloom Filter](../../02-components/2.5-algorithms/2.5.4-bloom-filter.md)** - Fraud detection
+- **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - Real-time storage
+- **[2.5.4 Bloom Filter](../../02-components/2.5-algorithms/2.5.4-bloom-filters.md)** - Fraud detection
 
 ### Related Design Challenges
 

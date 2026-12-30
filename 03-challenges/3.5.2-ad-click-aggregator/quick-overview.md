@@ -1,5 +1,15 @@
 # Ad Click Aggregator - Quick Overview
 
+## Interview drill
+
+**Should a click delayed across midnight count today?**
+
+Use the agreed event-time zone and billing cutoff. Correct the original window or post an explicit adjustment when it is closed.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
 An ad click aggregator ingests billions of click events per day, filters fraud, aggregates metrics in real-time (clicks, unique users, cost), and provides dashboards for advertisers. It uses **Kappa Architecture** (unified stream processing) instead of Lambda (separate batch/stream).
