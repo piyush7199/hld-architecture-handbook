@@ -1,15 +1,15 @@
 # 3.4.8 Design a Video Streaming System (YouTube / Netflix)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -30,6 +30,20 @@ experience.
 - **Global Distribution**: Deliver content with <2s startup latency worldwide
 - **Cost Optimization**: Bandwidth and storage costs dominate operational expenses
 - **Adaptive Streaming**: Switch quality dynamically based on network conditions
+
+### Design review
+
+**What must hold** — Every segment referenced by a published playback manifest must be retrievable for the supported playback window.
+
+**Trace one operation.** Encode the source into aligned renditions, verify segment availability and publish a versioned manifest after the required outputs are durable.
+
+**Trade-off.** Shorter segments allow quicker quality changes but create more HTTP requests and cache entries.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Delay one rendition during publishing and start playback on a cold edge. | The manifest exposes only complete renditions. Verify startup time, segment errors and rebuffering while switching qualities. |
+
+Related component — [CDN](../../02-components/2.2-caching/2.2.4-cdn-deep-dive.md)
 
 ---
 
@@ -898,17 +912,17 @@ Streamer → Ingest (RTMP) → Live Transcoder → CDN → Viewers
 
 ### Related System Design Components
 
-- **[2.0.4 HTTP and REST APIs](../../02-components/2.0-communication/2.0.4-http-rest-deep-dive.md)** - Upload APIs,
+- **[2.9.2 HTTP and REST APIs](../../02-components/2.9-api-schema-design/2.9.2-rest-api-design-best-practices.md)** - Upload APIs,
   chunked transfers
 - **[2.1.9 Cassandra Deep Dive](../../02-components/2.1-databases/2.1.9-cassandra-deep-dive.md)** - Metadata storage
-- **[2.2.1 Caching Deep Dive](../../02-components/2.2.1-caching-deep-dive.md)** - CDN caching strategies
+- **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - CDN caching strategies
 - **[2.3.1 Asynchronous Communication](../../02-components/2.3-messaging-streaming/2.3.1-asynchronous-communication.md)
   ** - Message queues for transcoding
 - **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Transcoding queue
   implementation
 - **[2.1.13 Elasticsearch Deep Dive](../../02-components/2.1-databases/2.1.13-elasticsearch-deep-dive.md)** - Video
   search and discovery
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - Database sharding strategies
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Database sharding strategies
 
 ### Related Design Challenges
 

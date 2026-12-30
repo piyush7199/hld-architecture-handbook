@@ -1,5 +1,15 @@
 # Video Streaming System - Quick Overview
 
+## Interview drill
+
+**Can a manifest update immediately delete the old segments?**
+
+Existing sessions may still hold the previous manifest. Retain referenced objects until the playback and cache lifetime has passed.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 
