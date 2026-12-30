@@ -1,15 +1,15 @@
 # 3.5.3 Design YouTube Top K (Trending Algorithm)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -28,6 +28,20 @@ sub-100ms latency.
 - Multi-dimensional ranking (global, regional, category-based)
 - Fraud detection at scale
 - Serving trending lists with < 100ms P99 latency
+
+### Design review
+
+**What must hold** — A published top-K snapshot should compare scores from the same time window and scoring version.
+
+**Trace one operation.** Group events by video, reduce scores for each window, compute local candidates and merge them into a versioned ranking.
+
+**Trade-off.** Local top-K reduces traffic when each video has one complete score. It can lose winners if scores for one video are split across workers.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Place a moderately popular video on several partitions and compare with an exact global aggregation. | The final list agrees with the reference after aggregation by video. Verify deterministic ties and expired windows. |
+
+Related component — [Batch vs Stream Processing](../../02-components/2.3-messaging-streaming/2.3.5-batch-vs-stream-processing.md)
 
 ---
 
@@ -759,7 +773,7 @@ Score = recent_views / (age + 2)^1.5  # Time-decayed
 - **[2.3.7 Apache Spark Deep Dive](../../02-components/2.3-messaging-streaming/2.3.7-apache-spark-deep-dive.md)** - Batch processing for fraud detection
 - **[2.5.4 Bloom Filters](../../02-components/2.5-algorithms/2.5.4-bloom-filters.md)** - Fraud detection
 - **[2.1.15 ClickHouse Deep Dive](../../02-components/2.1-databases/2.1.15-clickhouse-deep-dive.md)** - Time-series analytics (alternative to InfluxDB)
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - Database sharding strategies
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Database sharding strategies
 
 ### Related Design Challenges
 

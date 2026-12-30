@@ -6,16 +6,11 @@ This document provides in-depth analysis of all major architectural decisions ma
 
 ## Table of Contents
 
-1. [Lambda vs Kappa Architecture](#1-lambda-vs-kappa-architecture)
-2. [InfluxDB vs Cassandra for Time-Series](#2-influxdb-vs-cassandra-for-time-series)
-3. [Redis Sorted Sets vs Custom Top K Heap](#3-redis-sorted-sets-vs-custom-top-k-heap)
-4. [Hyperbolic vs Exponential Decay](#4-hyperbolic-vs-exponential-decay)
-5. [Kafka vs Kinesis](#5-kafka-vs-kinesis)
-6. [Flink vs Spark Streaming](#6-flink-vs-spark-streaming)
-7. [Pre-Computed Top K vs Real-Time Sorting](#7-pre-computed-top-k-vs-real-time-sorting)
-8. [Async vs Sync Fraud Detection](#8-async-vs-sync-fraud-detection)
-9. [Multi-Dimensional vs Single Global Trending](#9-multi-dimensional-vs-single-global-trending)
-10. [Batch Correction vs Real-Time Only](#10-batch-correction-vs-real-time-only)
+1. [1. Lambda vs Kappa Architecture](#1-lambda-vs-kappa-architecture)
+2. [2. InfluxDB vs Cassandra for Time-Series](#2-influxdb-vs-cassandra-for-time-series)
+3. [3. Redis Sorted Sets vs Custom Top K Heap](#3-redis-sorted-sets-vs-custom-top-k-heap)
+4. [4. Hyperbolic vs Exponential Decay](#4-hyperbolic-vs-exponential-decay)
+5. [Summary Table](#summary-table)
 
 ---
 
