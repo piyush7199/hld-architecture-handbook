@@ -26,7 +26,7 @@ A comprehensive, self-paced system design resource for engineers preparing for S
 |---|---|---|
 | [00-learning-paths](./00-learning-paths) | Structured study plans and topic index | 3 |
 | [01-principles](./01-principles) | Foundational distributed systems theory | 19 |
-| [02-components](./02-components) | Deep dives: databases, caching, messaging, AI/ML, resilience | 70+ |
+| [02-components](./02-components) | 73 component guides and a topic index | 74 |
 | [03-challenges](./03-challenges) | 28 real-world design problems, 6 files each | 169 |
 | [04-case-studies](./04-case-studies) | Netflix, Uber, Discord, Cloudflare, Twitter, Stripe teardowns | 7 |
 | [system-design-reference.md](./system-design-reference.md) | Latency numbers, formulas, comparison tables | 1 |
@@ -116,7 +116,7 @@ Each completed design challenge now includes **6 comprehensive files** for compl
 | Topic ID | Concept | Focus |
 |---|---|---|
 | 2.1.1 | [RDBMS Deep Dive: SQL & ACID](02-components/2.1-databases/2.1.1-rdbms-deep-dive.md) | Transactions, Isolation Levels, ACID vs. BASE. |
-| 2.1.2 | [NoSQL Deep Dive: The BASE Principle](02-components/2.1-databases/2.1.2-no-sql-deep-dive.md) | Document Stores, Key-Value Stores, Column-Family. |
+| 2.1.2 | [NoSQL Deep Dive: Access Patterns and Consistency](02-components/2.1-databases/2.1.2-no-sql-deep-dive.md) | Document Stores, Key-Value Stores, Column-Family. |
 | 2.1.3 | [Specialized Databases](02-components/2.1-databases/2.1.3-specialized-databases.md) | Time-Series, Graph, Geospatial DBs. |
 | 2.1.4 | [Database Scaling](02-components/2.1-databases/2.1.4-database-scaling.md) | Replication, Federation, Sharding Strategies. |
 | 2.1.5 | [Indexing and Query Optimization](02-components/2.1-databases/2.1.5-indexing-and-query-optimization.md) | B-Trees, LSM-Trees, Denormalization Trade-offs. |

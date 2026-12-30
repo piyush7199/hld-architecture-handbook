@@ -1,10 +1,10 @@
-# 02-components: System Components Deep Dive
+# System Components
 
-This directory contains comprehensive deep dive documents covering all major system components used in distributed systems design.
+These 73 guides cover ten categories. Each chapter starts with a quick reference and includes an architecture diagram, trade-offs, an interview question and a worked design challenge.
 
-## 📁 Organization
+**For a design review**, start with the operation you need to support. Compare the examples and trade-offs, then check what happens under failure. For interview practice, try the challenge before reading its solution.
 
-Components are organized into **10 logical categories** for easier navigation:
+## Component Index
 
 ### 🌐 [2.0-communication](./2.0-communication/) — Communication Protocols & APIs (7 files)
 - **[2.0.1 Foundational Communication Protocols](./2.0-communication/2.0.1-foundational-communication-protocols.md)** — TCP/UDP, HTTP/S, WebSockets, WebRTC
@@ -73,12 +73,31 @@ Components are organized into **10 logical categories** for easier navigation:
 - **[2.6.2 Configuration Management Deep Dive](./2.6-infrastructure/2.6.2-configuration-management-deep-dive.md)** — etcd, Consul, Vault
 - **[2.6.3 Infrastructure as Code Deep Dive](./2.6-infrastructure/2.6.3-infrastructure-as-code-deep-dive.md)** — Terraform, CloudFormation
 
-### 🤖 [2.7-ai-ml-systems](./2.7-ai-ml-systems/) — AI & Generative ML Systems (2 files)
-- **[2.7.1 Generative AI & LLM Inference RAG Architecture](./2.7-ai-ml-systems/2.7.1-llm-inference-rag-architecture.md)** — LLM serving, PagedAttention, KV Cache, RAG hybrid search, streaming tokens
-- **[2.7.2 Machine Learning Feature Store](./2.7-ai-ml-systems/2.7.2-machine-learning-feature-store.md)** — Point-in-time joins, online/offline feature sync, Feast/Tecton
+### [2.7-ai-ml-systems](./2.7-ai-ml-systems/) — AI and ML Systems (10 files)
 
-### 🛡️ [2.8-resilience-engineering](./2.8-resilience-engineering/) — Resilience & Reliability Engineering (1 file)
-- **[2.8.1 Chaos Engineering & Resilience](./2.8-resilience-engineering/2.8.1-chaos-engineering-resilience.md)** — Circuit breakers, bulkhead, load shedding, cascading failure prevention, RPO/RTO
+- **[2.7.1 Generative AI & LLM Inference RAG Architecture](./2.7-ai-ml-systems/2.7.1-llm-inference-rag-architecture.md)** — LLM serving, PagedAttention, KV Cache, RAG hybrid search, streaming tokens.
+- **[2.7.2 Machine Learning Feature Store](./2.7-ai-ml-systems/2.7.2-machine-learning-feature-store.md)** — Point-in-time joins, online/offline feature sync, Feast/Tecton.
+- **[2.7.3 RAG System Design](./2.7-ai-ml-systems/2.7.3-rag-system-design.md)** — Chunking, vector DBs, hybrid search, reranking, access control, evaluation.
+- **[2.7.4 LLM Fine-Tuning Systems](./2.7-ai-ml-systems/2.7.4-llm-fine-tuning-systems.md)** — LoRA, QLoRA, SFT, DPO, training infrastructure, evaluation, deployment.
+- **[2.7.5 AI Inference Serving Systems](./2.7-ai-ml-systems/2.7.5-ai-inference-serving-systems.md)** — vLLM, PagedAttention, continuous batching, quantization, autoscaling, cost optimization.
+- **[2.7.6 MLOps Pipeline Architecture](./2.7-ai-ml-systems/2.7.6-mlops-pipeline-architecture.md)** — Data pipelines, experiment tracking, model registry, CI/CD, drift monitoring.
+- **[2.7.7 Embedding and Semantic Search](./2.7-ai-ml-systems/2.7.7-embedding-and-semantic-search.md)** — Embedding models, HNSW, hybrid search, cross-encoder reranking, production indexing.
+- **[2.7.8 AI Safety and Guardrails Systems](./2.7-ai-ml-systems/2.7.8-ai-safety-guardrails-systems.md)** — Input/output guardrails, prompt injection defense, hallucination detection, content policy.
+- **[2.7.9 Multimodal AI Systems](./2.7-ai-ml-systems/2.7.9-multimodal-ai-systems.md)** — Vision-language models, audio processing, video understanding, multimodal RAG.
+- **[2.7.10 Agentic AI System Design](./2.7-ai-ml-systems/2.7.10-agentic-ai-system-design.md)** — ReAct, tool design, memory architecture, multi-agent orchestration, safety, observability.
 
-### 📐 [2.9-api-schema-design](./2.9-api-schema-design/) — API & Schema Evolution (1 file)
-- **[2.9.1 API Design & Schema Evolution](./2.9-api-schema-design/2.9.1-api-design-schema-evolution.md)** — Backward/forward compatibility, Protobuf/Avro schema registries, versioning strategies
+### [2.8-resilience-engineering](./2.8-resilience-engineering/) — Resilience Engineering (6 files)
+
+- **[2.8.1 Chaos Engineering & Resilience](./2.8-resilience-engineering/2.8.1-chaos-engineering-resilience.md)** — Chaos Monkey, fault injection, resilience principles, RPO/RTO.
+- **[2.8.2 Circuit Breaker Patterns](./2.8-resilience-engineering/2.8.2-circuit-breaker-patterns.md)** — States, configuration, fallback strategies, Resilience4j, service mesh integration.
+- **[2.8.3 Bulkhead and Isolation Patterns](./2.8-resilience-engineering/2.8.3-bulkhead-and-isolation-patterns.md)** — Thread pool isolation, connection pool isolation, semaphores, multi-tenant isolation.
+- **[2.8.4 Distributed System Failure Modes](./2.8-resilience-engineering/2.8.4-distributed-system-failure-modes.md)** — Crash/omission/timing/Byzantine/fail-slow failures, split-brain, clock skew, cascading failures.
+- **[2.8.5 Disaster Recovery and Business Continuity](./2.8-resilience-engineering/2.8.5-disaster-recovery-and-business-continuity.md)** — RTO/RPO, active-active vs passive, backup strategies, DR drills, failover mechanisms.
+- **[2.8.6 Load Shedding and Backpressure](./2.8-resilience-engineering/2.8.6-load-shedding-and-backpressure.md)** — Admission control, priority-based shedding, bounded queues, backpressure propagation.
+
+### [2.9-api-schema-design](./2.9-api-schema-design/) — API and Schema Design (4 files)
+
+- **[2.9.1 API Design & Schema Evolution](./2.9-api-schema-design/2.9.1-api-design-schema-evolution.md)** — Backward/forward compatibility, Protobuf/Avro schema registries, versioning strategies.
+- **[2.9.2 REST API Design Best Practices](./2.9-api-schema-design/2.9.2-rest-api-design-best-practices.md)** — Resource design, HTTP semantics, pagination, versioning, idempotency keys.
+- **[2.9.3 GraphQL Schema Design](./2.9-api-schema-design/2.9.3-graphql-schema-design.md)** — Schema design, N+1 problem, DataLoader, subscriptions, authorization, schema evolution.
+- **[2.9.4 gRPC and Protocol Buffers Deep Dive](./2.9-api-schema-design/2.9.4-grpc-and-protobuf-deep-dive.md)** — Protobuf encoding, streaming types, schema evolution rules, interceptors, service mesh.
