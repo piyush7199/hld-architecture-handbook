@@ -1,13 +1,15 @@
 # 3.7.2 Design a Distributed Job Scheduler
 
-> 📚 **Note:** For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
-## Visual Diagrams & Resources
+## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, job lifecycle, worker cluster
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Job submission, execution, failure handling
-- **[Design Decisions](./this-over-that.md)** - In-depth analysis of key architectural choices
-- **[Pseudocode](./pseudocode.md)** - Scheduler algorithms, leader election, task claiming
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -23,6 +25,20 @@ Design a distributed job scheduler that can:
 - Handle failures with configurable retry policies
 
 **Example use cases:** Send weekly newsletter emails, generate daily reports, run database backups, charge subscription customers monthly, trigger data pipeline jobs.
+
+### Design review
+
+**What must hold** — One scheduled occurrence keeps the same logical identity through retries and changes of leader.
+
+**Trace one operation.** Create a unique run for schedule ID and intended fire time. Lease an attempt, perform the idempotent effect and conditionally mark completion.
+
+**Trade-off.** Short leases recover quickly but can trigger overlapping attempts when workers pause. Fence late completions.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Pause the current leader while a job becomes due, then resume it after a replacement has dispatched the run. | There is one occurrence record. Duplicate deliveries reuse the effect key and stale completions are rejected. Measure start lag. |
+
+Related component — [Distributed Locking](../../02-components/2.5-algorithms/2.5.3-distributed-locking.md)
 
 ---
 
@@ -57,7 +73,9 @@ Storage:
   
 Worker fleet:
   At 10K concurrent executions, average execution time 10 minutes:
-  Workers = 10K executions / (60 / 10 avg) = ~1,667 workers
+  10,000 concurrent runs need 10,000 execution slots.
+  At six slots per process, ceil(10,000 / 6) = 1,667 processes before headroom.
+  Average demand at one million runs/day and 600 seconds/run is about 6,944 slots.
   With headroom: ~3,000 workers
 ```
 
