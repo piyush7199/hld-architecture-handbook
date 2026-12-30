@@ -1,5 +1,15 @@
 # Stock Exchange Matching Engine - Quick Overview
 
+## Interview drill
+
+**An order for 100 matches resting quantities of 30 and 50. What remains?**
+
+Record fills of 30 and 50 with distinct IDs. The remaining 20 rests or cancels according to the order instructions.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 
