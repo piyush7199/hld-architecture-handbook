@@ -1,5 +1,15 @@
 # Live Chat System - Quick Overview
 
+## Interview drill
+
+**Why store a contiguous cursor instead of the highest ID seen?**
+
+If a client receives 41 and 43, resuming after 43 skips 42. Hold the cursor at 41 until the missing message is recovered.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 
