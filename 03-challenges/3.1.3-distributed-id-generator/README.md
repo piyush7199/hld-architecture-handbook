@@ -1,15 +1,15 @@
 # 3.1.3 Design a Distributed ID Generator (Snowflake)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -19,6 +19,20 @@ Design a highly available, distributed ID generation service similar to Twitter'
 unique,
 time-sortable, 64-bit integer IDs at scale. The system must generate millions of IDs per second across multiple data
 centers while maintaining uniqueness guarantees without requiring coordination between nodes during ID generation.
+
+### Design review
+
+**What must hold** — Two generators must never emit the same timestamp, worker and sequence tuple.
+
+**Trace one operation.** Acquire an exclusive worker assignment, compare the clock with the last issued timestamp, then advance the sequence before returning an ID.
+
+**Trade-off.** More sequence bits increase per-tick capacity but reduce the space available for worker IDs or elapsed time.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Restart a process on the same worker ID while its wall clock is behind. | The replacement waits past a persisted high-water mark or uses a new disjoint allocation. Check uniqueness across both process logs. |
+
+Related component — [Consensus Algorithms](../../02-components/2.5-algorithms/2.5.2-consensus-algorithms.md)
 
 ---
 
@@ -781,7 +795,7 @@ Total: ~$350/month for 100K IDs/sec capacity
 
 ---
 
-## Summary
+### Summary
 
 A distributed ID generator using Snowflake algorithm provides:
 
