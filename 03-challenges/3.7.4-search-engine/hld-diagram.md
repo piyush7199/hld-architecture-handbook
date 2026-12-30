@@ -130,11 +130,7 @@ description: Great for trails...]
   end
 
   subgraph Analysis["Text Analysis per field"]
-    TITLE_A[Title field:
-1. lowercase → running shoes sale
-2. tokenize → [running, shoes, sale]
-3. stop words → [running, shoes, sale]
-4. stem → [run, shoe, sale]]
+    TITLE_A["Title tokens after normalization and stemming: run, shoe, sale"]
 
     PRICE_A[Price field:
 no analysis - numeric only
@@ -148,7 +144,7 @@ stored as: footwear exact match only]
   subgraph Index["Index update"]
     TL[Translog write first for durability]
     MEM[In-memory segment buffer]
-    SEG[Flush to disk segment every 1 second]
+    SEG[Refresh exposes a searchable segment]
   end
 
   DOC --> TITLE_A
@@ -282,8 +278,8 @@ graph TB
   ZK -->|shard map| CN
   ZK -->|shard map| CN2
 
-  note over N1_P0,N2_R0: Writes go to primary shards
-  note over N2_R0,N1_R1: Replicas serve reads too
+  N1_P0 -.-> WritePolicy["Route writes to the primary"]
+  N2_R0 -.-> ReadPolicy["Replicas can serve reads"]
 ```
 
 **Node roles:**

@@ -48,13 +48,7 @@ sequenceDiagram
 
   U->>API: GET /search?q=running+shoes&filter=category:footwear&sort=_score
 
-  API->>CO: ParsedQuery {
-    bool: {
-      must: [{match: {title: "running shoes"}}],
-      filter: [{term: {category: "footwear"}}]
-    },
-    size: 10
-  }
+  API->>CO: Search running shoes in footwear, limit 10
 
   CO->>CO: Analyze query terms: "running" → "run", "shoes" → "shoe"
   CO->>CO: Identify shards: broadcast to all 3 shards
