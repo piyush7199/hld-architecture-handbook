@@ -1,15 +1,15 @@
 # 3.5.6 Design Yelp/Google Maps (Geo-Spatial Search)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -28,6 +28,20 @@ support complex filtering (category, rating, hours), and deliver results in unde
 - **Hotspot Management**: Handle densely populated areas (NYC, Tokyo) without overloading specific shards
 - **Cross-Boundary Queries**: Handle searches at the edge of geographic boundaries
 - **Data Volume**: Store and query billions of reviews and millions of POIs efficiently
+
+### Design review
+
+**What must hold** — Nearby search must include eligible places just across a geographic cell boundary.
+
+**Trace one operation.** Cover the search radius with cells, retrieve candidates, apply exact distance and eligibility filters, then rank and paginate.
+
+**Trade-off.** Fine cells cut false candidates but increase lookups. Dense city centers may need a different resolution from sparse regions.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Place equivalent businesses on either side of a cell edge and move the query slightly across it. | Recall stays stable against a brute-force distance check. Record cells visited and candidates examined per result. |
+
+Related component — [Specialized Databases](../../02-components/2.1-databases/2.1.3-specialized-databases.md)
 
 ---
 
@@ -1155,7 +1169,7 @@ geohash = encode_geohash(lat, lng, 7)  # Queries 100+ cells for 20km radius
 - **[2.1.10 MongoDB Deep Dive](../../02-components/2.1-databases/2.1.10-mongodb-deep-dive.md)** - Document store for reviews
 - **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - Redis Geo commands for proximity search
 - **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Caching strategies for popular queries
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - Database sharding strategies
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Database sharding strategies
 
 ### Related Design Challenges
 
