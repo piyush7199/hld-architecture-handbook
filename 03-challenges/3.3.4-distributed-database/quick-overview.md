@@ -1,5 +1,15 @@
 # Distributed Database - Quick Overview
 
+## Interview drill
+
+**Can a three-voter range keep writing after losing two voters?**
+
+No. A single surviving replica may have data but cannot form a majority. Restore quorum before claiming progress.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 

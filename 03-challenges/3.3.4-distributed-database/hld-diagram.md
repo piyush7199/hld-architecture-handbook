@@ -1179,4 +1179,4 @@ stateDiagram-v2
     note right of Phase3
         Gradual rollout 10 percent Monitor for errors then 100 percent
     end note
-
+```
