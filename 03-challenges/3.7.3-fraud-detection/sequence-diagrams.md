@@ -157,16 +157,7 @@ sequenceDiagram
   A->>CM: GET /cases/{case_id}
   CM->>DB: SELECT txn, features, shap_values, velocity_data FROM cases JOIN transactions
   DB-->>CM: Full transaction context + explanations
-  CM-->>A: {
-    amount: $499,
-    merchant: "Electronics Store, UK",
-    user_history: "Avg $80, usually buys US merchants",
-    shap_top_features: [
-      "is_international: +0.21",
-      "is_new_merchant: +0.18",
-      "amount_ratio (6.2×): +0.15"
-    ]
-  }
+  CM-->>A: Case summary, amount, history and risk factors
 
   A->>A: Review: "User profile indicates US resident, unusual UK purchase"
   A->>CM: POST /cases/{case_id}/verdict {outcome: FRAUD}
