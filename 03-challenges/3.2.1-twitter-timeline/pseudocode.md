@@ -8,29 +8,11 @@ references these functions.
 ## Table of Contents
 
 1. [Fanout Strategies](#fanout-strategies)
-    - `fanout_on_write()` - Push model implementation
-    - `fanout_on_read()` - Pull model implementation
-    - `hybrid_fanout()` - Hybrid strategy
-    - `activity_based_fanout()` - Optimized with activity filtering
 2. [Timeline Operations](#timeline-operations)
-    - `load_timeline()` - Load user timeline with cache
-    - `load_timeline_with_details()` - Fetch full tweet data
-    - `merge_timelines()` - Merge multiple sorted lists
 3. [Write Path](#write-path)
-    - `post_tweet()` - Complete tweet posting flow
-    - `publish_to_kafka()` - Kafka event publishing
-4. [Read Path](#read-path)
-    - `get_timeline_cached()` - Cache-first timeline retrieval
-    - `get_timeline_cassandra()` - Database fallback
-5. [Celebrity Handling](#celebrity-handling)
-    - `is_celebrity()` - Celebrity detection
-    - `fetch_celebrity_tweets()` - Pull celebrity content
-6. [Cache Operations](#cache-operations)
-    - `populate_timeline_cache()` - Cache warming
-    - `invalidate_timeline_cache()` - Cache invalidation
-7. [Helper Functions](#helper-functions)
-    - `get_followers()` - Fetch follower list
-    - `batch_insert_timelines()` - Optimized batch writes
+4. [Celebrity Handling](#celebrity-handling)
+5. [Cache Operations](#cache-operations)
+6. [Helper Functions](#helper-functions)
 
 ---
 

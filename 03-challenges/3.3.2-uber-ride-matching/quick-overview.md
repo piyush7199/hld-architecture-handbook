@@ -1,5 +1,15 @@
 # Uber Ride Matching - Quick Overview
 
+## Interview drill
+
+**Should the nearest driver always win?**
+
+Straight-line distance can hide bridges and one-way streets. Use inexpensive spatial retrieval for candidates and road ETA for the shortlist.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 

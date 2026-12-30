@@ -1,5 +1,15 @@
 # Distributed Monitoring System - Quick Overview
 
+## Interview drill
+
+**What does a per-user label cost?**
+
+If 20 routes each see 50,000 users, that label alone can create a million combinations before status codes or replicas. Keep unique identifiers in logs.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 

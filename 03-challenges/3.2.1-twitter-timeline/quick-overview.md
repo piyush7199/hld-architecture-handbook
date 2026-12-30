@@ -1,5 +1,15 @@
 # Twitter Timeline - Quick Overview
 
+## Interview drill
+
+**How would you change the celebrity threshold?**
+
+Compare follower count times post frequency and active-reader fraction with expected pull requests. Use different entry and exit thresholds to prevent oscillation.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 

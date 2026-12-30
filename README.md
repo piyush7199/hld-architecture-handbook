@@ -27,36 +27,14 @@ A comprehensive, self-paced system design resource for engineers preparing for S
 | [00-learning-paths](./00-learning-paths) | Structured study plans and topic index | 3 |
 | [01-principles](./01-principles) | Foundational distributed systems theory | 19 |
 | [02-components](./02-components) | 73 component guides and a topic index | 74 |
-| [03-challenges](./03-challenges) | 28 real-world design problems, 6 files each | 169 |
+| [03-challenges](./03-challenges) | 38 design challenges with six guides each and a shared index | 229 |
 | [04-case-studies](./04-case-studies) | Netflix, Uber, Discord, Cloudflare, Twitter, Stripe teardowns | 7 |
 | [system-design-reference.md](./system-design-reference.md) | Latency numbers, formulas, comparison tables | 1 |
 | [resources-and-further-reading.md](./resources-and-further-reading.md) | Books, papers, courses, blogs | 1 |
 
-### 📊 New: Comprehensive Design Challenges Structure
+### Practicing a system design challenge
 
-Each completed design challenge now includes **6 comprehensive files** for complete understanding:
-
-```
-03-challenges/
-└── 3.x.y-problem-name/
-    ├── README.md                        # FULL comprehensive guide (primary document, replaces main design file)
-    ├── quick-overview.md                # Quick revision guide with core concepts, architecture flows, key takeaways
-    ├── hld-diagram.md                   # System architecture diagrams (10-15 Mermaid diagrams)
-    ├── sequence-diagrams.md             # Detailed interaction flows (10-15 Mermaid diagrams)
-    ├── this-over-that.md                # In-depth design decisions & trade-offs analysis
-    └── pseudocode.md                    # Detailed algorithm implementations (10-20 functions)
-```
-
-**Benefits:**
-
-- 📊 **Visual Learning:** 20-30 interactive Mermaid diagrams per challenge for system architecture and sequence flows
-- 📁 **Better Organization:** Separate theory, visuals, design decisions, and implementations
-- 🔗 **Easy Navigation:** README links directly to all supplementary files
-- 🎨 **Maintainable:** Text-based diagrams and pseudocode that are version-controlled
-- 🚀 **GitHub Native:** Renders beautifully in GitHub without external tools
-- 🧠 **Deep Understanding:** Detailed "This Over That" analysis explains WHY each architectural choice was made
-- 💻 **Implementation Ready:** Comprehensive pseudocode with time complexity analysis
-- 📖 **Quick Revision:** quick-overview.md provides concise summaries for fast review
+Pick a problem in the [challenge index](./03-challenges/README.md). Try the interview drill, sketch your design and compare it with the worked example. Use the diagrams to follow requests across services and the pseudocode to inspect the steps that keep state consistent.
 
 ## 🗺️ Learning Roadmap: Core Concepts
 
@@ -239,14 +217,7 @@ Each completed design challenge now includes **6 comprehensive files** for compl
 
 ## 🗺️ Design Challenges Roadmap (Category 3)
 
-**📊 Each challenge folder contains 6 comprehensive files:**
-
-- **[README.md]** - Complete comprehensive guide with all content
-- **[quick-overview.md]** - Quick revision guide with core concepts and key takeaways
-- **[hld-diagram.md]** - System architecture diagrams
-- **[sequence-diagrams.md]** - Detailed interaction flows
-- **[this-over-that.md]** - Design decisions & trade-offs
-- **[pseudocode.md]** - Detailed algorithm implementations
+Each problem links to a full design. The [challenge index](./03-challenges/README.md) also links directly to every quick overview.
 
 ### Easy Challenges (Focus: Core Components, Caching, Databases)
 
@@ -281,7 +252,7 @@ Each completed design challenge now includes **6 comprehensive files** for compl
 | 3.4.6 | [**Design a Collaborative Editor**](03-challenges/3.4.6-collaborative-editor/) (Google Docs) | OT/CRDT, WebSockets, Event Sourcing, CQRS |
 | 3.4.7 | [**Design an Online Code Editor / Judge**](03-challenges/3.4.7-online-code-judge/) | Execution Isolation (Sandboxing), Queue Priority, Throttling |
 | 3.4.8 | [**Design a Video Streaming System**](03-challenges/3.4.8-video-streaming-system/) (YouTube) | CDN Hierarchy, DASH/HLS, Encoding Pipelines, DRM |
-| 3.5.1 | [**Design a Payment Gateway**](03-challenges/3.5.1-payment-gateway) (Stripe) | Idempotency, PCI Compliance, Tokenization, Fraud Detection |
+| 3.5.1 | [**Design a Payment Gateway**](03-challenges/3.5.1-payment-gateway/) (Stripe) | Idempotency, PCI Compliance, Tokenization, Fraud Detection |
 | 3.5.2 | [**Design Ad Click Aggregator**](03-challenges/3.5.2-ad-click-aggregator/) (Google Ads) | Kappa Architecture, Low-Latency Counters, Reconciliation |
 | 3.5.3 | [**Design YouTube Top K**](03-challenges/3.5.3-youtube-top-k/) (Trending Algorithm) | Redis Sorted Sets, Decay Functions, Ranking Pipeline |
 | 3.5.4 | [**Design Instagram/Pinterest Feed**](03-challenges/3.5.4-instagram-pinterest-feed/) | Media Pipeline, Fanout on Write vs. Recommendation Merge |
@@ -294,12 +265,12 @@ Each completed design challenge now includes **6 comprehensive files** for compl
 | 3.7.2 | [**Design a Distributed Job Scheduler**](03-challenges/3.7.2-job-scheduler/) (Cron at scale) | etcd leader election, DB claiming, Kafka replay, exponential backoff retry |
 | 3.7.3 | [**Design a Fraud Detection System**](03-challenges/3.7.3-fraud-detection/) (Stripe Radar) | Rules + ML ensemble, velocity features in Redis, GBT + NN scoring |
 | 3.7.4 | [**Design a Search Engine**](03-challenges/3.7.4-search-engine/) (Elasticsearch-scale) | Inverted index, BM25, scatter-gather, Lucene segments |
-| 3.7.5 | [**Design an E-Commerce Checkout**](03-challenges/3.7.5-ecommerce-checkout/) (Shopify-scale) | Saga pattern, Redis flash sale inventory, idempotency |
-| 3.7.6 | [**Design a Log Aggregation System**](03-challenges/3.7.6-log-aggregation/) (ELK-scale) | Kafka buffer, Elasticsearch hot + ClickHouse warm + S3 cold |
-| 3.7.7 | [**Design an API Gateway**](03-challenges/3.7.7-api-gateway/) (Kong/Envoy-scale) | Trie routing, JWT cache, Redis rate limits, circuit breakers |
-| 3.7.8 | [**Design a Multiplayer Game Backend**](03-challenges/3.7.8-multiplayer-game-backend/) (Battle royale) | UDP, authoritative server, ELO matchmaking, Redis leaderboard |
-| 3.7.9 | [**Design an IoT Data Ingestion System**](03-challenges/3.7.9-iot-data-ingestion/) (100M devices) | MQTT, Kafka buffer, TimescaleDB, MQTT QoS levels |
-| 3.7.10 | [**Design a Distributed Task Queue**](03-challenges/3.7.10-distributed-task-queue/) (Celery/BullMQ) | Redis ZADD priority, atomic dequeue, DLQ, exponential backoff |
+| 3.7.5 | [**Design an E-Commerce Checkout**](03-challenges/3.7.5-ecommerce-checkout/) (Shopify-scale) | Conditional stock reservations, payment reconciliation and idempotent fulfillment |
+| 3.7.6 | [**Design a Log Aggregation System**](03-challenges/3.7.6-log-aggregation/) (ELK-scale) | Redaction before buffering, independent checkpoints and tiered search |
+| 3.7.7 | [**Design an API Gateway**](03-challenges/3.7.7-api-gateway/) (Kong/Envoy-scale) | Route snapshots, authorization, quota algorithms and bounded retries |
+| 3.7.8 | [**Design a Multiplayer Game Backend**](03-challenges/3.7.8-multiplayer-game-backend/) (Battle royale) | Authoritative simulation, prediction and snapshot recovery |
+| 3.7.9 | [**Design an IoT Data Ingestion System**](03-challenges/3.7.9-iot-data-ingestion/) (100M devices) | MQTT delivery, offline replay and event-time alerts |
+| 3.7.10 | [**Design a Distributed Task Queue**](03-challenges/3.7.10-distributed-task-queue/) (Celery/BullMQ) | Fair scheduling, renewable leases and idempotent effects |
 
 ---
 
@@ -367,180 +338,35 @@ technical details.
 
 ```
 
-### Template for Adding a New Design Problem (Category 3)
+### Writing a design challenge
 
-When adding a new design challenge to `03-challenges/`, create a folder `3.x.y-problem-name/` with **6 required files**:
+Start with a concrete question a reader could face in an interview. Give the workload, the user-visible outcome and the guarantee that must survive a failure. Keep the assumptions consistent across the [challenge guides](./03-challenges/README.md).
 
-#### File Structure:
+For example, in [checkout](./03-challenges/3.7.5-ecommerce-checkout/), a customer pays just as a stock reservation expires. A reader should be able to explain who owns the stock, how to check whether the charge succeeded and when another customer can safely buy the item.
 
-```
-03-challenges/3.x.y-problem-name/
-├── README.md                        # Main comprehensive guide (primary document, replaces old main design file)
-├── quick-overview.md                # Quick revision guide with core concepts, architecture flows, key takeaways
-├── hld-diagram.md                   # 10-15 architecture diagrams (Mermaid)
-├── sequence-diagrams.md             # 10-15 sequence diagrams (Mermaid)
-├── this-over-that.md                # In-depth design decision analysis
-└── pseudocode.md                    # Algorithm implementations
-```
+#### Draft the main guide
 
-**⚠️ IMPORTANT:** The main design file (`3.x.y-design-problem-name.md`) should NOT exist in the final structure. Its
-content should be moved to `README.md`, and a `quick-overview.md` file should be created for quick revision purposes.
-
-#### Main File Template (README.md):
-
-**REQUIRED STRUCTURE** (must follow this exact order):
-
-```
-# [ID] Design a [System Name]
-
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions. 
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
-
-## 📊 Visual Diagrams & Resources
-
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
-
----
+```markdown
+# [ID] Design [system]
 
 ## 1. Problem Statement
-[Clear problem description]
+[State the goal, scope and what must remain true.]
 
----
+### Design review
+[Trace one operation. Introduce a failure and say what evidence would show recovery.]
 
 ## 2. Requirements and Scale Estimation
-### Functional Requirements
-* [What the system MUST do]
-
-### Non-Functional Requirements
-* **Scale:** [e.g., 500M DAU]
-* **QPS:** [Read: 100k, Write: 5k]
-* **Latency:** [e.g., <100ms]
-
-### Capacity Estimation
-[Back-of-envelope calculations for storage, bandwidth, QPS]
+[Show the workload, units and assumptions. Separate typical traffic from peaks.]
 
 ## 3. High-Level Architecture
-[ASCII diagram with main components]
-
-## 4. Data Model
-[Database schemas - use ```sql for SQL only]
-
-## 5. Component Design
-[Detailed component descriptions]
-
-## 6. Why This Over That?
-[Inline explanations for major choices: DB, cache, sync/async]
-* **Why PostgreSQL over MongoDB?** [Rationale with bullets]
-* **Why Kafka over RabbitMQ?** [Rationale with bullets]
-
-## 7. Bottlenecks and Scaling
-[Identify bottlenecks and future scaling strategies]
-
-## 8. Common Anti-Patterns
-❌ **Anti-Pattern:** [Bad approach]
-✅ **Best Practice:** [Good approach]
-
-## 9. Alternative Approaches
-[Discuss 2-3 alternative architectures not chosen]
-
-## 10. Monitoring and Observability
-[Key metrics, alerts, dashboards]
-
-## 11. Trade-offs Summary
-[Final comparison table of all major decisions]
-
-## 12. Real-World Examples
-[How Twitter, Uber, etc. solve this problem]
+[Show the request path and who owns each piece of state.]
 ```
 
-#### this-over-that.md Template:
+Continue with the decisions that matter for this system. Explain a plausible alternative and what evidence would change the choice. Link to the supporting guides near the top so readers can move between a short review and a deeper explanation.
 
-```
-# Design Decisions: [System Name]
+#### Choose supporting material
 
-## Decision 1: [e.g., Fanout Strategy]
-### The Problem
-[What are we trying to solve?]
-
-### Options Considered
-| Option | Pros | Cons | Performance | Cost |
-|--------|------|------|-------------|------|
-| Option A | ... | ... | ... | ... |
-| Option B | ... | ... | ... | ... |
-
-### Decision Made
-[What we chose and why - 3-5 bullets]
-
-### Rationale
-1. [Detailed point 1]
-2. [Detailed point 2]
-
-### Trade-offs Accepted
-[What we're sacrificing]
-
-### When to Reconsider
-[Conditions that would change this decision]
-
-[Repeat for 5-10 major decisions]
-
-## Summary Comparison
-[Final table comparing all decisions]
-```
-
-#### pseudocode.md Template:
-
-```
-# Pseudocode Implementations: [System Name]
-
-## Table of Contents
-- [Section 1: Feature Name](#section-1)
-- [Section 2: Feature Name](#section-2)
-
-## Section 1: Feature Name
-
-### function_name()
-**Purpose:** One-line description
-
-**Parameters:**
-- param1: type - description
-- param2: type - description
-
-**Returns:** return_type - description
-
-**Algorithm:**
-\`\`\`
-function function_name(param1, param2):
-  // Detailed implementation
-  return result
-\`\`\`
-
-**Time Complexity:** O(n)
-**Space Complexity:** O(1)
-
-**Example Usage:**
-\`\`\`
-result = function_name(arg1, arg2)
-\`\`\`
-
-[Include 10-20 functions organized by feature]
-```
-
-**Key Requirements:**
-
-- **STANDARDIZED FORMAT**: All README files MUST follow this exact structure:
-    1. Title
-    2. "Note on Implementation Details" block (referencing pseudocode.md)
-    3. "📊 Visual Diagrams & Resources" section (with links to all supplementary files)
-    4. Section numbering starts at "## 1. Problem Statement"
-    5. Continue with "## 2. Requirements...", "## 3. High-Level Architecture", etc.
-- **README.md**: NO programming language code, NO detailed pseudocode (describe in words, reference pseudocode.md)
-- **quick-overview.md**: Concise revision guide (300-600 lines) with core concepts, architecture flows, key design
-  decisions, bottlenecks, anti-patterns, trade-offs, real-world examples, and key takeaways
-- All diagrams MUST have flow explanations (steps, benefits, trade-offs)
-- this-over-that.md: 5-10 major decisions with detailed analysis
-- pseudocode.md: 10-20 functions with complexity analysis
-- See `03-challenges/3.1.1-url-shortener/` as reference implementation
+- Open the quick overview with an interview question and a worked answer. Give readers enough information to check the reasoning.
+- Use an architecture diagram when ownership or data flow is hard to see. Use a sequence diagram when timing changes the outcome. Explain what the reader should notice and omit repeated views.
+- Show pseudocode when a precise sequence of operations clarifies a decision. Describe the failure path and any costs that affect the design.
+- Check relative links, diagram syntax and calculations. Make sure the short answer and the full design agree about the same failure.

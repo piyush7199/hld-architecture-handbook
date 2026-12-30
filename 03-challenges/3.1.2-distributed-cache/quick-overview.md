@@ -1,5 +1,15 @@
 # Distributed Cache - Quick Overview
 
+## Interview drill
+
+**What does a fall from 99% to 95% hits mean at 200,000 reads/s?**
+
+Origin reads climb from 2,000 to 10,000/s before coalescing. Test origin protection at that rate, including a cold restart.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 

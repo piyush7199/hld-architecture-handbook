@@ -1,10 +1,20 @@
 # Quick Overview: Search Engine Design
 
+## Interview drill
+
+**Does an inverted index make every query constant time?**
+
+Finding a term is only the start. Posting-list length, intersection, scoring, filters and shard fan-out determine most of the work.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
-A search engine indexes text documents using an inverted index (term → list of documents containing that term). Queries look up terms in O(1), collect posting lists, intersect them (AND), and rank results by BM25 relevance. Distributed across shards for scale.
+A search engine indexes text documents using an inverted index (term → list of documents containing that term). Queries locate terms in a dictionary, collect posting lists, intersect them (AND), and rank results by BM25 relevance. Distributed across shards for scale.
 
-**Key insight:** The inverted index is why search is fast. Without it, every query would scan every document (O(N)). With it, term lookup is O(1) and results are pre-computed.
+**Key insight:** The inverted index is why search is fast. Without it, every query would scan every document (O(N)). The index precomputes postings. The engine still intersects lists, scores candidates and merges shard results.
 
 ---
 
@@ -15,7 +25,7 @@ A search engine indexes text documents using an inverted index (term → list of
 | Index size | 100 billion documents |
 | Total storage | ~300TB (with index + replication) |
 | Query QPS | 100,000/second |
-| Query latency | < 50ms p99 |
+| Query latency | < 50 ms p99 on one shard, < 200 ms distributed |
 | Indexing throughput | 100,000 docs/second |
 | Indexing lag | < 1 second |
 

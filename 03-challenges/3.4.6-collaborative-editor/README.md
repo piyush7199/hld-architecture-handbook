@@ -1,19 +1,15 @@
 # 3.4.6 Design a Collaborative Editor (Google Docs)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, conflict resolution flow, data
-  synchronization
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Real-time collaboration flows, OT/CRDT processing, offline sync
-  scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of OT vs CRDT, WebSockets,
-  consistency models
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations for OT, CRDT, conflict
-  resolution
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -26,6 +22,20 @@ consistency across all clients while handling millions of concurrent users.
 
 The platform must resolve conflicting edits deterministically, preserve document history for version control, and scale
 to support 100,000+ concurrent documents with 10+ simultaneous editors per document.
+
+### Design review
+
+**What must hold** — Replicas should converge after receiving the same accepted edits, including offline changes.
+
+**Trace one operation.** Identify edits by author and counter, preserve causal dependencies and apply the chosen transform or merge rules before advancing the revision.
+
+**Trade-off.** Longer history supports offline clients but costs storage. Snapshots require a rebase path for clients older than the retention boundary.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Edit the same position offline, reconnect in opposite orders and deliver one edit twice. | Both documents converge and duplicate IDs have no extra effect. Check cursor and selection mapping as well as final text. |
+
+Related component — [Real-Time Communication](../../02-components/2.0-communication/2.0.3-real-time-communication.md)
 
 ---
 
@@ -1470,7 +1480,7 @@ Collaborative editing during video call.
   ** - Ensuring exactly-once processing
 - **[1.1.4 Data Consistency Models](../../01-principles/1.1.4-data-consistency-models.md)** - Strong vs eventual
   consistency
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - Sharding strategies
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Sharding strategies
 
 ### Related Design Challenges
 

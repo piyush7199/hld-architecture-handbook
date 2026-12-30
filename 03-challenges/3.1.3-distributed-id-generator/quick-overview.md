@@ -1,5 +1,15 @@
 # Distributed ID Generator - Quick Overview
 
+## Interview drill
+
+**What happens at 4,097 requests in one millisecond with a 12-bit sequence?**
+
+One worker has 4,096 sequence values. Delay the extra request until the next tick or route it to another uniquely assigned worker. Never wrap within the same tick.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 

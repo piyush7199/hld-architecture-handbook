@@ -287,8 +287,7 @@ If ML service unreachable:
   FS2 -->|circuit breaker| RULES_ONLY
   FS3 -->|circuit breaker| RULES_ONLY
 
-  note over RULES_ONLY: Never block ALL transactions due to ML unavailability
-  note over RULES_ONLY: Degrade gracefully: rules catch most fraud
+  RULES_ONLY -.-> ReviewPolicy["Apply approved fallback or request review"]
 ```
 
 **Fallback strategy:**

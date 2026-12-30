@@ -1,5 +1,15 @@
 # Quick Overview: Distributed Job Scheduler
 
+## Interview drill
+
+**At one million runs/day with a mean duration of ten minutes, what concurrency is required?**
+
+About 11.57 starts/s times 600 seconds gives about 6,944 active runs on average. Size peak slots and per-worker concurrency separately.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
 A distributed job scheduler triggers jobs (cron, one-time, on-demand) across a worker fleet with guaranteed at-least-once execution, retry on failure, and dependency management.

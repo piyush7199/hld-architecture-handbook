@@ -1,19 +1,35 @@
 # 3.7.5 Design an E-Commerce Checkout System
 
-> 📚 **Note:** For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
-## Visual Diagrams & Resources
+## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, payment flow, inventory lock
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Checkout, payment, inventory flows
-- **[Design Decisions](./this-over-that.md)** - Saga vs 2PC, inventory locking strategies
-- **[Pseudocode](./pseudocode.md)** - Saga pattern, optimistic locking, idempotency
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
 ## 1. Problem Statement
 
 Design an e-commerce checkout system that handles the full purchase flow: cart management, inventory reservation, payment processing, order confirmation, and fulfillment notification. The system must handle high concurrency (flash sales), ensure consistency (never oversell), and be fault-tolerant.
+
+### Design review
+
+**What must hold** — One checkout intent can consume stock and settle payment only once.
+
+**Trace one operation.** Reserve against available units, record the payment attempt and confirm only after resolving its outcome. Emit fulfillment through an outbox.
+
+**Trade-off.** A durable reservation adds contention but prevents overselling. Redis can reduce excess contenders before they reach the authority.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Lose the payment response while the hold is near expiry. | Reconcile the original charge before releasing stock. Check one final order, one financial effect and conserved units. |
+
+Related component — [Distributed Transactions and Idempotency](../../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md)
 
 ---
 
@@ -23,15 +39,15 @@ Design an e-commerce checkout system that handles the full purchase flow: cart m
 - Cart: add/remove items, persistent across sessions
 - Inventory check: verify items are in stock before checkout
 - Payment: integrate with payment gateway (Stripe, PayPal)
-- Order placement: atomic — payment + inventory must both succeed
+- Confirm an order only after payment and inventory conversion succeed
 - Order confirmation: email/notification after success
-- Failure handling: payment fails → release inventory reservation
+- Failure handling: definitive decline → release inventory reservation
 - Flash sale support: 100,000 users trying to buy 1,000 items simultaneously
 
 ### Non-Functional Requirements
 - **Scale:** 10M orders/day = ~116 orders/second average
 - **Peak:** Flash sale — 100,000 concurrent checkout attempts
-- **Latency:** < 3 seconds for checkout completion (perceived response)
+- **Latency:** < 3 seconds for the initial response, which may show pending payment
 - **Consistency:** Never oversell inventory (strong consistency for stock)
 - **Idempotency:** Network retries must not create duplicate orders
 
@@ -39,7 +55,7 @@ Design an e-commerce checkout system that handles the full purchase flow: cart m
 
 ```
 Orders: 10M/day = ~116/sec average, 10,000/sec peak during flash sale
-Inventory updates: 1 per order item = ~116 writes/sec average
+At two items per order, reserving and selling each takes ~464 stock updates/sec on average before cancellations
 
 Cart data:
   10M active users × 5 items = 50M cart items
@@ -47,7 +63,7 @@ Cart data:
 
 Order data:
   10M × 500 bytes = 5GB/day
-  With 7-year retention: ~12TB
+  With 7-year retention: ~12.8 TB before indexes and replication
 ```
 
 ---
@@ -55,33 +71,14 @@ Order data:
 ## 3. High-Level Architecture
 
 ```
-User browser/app
-       │
-  ┌────▼────────────────────────────────────────────┐
-  │  API Gateway                                      │
-  └────┬────────────────────────────────────────────┘
-       │
-  ┌────▼──────┐  ┌────────────────┐  ┌────────────────┐
-  │Cart Service│  │Order Service   │  │Inventory Service│
-  │(Redis)     │  │(PostgreSQL)    │  │(PostgreSQL+Redis)│
-  └────────────┘  └────────────────┘  └────────────────┘
-                         │
-              ┌──────────▼──────────┐
-              │  Payment Gateway    │
-              │  (Stripe / PayPal)  │
-              └──────────┬──────────┘
-                         │
-              ┌──────────▼──────────┐
-              │  Kafka (async)      │
-              │  - order.created    │
-              │  - order.fulfilled  │
-              └──────────┬──────────┘
-                         │
-        ┌────────────────┼────────────────┐
-        ▼                ▼                ▼
-  Notification      Fulfillment      Analytics
-  Service           Service          Service
+User → API gateway → Cart service → Redis
+                   → Order service → Orders and outbox
+                          │       ↘ Payment provider
+                          └────────→ Inventory service → Stock and holds
+Outbox publisher → Kafka → Fulfillment, notification and analytics
 ```
+
+The order service coordinates the saga. Each service owns its database. A worker resumes unfinished operations from persisted state after a crash.
 
 ---
 
@@ -98,7 +95,9 @@ CREATE TABLE orders (
   total_amount    BIGINT NOT NULL,       -- in cents
   currency        CHAR(3) NOT NULL,
   payment_id      VARCHAR(256),          -- Stripe charge ID
-  idempotency_key VARCHAR(256) UNIQUE NOT NULL,  -- prevents duplicate orders
+  idempotency_key VARCHAR(256) NOT NULL,
+  request_hash    TEXT NOT NULL,
+  UNIQUE (user_id, idempotency_key),
   created_at      TIMESTAMP NOT NULL,
   updated_at      TIMESTAMP NOT NULL
 );
@@ -107,10 +106,10 @@ CREATE TABLE order_items (
   item_id     UUID PRIMARY KEY,
   order_id    UUID NOT NULL REFERENCES orders(order_id),
   product_id  UUID NOT NULL,
-  quantity    INT NOT NULL,
-  unit_price  BIGINT NOT NULL,
-  INDEX (order_id)
+  quantity    INT NOT NULL CHECK (quantity > 0),
+  unit_price  BIGINT NOT NULL
 );
+CREATE INDEX items_by_order ON order_items (order_id);
 
 CREATE TABLE inventory (
   product_id      UUID PRIMARY KEY,
@@ -124,97 +123,52 @@ CREATE TABLE inventory_reservations (
   reservation_id UUID PRIMARY KEY,
   order_id       UUID NOT NULL,
   product_id     UUID NOT NULL,
-  quantity       INT NOT NULL,
-  status         VARCHAR(32),  -- RESERVED, CONFIRMED, RELEASED
-  expires_at     TIMESTAMP NOT NULL,  -- reservation auto-expires if not confirmed
+  quantity       INT NOT NULL CHECK (quantity > 0),
+  UNIQUE (order_id, product_id),
+  payment_attempt UUID,
+  status         VARCHAR(32) NOT NULL,  -- HELD, PROTECTED, SOLD, RELEASED
+  expires_at     TIMESTAMP NOT NULL,  -- only HELD rows may expire
   created_at     TIMESTAMP NOT NULL
 );
 ```
 
 ---
 
-## 5. Checkout Flow (Saga Pattern)
+## 5. Checkout Flow
 
-Checkout spans multiple services (inventory, payment). Cannot use a single database transaction across services. Use the Saga pattern:
+1. Reprice the cart on the server. Store an immutable quote and create the order under the customer's idempotency key. A retry with the same inputs returns the current status. A changed cart requires a new key.
+2. Merge duplicate product lines. In one inventory transaction, lock the order's reservation group, return existing holds on replay, then reserve all products in stable ID order. Require positive quantities. Run this PostgreSQL statement per line, with `$1` as units and `$2` as product ID.
 
-```
-Step 1: Validate cart (prices still current, items in catalog)
-Step 2: Reserve inventory (soft lock — decrement available)
-Step 3: Charge payment (call payment gateway)
-Step 4: Confirm order (mark CONFIRMED)
-Step 5: Release inventory reservation → convert to sold
-Step 6: Notify (email, push notification async)
-
-Compensation (if any step fails):
-  Payment fails → release inventory reservation → mark order FAILED
-  Notification fails → retry (not critical path)
-```
-
-**Why Saga over 2PC (Two-Phase Commit)?**
-2PC requires all participants to be in a distributed transaction simultaneously. With an external payment gateway (Stripe), you cannot include them in a 2PC. Saga handles this by using compensating transactions — if payment fails, run a compensation that undoes the inventory reservation.
-
-### Inventory Reservation Strategy
-
-**Optimistic approach (high throughput, some conflict):**
 ```sql
--- "Reserve" inventory atomically
 UPDATE inventory
-SET quantity_reserved = quantity_reserved + ?
-WHERE product_id = ?
-  AND (quantity_total - quantity_sold - quantity_reserved - ?) >= 0
--- If 0 rows updated: out of stock, fail checkout
+SET quantity_reserved = quantity_reserved + $1, updated_at = CURRENT_TIMESTAMP
+WHERE product_id = $2 AND $1 > 0
+  AND quantity_total - quantity_sold - quantity_reserved >= $1
+RETURNING product_id;
 ```
 
-**Flash sale with Redis:**
-```
-DECR inventory:{product_id}:available
--- If result < 0: oversold! INCR to rollback, return out-of-stock
--- If result >= 0: reservation successful
-```
-Redis DECR is atomic. Much faster than DB UPDATE for flash sale patterns.
+If any line returns no row, roll back the entire group. Otherwise write the holds before committing. During a sale, bound the queue of contenders per product. A cached count can help shed load, but the conditional write decides who gets stock.
 
----
+### Payment and confirmation
 
-## 6. Idempotency
+Before the 15-minute hold expires, atomically move the group from HELD to PROTECTED with a stable payment attempt ID. Record that ID on the order before charging. Never hold a database lock across the provider call.
 
-**Problem:** User clicks "Buy" twice (network lag). Two order creation requests arrive.
+On verified capture, convert reserved units to sold exactly once. Commit confirmation and a unique fulfillment event together in the order database. The publisher can retry and consumers deduplicate by event ID.
 
-**Solution:**
-1. Frontend generates UUID before first click
-2. Sends UUID as `Idempotency-Key` header
-3. Backend: `INSERT INTO orders WHERE idempotency_key = ? ON CONFLICT DO NOTHING`
-4. If conflict: return existing order (don't process twice)
+## 6. Failure Handling
 
----
+| Observation | Safe action |
+|---|---|
+| The expiry sweep races with payment | Lock the group and check state and deadline again. Only HELD stock can expire. A failed protection step prevents the charge. |
+| The provider times out | Show pending. Reconcile the same attempt with a lookup or authenticated callback. Keep stock protected while the outcome is unknown. |
+| The provider definitively declines | Release the group once, then mark the order failed. |
+| Capture succeeds but confirmation fails | Resume from the saved decision. If completion becomes impossible, track a void or refund through resolution and reconcile stock. |
+| Fulfillment is delivered twice | Persist the event ID alongside the shipment request. Return the recorded result on replay. |
 
-## 7. Why This Over That?
+## 7. Design Trade-offs
 
-**Why Saga over 2PC?**
-Payment gateways don't support 2PC. External APIs can't participate in your distributed transaction. Saga with compensating transactions is the only practical option.
+A saga makes intermediate states visible and requires recovery workers. It works with a payment provider outside the inventory transaction. A longer hold gives customers more time to pay and ties up more units. Tune it using abandonment and expiration rates.
 
-**Why Redis for inventory during flash sales?**
-PostgreSQL handles 10K concurrent UPDATE operations, but p99 latency spikes under flash sale load. Redis DECR is atomic and handles 1M ops/second. Use Redis as the fast counter, sync to PostgreSQL asynchronously.
+## 8. Verification
 
-**Why not hold inventory reservation forever?**
-Reservations that never confirm (user abandons cart after clicking buy) would permanently reduce available inventory. Set 15-minute TTL on reservations. If order not confirmed in 15 minutes: auto-release, item goes back to available.
-
----
-
-## 8. Trade-offs Summary
-
-| Decision | Choice | Trade-off |
-|---|---|---|
-| Distributed transaction | Saga with compensation | Complexity vs. 2PC impossibility with external APIs |
-| Inventory lock | Redis DECR for flash sales | Speed vs. slight inconsistency risk |
-| Payment retry | Idempotency keys | Added complexity vs. duplicate charges |
-| Reservation TTL | 15 minutes | Auto-release vs. user frustration if too short |
-
----
-
-## 9. Real-World Examples
-
-**Amazon:** Overselling is handled by holding inventory in a distributed in-memory store; order confirmed only when warehouse confirms pick. 2-stage: soft reserve then hard commit.
-
-**Alibaba Taobao (Singles' Day):** Redis for inventory counter with Lua scripting to atomically decrement. Database updated asynchronously. Handles millions of orders per hour.
-
-**Shopify:** Saga-like pattern, optimistic concurrency for inventory. Database-level serializable transactions within each service, compensating transactions across services.
+Run 100,000 concurrent one-unit attempts against 1,000 units. Drop selected charge responses and replay callbacks. Check that available, reserved and sold units sum to 1,000 and none becomes negative. Compare provider captures with order totals and alert on the oldest unresolved protected hold.

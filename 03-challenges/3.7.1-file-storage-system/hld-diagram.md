@@ -348,11 +348,11 @@ graph LR
     ANON[Anyone with Link]
   end
 
-  OWNER -->|POST /share {file_id, grantee_email, permission}| SHARE_API
+  OWNER -->|Share file with recipient and permission| SHARE_API
   SHARE_API -->|INSERT share record| PG_SHARE
   SHARE_API -->|Send email with link| EMAIL_RECIP
 
-  OWNER -->|POST /share {file_id, permission=READ, link=true}| SHARE_API
+  OWNER -->|Create a read-only share link| SHARE_API
   SHARE_API -->|INSERT share record with token| PG_SHARE
   SHARE_API -->|Return share URL| OWNER
 

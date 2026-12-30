@@ -1,5 +1,15 @@
 # Global Rate Limiter - Quick Overview
 
+## Interview drill
+
+**Can a full 100-token bucket at ten tokens/s enforce 600 in every minute?**
+
+It can admit up to roughly 700 over a minute including the initial burst. Use a rolling count if the contract is a strict trailing limit.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 

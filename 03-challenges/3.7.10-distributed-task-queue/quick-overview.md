@@ -1,127 +1,40 @@
 # Quick Overview: Distributed Task Queue
 
+## Interview drill
+
+**Does a million tasks/s imply a million worker processes?**
+
+At 100 ms mean service time, 100,000 concurrent execution slots are busy on average. With 20 slots per process that is 5,000 processes at saturation, before headroom.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
-A task queue decouples producers (who create work) from workers (who execute work). Redis Sorted Sets provide priority ordering + atomic dequeue. Workers claim tasks atomically (one worker, one task). Failed tasks retry with exponential backoff; permanently failed tasks go to Dead Letter Queue.
-
-**Key insight:** Redis ZADD with (priority × 10^12 + timestamp) as score gives you both priority ordering AND FIFO within the same priority level.
-
----
-
-## Requirements at a Glance
-
-| Requirement | Value |
-|---|---|
-| Throughput | 1M tasks/sec enqueued |
-| Workers needed | 100,000 (at 10 tasks/sec each) |
-| Priority levels | 4 (critical, high, default, low) |
-| Delivery guarantee | At-least-once |
-| Retry strategy | Exponential backoff (max 3 retries) |
-
----
+Persist a task before acknowledging enqueue. Claiming it grants temporary authority. A worker can crash after completing its effect, so delivery is at least once and the business operation needs a stable key.
 
 ## Core Operations
 
-**Enqueue:**
-```
-1. Store task metadata: redis.HMSET("task:{task_id}", handler, payload, priority, ...)
-2. Add to queue: redis.ZADD("queue:default", score, task_id)
-   Score = priority × 10^12 + current_timestamp
-   (lower score = higher priority; ties broken by timestamp)
-```
+| Operation | Atomic change on the owning shard |
+|---|---|
+| Enqueue | Record the submission key and task in scheduled or ready state. |
+| Promote | Move due work to the tail of its priority lane. |
+| Claim | Remove the ready entry and record a new epoch, worker and deadline. |
+| Renew or complete | Require current ownership and an unexpired lease. |
+| Recover | Recheck expiration and move to a delayed retry or dead letters. |
 
-**Dequeue (atomic, Lua script):**
-```
-1. ZRANGE queue 0 0 (peek at highest priority)
-2. ZREM queue task_id (remove atomically — prevents double-claim)
-3. SET running:{task_id} worker_id EX timeout_sec (timeout detection)
-4. HSET task:{task_id} status RUNNING started_at NOW()
-```
+## Priority and Fairness
 
-**Complete:**
-```
-1. DEL running:{task_id}
-2. HSET task:{task_id} status SUCCEEDED result {output}
-3. Optionally: EXPIRE task:{task_id} 7days (cleanup)
-```
+Cycle through four high, two normal and one low turn, skipping empty lanes. Monitor oldest ready age per lane. Selection share and execution time can differ.
 
-**Fail + Retry:**
-```
-If attempt_num < max_retries:
-  retry_delay = 60s × 2^(attempt_num - 1) + jitter
-  ZADD queue:scheduled (now + retry_delay) task_id
-Else:
-  ZADD queue:dlq now() task_id  → Dead Letter Queue
-  Alert engineers
-```
+## Failure Handling
 
----
-
-## Priority + Starvation Prevention
-
-**Score formula:**
-```
-score = priority × 10^12 + enqueue_timestamp
-
-priority=1 (critical): score = 1,000,000,000,000 + timestamp
-priority=5 (default):  score = 5,000,000,000,000 + timestamp
-
-ZRANGE picks lowest score = highest priority task
-```
-
-**Starvation prevention (weighted random):**
-Pure priority: low-priority tasks never run when critical queue has items. Solution: weighted random selection.
-```
-Weights: critical=100, high=30, default=10, low=1
-rand in [0,141):
-  < 100 → pick from critical
-  < 130 → pick from high  
-  < 140 → pick from default
-  else → pick from low
-```
-
-Low-priority gets ~0.7% of capacity — not starved, just slow.
-
----
-
-## Anti-Patterns
-
-| Anti-Pattern | Problem | Fix |
-|---|---|---|
-| ❌ PostgreSQL as queue broker | 5-50ms per operation at 1M tasks/sec → impossible | Redis: <1ms per operation |
-| ❌ Workers polling DB directly | SELECT + UPDATE for queue drain → lock contention | Redis ZPOPMIN atomic |
-| ❌ One queue for all priorities | Critical tasks wait behind batch jobs | Separate queues or weighted dequeue |
-| ❌ Unlimited retries | Failed task retries forever, fills queue | max_retries + Dead Letter Queue |
-| ❌ No DLQ | Failed tasks silently dropped | DLQ for inspection and replay |
-| ❌ No task timeout | Crashed workers leave tasks RUNNING forever | TTL on running:{task_id}, timeout monitor |
-
----
-
-## Real-World Comparison
-
-| Tool | Language | Broker | Strength |
-|---|---|---|---|
-| Celery | Python | Redis/RabbitMQ | Most popular, mature |
-| Sidekiq | Ruby | Redis | High throughput, simple |
-| BullMQ | Node.js | Redis | TypeScript-native |
-| Temporal | Any | Custom DB | Durable workflows, versioning |
-| Kafka | Any | Kafka | Log streaming, replay |
-
----
+A late acknowledgment from epoch 7 cannot complete a task leased under epoch 8. The retry uses the original business key at the effect destination. Expiration triggers recovery and keeps the task available.
 
 ## Numbers to Remember
 
-| Metric | Value |
-|---|---|
-| Redis ZADD latency | < 1ms |
-| Task metadata size | ~1KB |
-| Queue memory (10M tasks) | 10GB (Redis) |
-| Worker throughput | 10 tasks/sec (at 100ms avg) |
-| Default retry count | 3 |
-| Exponential backoff base | 60 seconds |
-| Task result TTL | 7 days (then auto-cleanup) |
-
----
+At 1M tasks/s with 1 kB payloads, ingress is 1 GB/s. A 10M-task backlog holds 10 GB before indexes and replicas. With 100 ms mean execution time, budget 100,000 busy slots plus headroom for variance and retries.
 
 ## Related
 

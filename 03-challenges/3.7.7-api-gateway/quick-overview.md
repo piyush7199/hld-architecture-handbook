@@ -1,79 +1,38 @@
 # Quick Overview: API Gateway
 
+## Interview drill
+
+**What does a 10 ms p99 overhead target tell you about concurrency?**
+
+Little’s Law uses the mean. At one million requests/s, a measured 3 ms mean inside the gateway implies 3,000 concurrent requests in that measured interval.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
-An API gateway is a reverse proxy that sits in front of all backend services, enforcing cross-cutting concerns: routing, authentication, rate limiting, SSL, circuit breaking. It must be stateless (share state via Redis) and add <10ms latency at 1M req/sec.
+Keep route matching local and publish versioned policies atomically. An invalid update must leave the last valid snapshot active.
 
-**Key insight:** The gateway is in the critical path of every request. Latency at the gateway is paid by every user. Every millisecond saved here has 1M× impact.
+## Request Pipeline
 
----
+1. Match host, method and normalized path. Authenticate and authorize even when validation results are cached.
+2. Check the applicable quotas. Return 429 for an exhausted budget and 503 when a required check is unavailable.
+3. Strip client-supplied identity headers and forward verified identity to a healthy upstream. Share one deadline across safe retries.
+4. Cache eligible public responses only. Keep protected user records out of the shared cache.
 
-## Request Pipeline (< 10ms budget)
+## Critical Design Decisions
 
-```
-1. SSL termination           → 1ms
-2. JWT/API key auth          → 2ms (cached 95%, validation 1-5ms on miss)
-3. Rate limit check (Redis)  → 1ms
-4. Route matching (trie)     → < 0.5ms
-5. Request transform         → < 0.5ms
-6. Load balance + forward    → 0.5ms (then backend latency)
-7. Response transform        → < 0.5ms
-─────────────────────────────────
-Gateway overhead total:      ~5-6ms (well under 10ms budget)
-```
+| Choice | Interview follow-up |
+|---|---|
+| Fixed window of 100/minute | Up to 200 requests can straddle the reset. |
+| Token bucket | A capacity of 20 limits the initial burst, while a refill of 100/60 tokens per second controls sustained traffic. |
+| Cached validation | Bound TTL by remaining validity and revocation policy. Recheck permissions per request. |
+| Circuit breaker | Limit probes while a failed upstream recovers. |
 
----
+## Numbers to Remember
 
-## Key Components
-
-| Component | Implementation | Purpose |
-|---|---|---|
-| Routing | Trie data structure | O(path_length) lookup, not O(N×path) regex |
-| Auth | JWT validation + Redis cache | Avoid 1-5ms RSA verification on every request |
-| Rate limiting | Redis Lua script (atomic) | Global enforcement across all gateway nodes |
-| Circuit breaker | Per-upstream, in-process | Stop forwarding to failing backends |
-| Config | etcd → pushed to nodes | Hot reload routes without restart |
-| Observability | Async metrics + sampled access log | No latency impact |
-
----
-
-## Why These Choices?
-
-**Trie for routing:**
-1,000 routes × regex matching = O(N×path). Trie = O(path) regardless of route count. At 1M req/sec with 1,000 routes, this is the difference between 1ms and 1,000ms routing time.
-
-**JWT cache (not validate every request):**
-RSA signature verification = 1-5ms. 1M req/sec = need to validate 1M tokens/sec → impossible. Cache validated tokens for 5 minutes. 95% cache hit rate → only 50K real validations/sec.
-
-**Redis for rate limits (not per-node):**
-Per-node rate limits allow bypass: 10 req/min limit, 10 gateway nodes = 100 effective req/min via round-robin. Redis shared state enforces globally.
-
----
-
-## Anti-Patterns
-
-| Anti-Pattern | Problem | Fix |
-|---|---|---|
-| ❌ Validate JWT on every request (no cache) | 1-5ms × 1M req/sec → need 1M CPU cores | Cache validated tokens in Redis |
-| ❌ Per-node rate limits | Users bypass by round-robin | Redis shared counters |
-| ❌ Regex routing (not trie) | O(N×path) → too slow at scale | Trie or radix tree for prefix matching |
-| ❌ Synchronous logging | Each request waits for log write | Async logging to Kafka/buffer |
-| ❌ Stateful gateway nodes | Can't scale horizontally | Stateless nodes + Redis for all shared state |
-| ❌ No circuit breaker | Slow backend causes thread pile-up | Circuit breaker per upstream service |
-
----
-
-## Real-World Examples
-
-**Kong:** Nginx-based, Lua plugins, most popular open-source gateway. Good for traditional routing + auth.
-
-**AWS API Gateway:** Fully managed, integrates with Lambda, Cognito. Auto-scales. High cost at scale.
-
-**Envoy Proxy:** C++ proxy by Lyft/CNCF. Used by Istio service mesh. Extremely high performance.
-
-**Netflix Zuul:** Java-based, good integration with Spring Boot ecosystem. High customizability.
-
----
+At 1M requests/s with 95% cache hits and 1 ms CPU per verification miss, signature verification alone consumes 50 cores. Measure the 10 ms p99 overhead target separately from upstream wait time.
 
 ## Related
 

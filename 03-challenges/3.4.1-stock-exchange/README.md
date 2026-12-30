@@ -1,15 +1,15 @@
 # 3.4.1 Design a Stock Exchange Matching Engine
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, order book structure, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Order matching flows, execution paths, failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -37,6 +37,20 @@ Traditional databases are too slow (millisecond latency). We need:
 2. **Single-Threaded Engine:** Avoid lock overhead (no mutexes)
 3. **Kernel Bypass Networking:** Direct memory access (DPDK, RDMA)
 4. **Custom Data Structures:** Price-time priority queues
+
+### Design review
+
+**What must hold** — For each symbol, one ordered command history determines executions and remaining quantity.
+
+**Trace one operation.** Sequence an accepted order, apply price and time priority to the book, and derive executions with stable IDs for downstream settlement.
+
+**Trade-off.** A single writer avoids races within one book but limits parallelism for a hot symbol. Scale independent symbols separately.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Interrupt publication after the first fill of a partially matched order. | Replay from a checkpoint produces the same book and fill IDs. Reconciliation counts each execution once. |
+
+Related component — [Event Sourcing](../../02-components/2.3-messaging-streaming/2.3.9-event-sourcing-deep-dive.md)
 
 ---
 
@@ -1100,7 +1114,7 @@ Resume: Manually restart matching engines
   WebSocket market data
 - **[2.1.7 PostgreSQL Deep Dive](../../02-components/2.1-databases/2.1.7-postgresql-deep-dive.md)** - WAL (Write-Ahead
   Log) patterns
-- **[2.3.2 Kafka Deep Dive](../../02-components/2.3.2-kafka-deep-dive.md)** - Market data feed distribution
+- **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Market data feed distribution
 
 ### Related Design Challenges
 
@@ -1125,4 +1139,3 @@ Resume: Manually restart matching engines
 - *Trading and Exchanges* by Larry Harris - Market microstructure and exchange design
 - *Flash Boys* by Michael Lewis - HFT and latency arbitrage
 - *The Linux Programming Interface* by Michael Kerrisk - Low-level system optimization
-

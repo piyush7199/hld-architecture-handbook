@@ -1,15 +1,15 @@
 # 3.3.1 Design a Live Chat System (WhatsApp/Slack)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -20,6 +20,20 @@ sub-500ms latency. The system must maintain persistent connections for instant m
 never lost even during network failures, preserve strict message ordering within conversations, and provide real-time
 presence updates (online/offline status). The solution must handle both one-on-one and group chats while scaling to
 100 million concurrent connections globally.
+
+### Design review
+
+**What must hold** — A sent acknowledgment should correspond to a durable message with a stable conversation position.
+
+**Trace one operation.** Route the send to the conversation owner, deduplicate the client message ID, append the message and fan out after commit.
+
+**Trade-off.** Ordering per conversation avoids global coordination. A very busy group can still saturate its owner.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Drop the reply after append and reconnect the sender through another gateway. | The retry returns the original message ID. Replaying from a contiguous cursor fills gaps and suppresses duplicates. |
+
+Related component — [Kafka](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)
 
 ---
 
@@ -1204,17 +1218,17 @@ Pool 3: Enterprise customer "globex" (dedicated)
 
 ### Related System Design Components
 
-- **[2.0.3 Real-Time Communication](../../02-components/2.0.3-real-time-communication.md)** - WebSocket protocol,
+- **[2.0.3 Real-Time Communication](../../02-components/2.0-communication/2.0.3-real-time-communication.md)** - WebSocket protocol,
   alternatives
-- **[2.3.2 Kafka Deep Dive](../../02-components/2.3.2-kafka-deep-dive.md)** - Partitions, ordering, consumer groups
-- **[2.1.3 Specialized Databases](../../02-components/2.1.3-specialized-databases.md)** - Wide-column storage (
+- **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Partitions, ordering, consumer groups
+- **[2.1.3 Specialized Databases](../../02-components/2.1-databases/2.1.3-specialized-databases.md)** - Wide-column storage (
   Cassandra)
-- **[2.1.9 Cassandra Deep Dive](../../02-components/2.1.9-cassandra-deep-dive.md)** - Time-series data, horizontal
+- **[2.1.9 Cassandra Deep Dive](../../02-components/2.1-databases/2.1.9-cassandra-deep-dive.md)** - Time-series data, horizontal
   scaling
-- **[2.1.11 Redis Deep Dive](../../02-components/2.1.11-redis-deep-dive.md)** - In-memory storage, presence tracking
-- **[2.5.3 Distributed Locking](../../02-components/2.5.3-distributed-locking.md)** - Sequence Manager coordination
+- **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - In-memory storage, presence tracking
+- **[2.5.3 Distributed Locking](../../02-components/2.5-algorithms/2.5.3-distributed-locking.md)** - Sequence Manager coordination
 - **[1.2.3 API Gateway & Service Mesh](../../01-principles/1.2.3-api-gateway-servicemesh.md)** - WebSocket routing
-- **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5.1-rate-limiting-algorithms.md)** - Spam prevention
+- **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5-algorithms/2.5.1-rate-limiting-algorithms.md)** - Spam prevention
 
 ### Related Design Challenges
 

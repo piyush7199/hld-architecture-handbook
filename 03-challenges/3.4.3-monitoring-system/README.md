@@ -1,15 +1,15 @@
 # 3.4.3 Design a Distributed Monitoring System
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -25,6 +25,20 @@ containers, applications) in real-time. The system must:
 - **Scale** horizontally to handle massive write throughput (1M writes/sec)
 
 **Similar Systems:** Prometheus, Datadog, New Relic, Grafana Cloud, AWS CloudWatch
+
+### Design review
+
+**What must hold** — A missing sample must remain distinguishable from an observed zero.
+
+**Trace one operation.** Ingest labeled samples, partition by series, evaluate rules against a window and route grouped incidents with ownership metadata.
+
+**Trade-off.** Higher resolution shortens detection time while multiplying ingestion volume and storage. Keep raw data for the period that needs it.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Disconnect a collector while the monitored application remains healthy. | The pipeline reports stale telemetry without asserting a legitimate zero. Verify recovery with a known heartbeat series. |
+
+Related component — [Prometheus & Grafana](../../02-components/2.4-security-observability/2.4.3-prometheus-grafana-deep-dive.md)
 
 ---
 
@@ -930,17 +944,17 @@ Total storage cost: $244k/month
 
 ### Related System Design Components
 
-- **[2.1.3 Specialized Databases](../../02-components/2.1.3-specialized-databases.md)** - Time-series databases (
+- **[2.1.3 Specialized Databases](../../02-components/2.1-databases/2.1.3-specialized-databases.md)** - Time-series databases (
   InfluxDB, M3DB)
 - **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Message queue for
   metrics buffering
-- **[2.3.5 Batch vs Stream Processing](../../02-components/2.3.5-batch-vs-stream-processing.md)** - Real-time
+- **[2.3.5 Batch vs Stream Processing](../../02-components/2.3-messaging-streaming/2.3.5-batch-vs-stream-processing.md)** - Real-time
   aggregation and stream processing
 - **[2.4.2 Observability](../../02-components/2.4-security-observability/2.4.2-observability.md)** - Monitoring and
   alerting best practices
 - **[2.1.9 Cassandra Deep Dive](../../02-components/2.1-databases/2.1.9-cassandra-deep-dive.md)** - Wide-column store
   for time-series data
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - Sharding strategies for TSDB
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Sharding strategies for TSDB
 
 ### Related Design Challenges
 

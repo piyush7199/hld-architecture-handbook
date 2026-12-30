@@ -55,8 +55,7 @@ sequenceDiagram
 
   K-->>W: Message {run_id: run-456, job_id: abc-123}
 
-  W->>PG: UPDATE job_runs SET status='RUNNING', worker_id='worker-7', started_at=NOW()
-        WHERE run_id='run-456' AND status='PENDING'
+  W->>PG: UPDATE job_runs SET status='RUNNING', worker_id='worker-7', started_at=NOW() WHERE run_id='run-456' AND status='PENDING'
   PG-->>W: rows_updated = 1 (successfully claimed)
 
   W->>PG: SELECT handler, payload, timeout_sec FROM jobs WHERE job_id='abc-123'
@@ -67,8 +66,7 @@ sequenceDiagram
   W->>EXT: Call handler: POST https://handlers/weekly_report {payload}
   EXT-->>W: 200 OK {result: "Report generated successfully"}
 
-  W->>PG: UPDATE job_runs SET status='SUCCEEDED', completed_at=NOW(), output='Report generated'
-        WHERE run_id='run-456'
+  W->>PG: UPDATE job_runs SET status='SUCCEEDED', completed_at=NOW(), output='Report generated' WHERE run_id='run-456'
   PG-->>W: success
 
   W->>K: ACK message run-456
@@ -92,8 +90,7 @@ sequenceDiagram
   W->>W: Execute handler...
   W->>W: Handler FAILS: "Database connection timeout"
 
-  W->>PG: UPDATE job_runs SET status='FAILED', error='Database connection timeout', 
-        completed_at=NOW() WHERE run_id='run-789'
+  W->>PG: UPDATE job_runs SET status='FAILED', error='Database connection timeout', completed_at=NOW() WHERE run_id='run-789'
 
   W->>PG: SELECT max_retries, retry_backoff FROM jobs WHERE job_id=?
   PG-->>W: {max_retries: 3, retry_backoff: 'EXPONENTIAL'}
@@ -218,14 +215,10 @@ sequenceDiagram
 
   note over TM: Timeout monitor runs every 60 seconds
 
-  TM->>PG: SELECT run_id FROM job_runs 
-         WHERE status='RUNNING' 
-         AND started_at < NOW() - INTERVAL '60 seconds'
-         AND job.timeout_sec = 60
+  TM->>PG: SELECT run_id FROM job_runs WHERE status='RUNNING'  AND started_at < NOW() - INTERVAL '60 seconds' AND job.timeout_sec = 60
   PG-->>TM: [run-123]
 
-  TM->>PG: UPDATE job_runs SET status='TIMED_OUT', completed_at=NOW()
-         WHERE run_id='run-123' AND status='RUNNING'
+  TM->>PG: UPDATE job_runs SET status='TIMED_OUT', completed_at=NOW() WHERE run_id='run-123' AND status='RUNNING'
   PG-->>TM: 1 row updated
 
   note over TM: Schedule retry if attempts remaining

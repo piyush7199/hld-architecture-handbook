@@ -1,5 +1,15 @@
 # Single Sign-On (SSO) System - Quick Overview
 
+## Interview drill
+
+**Why distinguish the identity token from an API access token?**
+
+The former conveys an authentication result to a client. The resource server needs an access token intended for its own audience and required permissions.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
 Single Sign-On (SSO) enables users to authenticate once and access multiple applications without re-entering credentials. The SSO provider (like Okta, Auth0, or Azure AD) acts as a trusted identity broker, issuing tokens that applications validate to grant access.

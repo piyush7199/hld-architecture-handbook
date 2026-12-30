@@ -1,15 +1,15 @@
 # 3.5.7 Design Authenticator App (Microsoft Authenticator / Google Authenticator)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -43,6 +43,20 @@ Traditional authentication requires server communication, but authenticator apps
 2. **Stay synchronized**: Handle time drift, account updates, multi-device sync
 3. **Maintain security**: Never expose secrets, even during backup/recovery
 4. **Scale globally**: Support millions of users with minimal server infrastructure
+
+### Design review
+
+**What must hold** — A successful one-time verification must not be reusable within the accepted time window.
+
+**Trace one operation.** Enroll a device through a verified flow, store secrets in protected storage and have the verifier atomically record successful use for the credential.
+
+**Trade-off.** A wider acceptance window tolerates clock drift but allows more candidate values. Keep the tolerance narrow and rate-limit retries.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Submit the same valid test credential concurrently to two verifier replicas. | Only one verification succeeds. Inspect replay rejection counts without recording codes or secrets. |
+
+Related component — [Security Fundamentals](../../02-components/2.4-security-observability/2.4.1-security-fundamentals.md)
 
 ---
 
@@ -1242,15 +1256,15 @@ encrypted = AES_256_GCM(account, key, nonce)
 
 ### Related System Design Components
 
-- **[2.4.1 Security Fundamentals](../02-components/2.4-security-observability/2.4.1-security-fundamentals.md)** - Encryption, hashing, authentication
-- **[2.4.4 OAuth & JWT Deep Dive](../02-components/2.4-security-observability/2.4.4-oauth-jwt-deep-dive.md)** - Authentication protocols
-- **[2.2.1 Caching Deep Dive](../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Client-side caching strategies
-- **[1.1.7 Idempotency](../01-principles/1.1.7-idempotency.md)** - Idempotent operations
+- **[2.4.1 Security Fundamentals](../../02-components/2.4-security-observability/2.4.1-security-fundamentals.md)** - Encryption, hashing, authentication
+- **[2.4.4 OAuth & JWT Deep Dive](../../02-components/2.4-security-observability/2.4.4-oauth-jwt-deep-dive.md)** - Authentication protocols
+- **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Client-side caching strategies
+- **[1.1.7 Idempotency](../../01-principles/1.1.7-idempotency.md)** - Idempotent operations
 
 ### Related Design Challenges
 
-- **[3.5.1 Payment Gateway](./3.5.1-payment-gateway/README.md)** - Security, encryption, compliance
-- **[3.2.2 Notification Service](./3.2.2-notification-service/README.md)** - Push notifications, multi-device delivery
+- **[3.5.1 Payment Gateway](../3.5.1-payment-gateway/README.md)** - Security, encryption, compliance
+- **[3.2.2 Notification Service](../3.2.2-notification-service/README.md)** - Push notifications, multi-device delivery
 
 ### External Resources
 
@@ -1279,4 +1293,3 @@ encrypted = AES_256_GCM(account, key, nonce)
 7. **Scalability**: Most operations client-side (minimal server infrastructure needed)
 
 **Design Philosophy**: **Security over convenience** - offline operation, zero-knowledge, hardware encryption prioritize security, even if it means manual setup and no password reset.
-

@@ -119,7 +119,8 @@ graph TB
   DEP --> ENQUEUE
   ENQUEUE --> UPDATE
 
-  note over S2,S3: If lease expires, S2 or S3 acquires lease and becomes leader in < 30s
+  S2 -.-> ELECTION["Compete for a new term after lease expiry"]
+  S3 -.-> ELECTION
 ```
 
 ---

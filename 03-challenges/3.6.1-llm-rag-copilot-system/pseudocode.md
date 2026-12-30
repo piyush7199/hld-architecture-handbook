@@ -35,7 +35,7 @@ def reciprocal_rank_fusion(dense_results, sparse_results, k=60, top_n=100):
 def build_qdrant_rbac_filter(user_groups, tenant_id):
     """
     Constructs a payload pre-filter constraint for Qdrant ANN search
-    Ensures zero unauthorized vector access
+    The caller must also recheck current source permissions before using text.
     """
     return {
         "must": [
@@ -44,3 +44,21 @@ def build_qdrant_rbac_filter(user_groups, tenant_id):
         ]
     }
 ```
+
+## 3. Permission-aware answer assembly
+
+```text
+answer(principal, query):
+    scope = resolve_current_scope_or_deny(principal)
+    key = (scope.tenant, scope.policy_version, scope.group_set, query, model_version)
+    cached = lookup(key)
+    if cached and current_and_authorized(principal, cached.sources):
+        return cached
+    dense, sparse = parallel_search(query, mandatory_filter=scope)
+    ranked = fuse_and_rerank(dense, sparse)
+    passages = load_current_authorized_versions(principal, ranked)
+    if insufficient_evidence(passages): return abstain()
+    return generate_with_citations(limit_tokens(passages))
+```
+
+A permission service outage is a denial, never a signal to skip filtering. For user-specific grants, include the principal in the cache key or disable reuse across users.

@@ -1,15 +1,15 @@
 # 3.3.4 Design a Distributed Database (CockroachDB/Spanner)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions. 
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -34,6 +34,20 @@ Traditional databases are either:
 2. **Scalable but NOT Strongly Consistent** (Cassandra - eventual consistency)
 
 We need **BOTH**: Strong consistency (ACID) **AND** horizontal scalability.
+
+### Design review
+
+**What must hold** — A committed write must survive any tolerated leadership change for its range.
+
+**Trace one operation.** Route by key and range epoch, append through the leader and acknowledge after the protocol commits. A current read also waits for application through the read index.
+
+**Trade-off.** Small ranges make movement cheaper but increase metadata traffic and the number of cross-range transactions.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Split a range while a client retries through its old leader. | Stale epoch requests redirect, the new owners agree on the boundary and the retry cannot duplicate a committed mutation. |
+
+Related component — [Consensus Algorithms](../../02-components/2.5-algorithms/2.5.2-consensus-algorithms.md)
 
 ---
 
@@ -1060,4 +1074,3 @@ Designing a distributed database is one of the hardest problems in systems engin
 
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Chapter 9: Consistency and Consensus
 - *Database Internals* by Alex Petrov - Part II: Distributed Systems
-

@@ -1,13 +1,15 @@
 # 3.7.4 Design a Search Engine (Elasticsearch-Scale)
 
-> 📚 **Note:** For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
-## Visual Diagrams & Resources
+## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, indexing pipeline, query flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Document indexing, query processing, ranking
-- **[Design Decisions](./this-over-that.md)** - Inverted index, sharding, ranking trade-offs
-- **[Pseudocode](./pseudocode.md)** - Indexing, query parsing, TF-IDF, BM25, ranking algorithms
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -21,6 +23,20 @@ Design a full-text search system that can index and search billions of documents
 - Handle 100,000+ search queries per second
 
 **Use cases:** E-commerce product search, website search, log search, news search.
+
+### Design review
+
+**What must hold** — Search results must respect current visibility and identify when a partial shard response affects completeness.
+
+**Trace one operation.** Analyze the query, select shards, merge ranked candidates with a stable tie-breaker and hydrate only the top authorized results.
+
+**Trade-off.** Larger candidate windows improve reranking recall but increase coordinator memory and network cost.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Delay one shard and delete a document between ranking and hydration. | The service returns an explicit partial result or a bounded error. The deleted document is omitted. Monitor completeness separately from latency. |
+
+Related component — [Elasticsearch](../../02-components/2.1-databases/2.1.13-elasticsearch-deep-dive.md)
 
 ---
 

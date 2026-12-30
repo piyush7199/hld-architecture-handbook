@@ -1,5 +1,15 @@
 # Stock Brokerage Platform - Quick Overview
 
+## Interview drill
+
+**Does a cancel request release the entire hold?**
+
+Wait for the confirmed cancellation and account for fills that raced it. Release only the unused portion of the reservation.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 

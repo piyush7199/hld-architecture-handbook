@@ -1,5 +1,15 @@
 # Yelp/Google Maps (Geo-Spatial Search) - Quick Overview
 
+## Interview drill
+
+**Can one geohash prefix answer a radius query?**
+
+A prefix describes a cell. Search adjacent intersecting cells and apply the exact radius to avoid hiding nearby venues.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
 A geo-spatial search system that enables users to find businesses, restaurants, and points of interest (POIs) within a specified radius of their location. It uses **Geohash encoding** to convert 2D geographic coordinates (lat/lng) into a searchable 1D index, combined with **Elasticsearch** for complex filtering and ranking.

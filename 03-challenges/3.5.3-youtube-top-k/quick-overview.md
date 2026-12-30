@@ -1,5 +1,15 @@
 # YouTube Top K (Trending Algorithm) - Quick Overview
 
+## Interview drill
+
+**When is merging local top-K lists exact?**
+
+When each candidate has one final score on one partition and every partition uses the same total ordering. Partial scores must be combined first.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
 A trending algorithm calculates and serves the top 100 trending videos globally, by country, and by category. It uses **Lambda Architecture** (real-time speed layer + batch accuracy layer) with time-decay algorithms to favor recent viral content over old popular videos.

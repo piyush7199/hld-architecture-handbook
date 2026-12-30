@@ -1,13 +1,15 @@
 # 3.7.3 Design a Real-Time Fraud Detection System
 
-> 📚 **Note:** For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
-## Visual Diagrams & Resources
+## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, feature pipeline, model serving
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Transaction flow, real-time scoring, alert handling
-- **[Design Decisions](./this-over-that.md)** - Architecture choices and trade-offs
-- **[Pseudocode](./pseudocode.md)** - Feature extraction, model inference, rule engine algorithms
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -20,6 +22,20 @@ Design a real-time fraud detection system for a payment platform that can:
 - Minimize false positives (legitimate transactions blocked = lost revenue)
 - Minimize false negatives (fraud transactions allowed = financial loss)
 - Handle 10,000+ transactions per second during peak
+
+### Design review
+
+**What must hold** — Each decision must be reproducible using only information available at its decision time.
+
+**Trace one operation.** Fetch versioned features, apply mandatory rules and model scoring, then log the policy version, reason and disposition using a stable transaction ID.
+
+**Trade-off.** Waiting longer for fresh features may improve quality but consume the latency budget. Define fallback by risk tier.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Delay the feature store and replay the transaction after the model has been upgraded. | The original decision remains auditable. Track missing features, fallback use and outcomes by model version after labels mature. |
+
+Related component — [Machine Learning Feature Store & Real-Time ML Pipelines](../../02-components/2.7-ai-ml-systems/2.7.2-machine-learning-feature-store.md)
 
 ---
 

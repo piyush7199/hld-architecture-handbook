@@ -8,7 +8,7 @@
 4. [Feature Store Architecture](#feature-store-architecture)
 5. [Model Serving Infrastructure](#model-serving-infrastructure)
 6. [Candidate Generation Strategy](#candidate-generation-strategy)
-7. [Item-to-Item Similarity (FAISS/ANN)](#item-to-item-similarity-faiss-ann)
+7. [Item-to-Item Similarity (FAISS/ANN)](#item-to-item-similarity-faissann)
 8. [Redis Feature Store Sharding](#redis-feature-store-sharding)
 9. [Multi-Region Deployment](#multi-region-deployment)
 10. [Pre-Computed Recommendations Cache](#pre-computed-recommendations-cache)

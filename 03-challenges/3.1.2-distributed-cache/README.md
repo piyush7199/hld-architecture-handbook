@@ -1,15 +1,15 @@
 # 3.1.2 Design a Distributed Cache (Redis/Memcached)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -18,6 +18,20 @@
 Design a highly available, horizontally scalable, distributed in-memory cache system similar to Redis or Memcached. The
 system should support millions of operations per second with sub-millisecond latency while providing fault tolerance and
 minimal data reshuffling when nodes are added or removed.
+
+### Design review
+
+**What must hold** — A cache miss must leave the authoritative value recoverable without exhausting the source.
+
+**Trace one operation.** Map the key to an owner. On a miss, coalesce callers behind a bounded fill and tag the result with the source revision.
+
+**Trade-off.** Blocking for fresh data preserves freshness but ties latency to the origin. Serving stale data requires an explicit age budget.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Pause a fill, commit a newer value, invalidate and resume the old fill. | The previous version cannot overwrite the new generation. Measure origin work per hot key during recovery. |
+
+Related component — [Consistent Hashing](../../02-components/2.2-caching/2.2.2-consistent-hashing.md)
 
 ---
 
@@ -758,7 +772,7 @@ Total: ~$2,000-3,300/month for 180 GB cache capacity
 
 ---
 
-## Summary
+### Summary
 
 A distributed cache system requires careful design decisions balancing:
 

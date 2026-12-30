@@ -1,19 +1,35 @@
 # 3.7.6 Design a Log Aggregation System (ELK-Scale)
 
-> 📚 **Note:** For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
-## Visual Diagrams & Resources
+## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, ingestion pipeline, storage tiers
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Log ingestion, query, alerting flows
-- **[Design Decisions](./this-over-that.md)** - Kafka vs direct write, Elasticsearch vs ClickHouse
-- **[Pseudocode](./pseudocode.md)** - Log parsing, indexing, aggregation, alerting algorithms
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
 ## 1. Problem Statement
 
 Design a centralized log aggregation system for a microservices architecture with 10,000 services generating 100TB of logs per day. Engineers should be able to search logs, create dashboards, and set up alerts in near real-time.
+
+### Design review
+
+**What must hold** — Acknowledged log batches need a recoverable position, and search lag must remain visible.
+
+**Trace one operation.** Redact at collection, append batches to a durable buffer and checkpoint each sink only after accepted writes.
+
+**Trade-off.** Independent consumers isolate hot search from archive latency but need separate replay positions and retention alarms.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Pause indexing while archive ingestion continues, then restart from the prior checkpoint. | Search catches up without duplicating event IDs. Compare source and sink counts, lag and oldest buffered event. |
+
+Related component — [ELK Stack & Logging](../../02-components/2.4-security-observability/2.4.5-elk-stack-logging-deep-dive.md)
 
 ---
 
@@ -24,65 +40,43 @@ Design a centralized log aggregation system for a microservices architecture wit
 - Near real-time search across structured and unstructured logs
 - Dashboards and visualizations
 - Alerting: notify when log patterns match alert rules
-- Log retention: 7 days hot (fast), 30 days warm, 1 year cold
+- Log retention: hot for 7 days, warm through day 30, archive for one year
 - Structured logging: JSON logs indexed as fields; unstructured: full-text
 
 ### Non-Functional Requirements
 - **Ingestion:** 1 million log events/second peak
-- **Storage:** 100TB/day uncompressed → ~20TB/day compressed (5:1 ratio)
-- **Query latency:** < 5 seconds for recent (< 24h), < 30 seconds for older
+- **Storage:** 86.4 TB/day raw if peak traffic is sustained
+- **Query latency:** < 5 seconds for recent (< 24h), < 30 seconds for warm queries. Archived data requires a separate restore
 - **Availability:** Degrade gracefully (logs should still be collected even if search is slow)
 
 ### Capacity Estimation
 
 ```
-Ingestion: 1M events/sec × 1KB average = 1 GB/sec = 86 TB/day uncompressed
-  Compressed (5:1): ~17 TB/day
-  7-day hot storage: 119 TB
-  30-day warm: 510 TB
-  1-year cold: ~6.2 PB (compressed, cold storage)
-
-Search indices (Elasticsearch):
-  7-day hot: ~200 TB with index overhead (2× compressed data)
-  
-Query volume: 10,000 engineers × 20 queries/day = 200,000 queries/day = ~2 QPS
+1M events/s × 1 kB × 86,400 s/day = 86.4 TB/day raw
+At 5:1 compression = 17.28 TB/day
+Hot, ages 0–7 days = 120.96 TB compressed, ~242 TB at 2× index expansion
+Warm, ages 7–30 days = 23 × 17.28 = 397.44 TB compressed
+Archive copy from ingestion through day 365 = ~6.31 PB compressed
+10,000 engineers × 20 queries/day = ~2.3 queries/s on average
 ```
 
----
+Use decimal units. Budget separately for replicas, intermediate files, replay retention and bursts of incident queries.
 
 ## 3. High-Level Architecture
 
+```text
+Service → allowlisted logger → agent spool → replicated Kafka log
+                                               ↓
+                                     normalize and validate
+                                               ↓
+                                      clean event stream
+                                    ↙         ↓         ↘
+                         search index     archive      alert evaluator
+                                           ↓
+                                  warm query tables
 ```
-Services/Servers (10,000+)
-  ├── Filebeat/Fluentd agents (sidecar per service)
-  │
-  ▼
-Kafka (log ingestion buffer)
-  - 100 partitions
-  - Provides durability and backpressure
-  │
-  ├── Stream processor (Flink/Logstash)
-  │   - Parse, enrich, normalize logs
-  │   - Detect PII and redact before storage
-  │   - Route to correct storage tier
-  │
-  ├── Hot storage (Elasticsearch, 7 days)
-  │   - Full-text search + field filtering
-  │   - Near real-time indexing (<1 second lag)
-  │
-  ├── Warm storage (ClickHouse or S3+Parquet, 30 days)
-  │   - Columnar storage for analytics
-  │   - SQL aggregations (error rates by service, etc.)
-  │
-  └── Cold storage (S3 Glacier, 1 year)
-      - Compressed, archived logs
-      - Restore on demand for compliance/forensics
 
-User Interface (Kibana / Grafana / Custom)
-  ├── Log search and browse
-  ├── Dashboards
-  └── Alert management
-```
+Give search, archive and alerting independent positions on the clean stream. When search falls behind, expose the newest searchable event time and keep the archive consumer moving.
 
 ---
 
@@ -102,7 +96,7 @@ User Interface (Kibana / Grafana / Custom)
   "message": "Payment authorization failed: insufficient funds",
   "trace_id": "abc123def456",
   "span_id": "987654321",
-  "user_id": "REDACTED",          // PII redacted before storage
+  "event_id": "prod-payment-07:boot-17:239",
   "request_id": "req-xyz789",
   "duration_ms": 234,
   "error_code": "INSUFFICIENT_FUNDS",
@@ -122,6 +116,7 @@ User Interface (Kibana / Grafana / Custom)
   "mappings": {
     "properties": {
       "timestamp": {"type": "date"},
+      "event_id": {"type": "keyword"},
       "service": {"type": "keyword"},
       "level": {"type": "keyword"},
       "message": {"type": "text", "analyzer": "standard"},
@@ -144,31 +139,13 @@ User Interface (Kibana / Grafana / Custom)
 
 ### Log Shipping (Edge)
 
-**Agent per service (sidecar pattern):**
-```
-Filebeat (Elastic) or Fluentd:
-  - Tail log files from disk
-  - Buffer locally (up to 100MB) if Kafka is slow
-  - Parse multi-line logs (stack traces)
-  - Add metadata: hostname, service name, version
-  - Ship to Kafka
-  - Checkpoint: remember last sent position (survive restarts)
-```
+Remove sensitive values before writing files or buffering on disk. Allowlist fields, sanitize free text and drop unsafe records with a reason counter. Follow the [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) when choosing fields.
 
-**Why not ship directly to Elasticsearch?**
-Elasticsearch can't absorb 1M events/sec writes without Kafka as a buffer. Kafka provides:
-- Backpressure: agents slow down if Kafka is slow (not overwhelm Elasticsearch)
-- Durability: logs survive if Elasticsearch is down
-- Replay: re-process logs if the stream processor has a bug
+Attach a stable event ID before retrying. Keep a bounded spool of sanitized batches and advance its checkpoint only after a durable broker acknowledgment. Track oldest spooled age and dropped records by class. Define which producers must block if their spool fills.
 
-### Stream Processing (Normalization)
+### Normalization and delivery
 
-Flink/Logstash pipeline per log stream:
-1. **Parse:** Grok patterns for unstructured logs, JSON parse for structured
-2. **Enrich:** Add geo-ip from IP address, service ownership metadata
-3. **PII detection and redaction:** Match against PII patterns (email, card, SSN), hash or redact
-4. **Route:** Based on `environment` and `level`, route to correct Elasticsearch index / ClickHouse table
-5. **Aggregate:** Compute metrics (error rate per service) and ship to Prometheus
+Validate the schema, check redaction again and enrich from service metadata. Checkpoint a partition only through its last contiguous successful write. For a partial bulk failure, retry the failed subset and use stable document IDs in the same time partition on replay. Use deterministic batch manifests for archive files.
 
 ### Tiered Storage
 
@@ -178,15 +155,7 @@ Flink/Logstash pipeline per log stream:
 | Warm | ClickHouse or Parquet on S3 | 7-30 days | SQL query (<30s) | Medium |
 | Cold | S3 Glacier | 30d-1year | Restore on demand | Low |
 
-**Index lifecycle management (ILM):**
-```
-Day 0: Index created on hot SSD nodes
-Day 7: Move shards from hot nodes to warm nodes (less expensive hardware)
-Day 30: Move to cold storage (compressed S3), Elasticsearch searchable via Searchable Snapshots
-Day 365: Delete from all tiers (compliance: some logs kept longer)
-```
-
----
+Write archive files continuously and verify manifests before deleting hot data. Build warm tables from verified files. Split cross-tier queries at a stored time boundary to avoid double counting. Older searches become restore jobs with a separate completion estimate.
 
 ## 6. Alerting System
 
@@ -197,32 +166,19 @@ Day 365: Delete from all tiers (compliance: some logs kept longer)
 
 **Alert evaluation:**
 ```
-Every 1 minute:
-  For each active alert rule:
-    1. Run query against Elasticsearch/ClickHouse
-    2. Evaluate condition (threshold, anomaly, pattern)
-    3. If condition met and alert not already firing: fire alert
-    4. If condition no longer met and alert firing: resolve
-
-Avoid alert flapping:
-  Require condition to be true for N consecutive evaluations before firing
-  Require condition to be false for N consecutive evaluations before resolving
+Every minute:
+  Evaluate deduplicated event windows per service and rule.
+  For stale input, report missing data and preserve active incidents.
+  Fire after consecutive breaches above the minimum sample count.
+  Resolve after consecutive healthy evaluations.
+  Deduplicate notifications by incident and transition.
 ```
 
----
+## 7. Design Trade-offs
 
-## 7. Why This Over That?
+A replayable buffer buys recovery time at the cost of replicated storage. A ten-minute indexing pause at peak creates a 600 GB raw backlog. At 1.5M events/s of recovery throughput, 0.5M events/s goes toward old records, so recovery takes 20 more minutes. Size retention for outages and recovery with margin.
 
-**Why Kafka between agents and storage?**
-Elasticsearch can't absorb 1M writes/second without backpressure. Kafka provides durability buffer. If Elasticsearch is slow (indexing lag), Kafka absorbs the spike. Without Kafka: agents would have to slow down or drop logs.
-
-**Why Elasticsearch for hot, not PostgreSQL or ClickHouse?**
-Elasticsearch provides full-text search on `message` field (ClickHouse doesn't). Engineers commonly search "find logs containing 'NullPointerException'" — requires inverted index, not column scan.
-
-**Why ClickHouse for warm tier?**
-ClickHouse columnar storage is 10-50× more efficient than Elasticsearch for aggregations ("error rate per service over last 30 days"). Elasticsearch aggregations on 30 days of data are slow and expensive. ClickHouse handles this in seconds.
-
----
+Benchmark representative searches. An inverted index suits message searches such as `NullPointerException`. Columnar tables can read just service, timestamp and status for long-range error summaries.
 
 ## 8. Trade-offs Summary
 
@@ -232,5 +188,5 @@ ClickHouse columnar storage is 10-50× more efficient than Elasticsearch for agg
 | Buffer | Kafka | Durability vs. added latency/complexity |
 | Hot storage | Elasticsearch | Full-text search vs. query cost |
 | Warm storage | ClickHouse | Analytics speed vs. full-text capability |
-| Indexing | Real-time Elasticsearch | 1-second lag vs. batch efficiency |
-| Tiering | ILM automatic | Cost optimization vs. complexity |
+| Indexing | Near-real-time indexing | Refresh latency vs. batch efficiency |
+| Tiering | Verified exports and expiry | Cost optimization vs. complexity |

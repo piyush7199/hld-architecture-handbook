@@ -1,19 +1,29 @@
 # Quick Overview: Enterprise LLM & RAG Copilot System
 
+## Interview drill
+
+**How do you debug a confident but unsupported answer?**
+
+Inspect retrieval recall, reranked passages and the final prompt separately. Retry with known evidence to distinguish retrieval failure from generation failure.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## ⚡ Key Architecture Metrics at a Glance
 
 | Metric | Target SLA / Capacity | Engineering Strategy |
 | :--- | :--- | :--- |
 | **Time-To-First-Token (TTFT)** | $< 400\text{ms}$ (p99) | vLLM Prefix Caching + Semantic Redis Cache |
-| **Inter-Token Latency (ITL)** | $< 30\text{ms}$ per token | Continuous Batching + AWQ FP8 Quantization |
+| **Inter-Token Latency (ITL)** | $< 30\text{ms}$ per token | Continuous batching and measured decode capacity |
 | **Concurrent Active Users** | 10,000 Users | Horizontal vLLM H100 Cluster Scaling |
-| **Document Index Size** | 100 Million Chunks | Sharded Qdrant HNSW Vector DB + Elasticsearch BM25 |
+| **Document Index Size** | 100 million documents, multiple chunks per document | Sharded Qdrant HNSW Vector DB + Elasticsearch BM25 |
 | **Security SLA** | Zero Unauthorized Leakage | Pre-filtering Vector ACLs in Qdrant |
 
 ---
 
 ## 🎯 3 Core Architectural Takeaways
 
-1. **Hybrid Retrieval Beats Pure Vector Search:** Combining dense embeddings (HNSW) with sparse keyword matching (BM25) and cross-encoder re-ranking increases context retrieval precision from $68\%$ to over $94\%$.
-2. **PagedAttention Eliminates VRAM Waste:** Traditional continuous memory allocation causes $60\%\text{--}80\%$ GPU memory fragmentation. PagedAttention divides KV Cache into fixed blocks, quadrupling system throughput.
-3. **ACL Pre-Filtering is Non-Negotiable:** Never filter document permissions after vector retrieval—unauthorized vectors occupy valuable Top-K slots. Always pass user RBAC tokens into the vector query payload filter.
+1. **Hybrid retrieval.** Compare keyword and vector search on the same labeled cases. Measure whether reranking improves evidence coverage within the latency budget.
+2. **Paged attention.** Allocate cache blocks as sequences grow. Benchmark concurrent requests and GPU memory at the actual prompt lengths.
+3. **Authorization.** Apply tenant and group filters to both retrieval paths, then revalidate current access before prompt assembly or cached delivery.

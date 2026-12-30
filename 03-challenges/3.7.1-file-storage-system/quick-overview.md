@@ -1,5 +1,15 @@
 # Quick Overview: File Storage System (Dropbox / Google Drive)
 
+## Interview drill
+
+**What if notification delivery fails?**
+
+Persist a change cursor independently of the socket. Reconnecting clients request deltas from the last committed cursor or obtain a fresh snapshot.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
 A file storage and sync system that stores files in content-addressed chunks, syncs changes across devices in real-time using block-level delta sync, and supports sharing with granular permissions.

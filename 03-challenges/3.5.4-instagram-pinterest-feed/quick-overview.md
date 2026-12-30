@@ -1,5 +1,15 @@
 # Instagram/Pinterest Feed - Quick Overview
 
+## Interview drill
+
+**Why fan out references instead of full media objects?**
+
+References are cheaper to distribute and allow current visibility checks at hydration. The media itself can use a separate delivery tier.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
 A social media feed system that displays personalized posts (images/videos) to users based on their social graph (followers) and ML recommendations. It uses **Hybrid Fanout** (fanout-on-write for most users, fanout-on-read for celebrities) with multi-layer caching and content discovery.

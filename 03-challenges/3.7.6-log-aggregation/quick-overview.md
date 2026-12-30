@@ -1,27 +1,22 @@
 # Quick Overview: Log Aggregation System
 
-## Core Concept
+## Interview drill
 
-Collect logs from thousands of services → buffer in Kafka → normalize in stream processor → store in tiered storage (hot Elasticsearch, warm ClickHouse, cold S3). Engineers search hot logs instantly, aggregate warm logs via SQL.
+**What happens during a ten-minute indexing pause at one million 1 kB events/s?**
 
-**Key insight:** Kafka as a buffer is non-negotiable at this scale. Direct agent → Elasticsearch would overwhelm the index on traffic spikes.
+The buffer grows by 600 GB of raw payload. At 1.5 million events/s of recovery capacity with arrivals continuing, catch-up takes another 20 minutes.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
 
 ---
+
+## Core Concept
+
+Sanitize events before disk or broker writes. Give each event a stable ID and use a replicated log for replay. Normalize and validate the stream, then run search, archive and alerts as independent consumers.
 
 ## Pipeline Summary
 
-```
-Services → Filebeat agent → Kafka (1M events/sec buffer)
-                                ↓
-                     Flink/Logstash (parse + enrich + redact PII)
-                     ┌──────────┬────────────┬──────────────┐
-                     ▼          ▼            ▼              ▼
-              Elasticsearch  ClickHouse   S3 Parquet     Prometheus
-              (hot, 7d)      (warm, 30d)  (cold, 1yr)    (metrics)
-              Full-text      SQL aggreg   Compliance     Dashboards
-```
-
----
+Acknowledge the agent after durable append. Each consumer advances its own checkpoint only through successful writes. Expose freshness alongside query results so an indexing backlog is visible.
 
 ## Storage Tier Strategy
 
@@ -31,47 +26,17 @@ Services → Filebeat agent → Kafka (1M events/sec buffer)
 | Warm | ClickHouse or S3+Parquet | 7-30 days | SQL aggregations | Medium |
 | Cold | S3 Glacier | 30d-1yr | Restore on demand | Low |
 
-**Index Lifecycle Management (ILM):** Automatically moves indices between tiers based on age. No manual intervention.
-
----
+The archive receives a copy from day one. Verify coverage before expiring online data and budget separate time for restores.
 
 ## Critical Design Decisions
 
-**Kafka buffer (not direct to Elasticsearch):**
-Elasticsearch can sustain ~100K writes/sec continuously but can't absorb 1M burst. Kafka absorbs spikes, provides replay, decouples producers from storage.
-
-**Elasticsearch for hot, ClickHouse for warm:**
-Engineers search `message` field containing "NullPointerException" → needs inverted index → Elasticsearch. Analytics ("error rate by service last 30 days") → ClickHouse columnar aggregation is 10-50× faster than Elasticsearch aggregations on large time ranges.
-
-**PII redaction before storage:**
-Legal requirement. Redact in stream processor (not at source, not at query time). Store the redacted version. Irreversible by design.
-
----
-
-## Anti-Patterns
-
-| Anti-Pattern | Problem | Fix |
-|---|---|---|
-| ❌ Direct agent → Elasticsearch | Traffic spikes overwhelm index | Kafka buffer between agents and storage |
-| ❌ Store raw PII in logs | GDPR/compliance violation | Redact in stream processor before storage |
-| ❌ One index per service | 10K indices × overhead = resource exhaustion | Index per time period (daily/hourly), route by tag |
-| ❌ No log level filtering | INFO logs cost as much as ERROR logs to store | Store only WARN+ in Elasticsearch, all levels in S3 |
-| ❌ Unlimited retention in hot tier | Elasticsearch storage costs explode | ILM: auto-move old data to cheaper tiers |
-
----
+- Search messages using an inverted index. Benchmark columnar storage for wide time ranges and a small set of fields.
+- Reuse event IDs across retries and check partial bulk errors before checkpointing.
+- Report stale alert inputs as missing data. A silent stream cannot establish recovery.
 
 ## Numbers to Remember
 
-| Metric | Value |
-|---|---|
-| Ingestion rate | 1M events/sec |
-| Compression ratio | 5:1 (text compresses well) |
-| Hot tier retention | 7 days |
-| Elasticsearch index refresh | 1 second |
-| Kafka consumer lag acceptable | < 60 seconds |
-| Alert evaluation interval | 1 minute |
-
----
+At a sustained 1M events/s and 1 kB/event, raw input is 86.4 TB/day. With assumed 5:1 compression, budget 17.28 TB/day, 120.96 TB for seven days before indexing, and 6.31 PB for a full archive year before replication.
 
 ## Related
 

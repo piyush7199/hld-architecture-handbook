@@ -1,5 +1,15 @@
 # Quick Overview: Real-Time Fraud Detection System
 
+## Interview drill
+
+**Can a chargeback from next week appear in today's training features?**
+
+It can become a label once known. Historical feature joins must exclude information unavailable at the original decision time.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
 A layered fraud detection system: blocklist rules catch known fraud instantly (<1ms), velocity rules catch unusual patterns (5ms), ML models detect novel fraud (30-50ms). Decision made in <100ms total. Outcomes feed back to retrain models.

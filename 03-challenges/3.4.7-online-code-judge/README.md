@@ -1,17 +1,15 @@
 # 3.4.7 Design an Online Code Editor / Judge (LeetCode / HackerRank)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, execution pipeline, sandboxing architecture
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Submission flow, execution process, real-time status updates
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of Docker vs VM, queue selection,
-  security
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations for judging, sandboxing,
-  resource management
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -25,6 +23,20 @@ coding contests while preventing malicious code from compromising the infrastruc
 The platform must support 20+ programming languages, handle 10,000 submissions/sec during peak contests, provide
 sub-second feedback for simple solutions, and maintain absolute security isolation between user code and the host
 system.
+
+### Design review
+
+**What must hold** — A verdict must match the exact submission, test suite and execution environment it evaluated.
+
+**Trace one operation.** Record immutable input versions, enqueue an attempt, execute within a disposable isolated worker and conditionally publish the result against the active attempt.
+
+**Trade-off.** Warm sandboxes reduce startup time but require reliable cleanup and isolation between users.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Terminate a worker during execution, retry the submission and then deliver the first verdict late. | The newer attempt retains authority and one verdict appears. Check resource reclamation and queue age. |
+
+Related component — [Bulkhead and Isolation Patterns](../../02-components/2.8-resilience-engineering/2.8.3-bulkhead-and-isolation-patterns.md)
 
 ---
 
@@ -1528,8 +1540,8 @@ Cannot trust client for competitive programming (cheating too easy). Need server
 - **[1.1.2 Latency, Throughput, Scale](../../01-principles/1.1.2-latency-throughput-scale.md)** - Scaling strategies
 - **[2.4.1 Security Fundamentals](../../02-components/2.4-security-observability/2.4.1-security-fundamentals.md)** -
   Security principles, sandboxing
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - Database sharding strategies
-- **[2.2.1 Caching Deep Dive](../../02-components/2.2.1-caching-deep-dive.md)** - Caching patterns
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Database sharding strategies
+- **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Caching patterns
 
 ### Related Design Challenges
 

@@ -1,15 +1,15 @@
 # 3.2.3 Design a Distributed Web Crawler
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -27,6 +27,20 @@ tolerance.
 - **Politeness:** Respecting robots.txt and rate limiting per domain to avoid being blocked
 - **Fault Tolerance:** Handling DNS failures, timeouts, malformed HTML, and network issues
 - **Prioritization:** Crawling important pages first (PageRank-style importance)
+
+### Design review
+
+**What must hold** — A host must stay within its allowed fetch rate even when many frontier workers discover its URLs.
+
+**Trace one operation.** Normalize a discovered link, verify crawl permissions, enqueue it by host and reserve the next permitted fetch slot before dispatch.
+
+**Trade-off.** A probabilistic seen-set saves memory but false positives can suppress unseen pages. Confirm positives in an exact store for completeness-sensitive crawls.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Suspend a worker after it reserves a host slot and introduce duplicates from another partition. | Expired work is recovered without a burst against one host. Inspect per-host intervals and duplicate document IDs. |
+
+Related component — [Bloom Filters](../../02-components/2.5-algorithms/2.5.4-bloom-filters.md)
 
 ---
 
@@ -909,13 +923,13 @@ Severity: Low
 
 ### Related System Design Components
 
-- **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5.1-rate-limiting-algorithms.md)** - Token Bucket, Leaky
+- **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5-algorithms/2.5.1-rate-limiting-algorithms.md)** - Token Bucket, Leaky
   Bucket
-- **[2.5.3 Distributed Locking](../../02-components/2.5.3-distributed-locking.md)** - Redis locks, etcd
-- **[2.5.4 Bloom Filters](../../02-components/2.5.4-bloom-filters.md)** - Memory-efficient duplicate detection
-- **[2.3.2 Kafka Deep Dive](../../02-components/2.3.2-kafka-deep-dive.md)** - Message queue for URL frontier
-- **[2.2.1 Caching Deep Dive](../../02-components/2.2.1-caching-deep-dive.md)** - Redis caching strategies
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - Sharding, replication strategies
+- **[2.5.3 Distributed Locking](../../02-components/2.5-algorithms/2.5.3-distributed-locking.md)** - Redis locks, etcd
+- **[2.5.4 Bloom Filters](../../02-components/2.5-algorithms/2.5.4-bloom-filters.md)** - Memory-efficient duplicate detection
+- **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Message queue for URL frontier
+- **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Redis caching strategies
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Sharding, replication strategies
 
 ### Related Design Challenges
 

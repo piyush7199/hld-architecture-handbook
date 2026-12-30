@@ -1,15 +1,15 @@
 # 3.3.3 Design an E-commerce Flash Sale System (High-Contention Inventory)
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows and failure scenarios
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -27,6 +27,20 @@ double-charging or overselling.
 **Example Scenario:** Apple releases 100 limited-edition iPhones at 12:00 PM. 1 million users are ready to click "Buy
 Now" at exactly 12:00:00. The system must correctly sell exactly 100 phones, reject 999,900 users fairly, process
 payments atomically, and handle refunds if payments fail.
+
+### Design review
+
+**What must hold** — Confirmed sales plus outstanding holds must stay within allocated inventory.
+
+**Trace one operation.** Admit a bounded set of buyers, claim stock under a stable order ID, then convert or release that hold with a conditional transition.
+
+**Trade-off.** Subdividing a hot counter raises parallelism but a single empty bucket can hide available stock in other buckets.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Retry a timed-out reservation against a different bucket while its original reply is delayed. | The order owns at most one hold. Verify the sum of free, reserved and sold units across buckets against initial stock. |
+
+Related component — [Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)
 
 ---
 
@@ -204,9 +218,9 @@ To scale beyond a single Redis core ($>100,000 \text{ QPS}$), split the total st
 ```mermaid
 flowchart TD
     Client[100K Concurrent Clicks] --> Router[Random Sub-Bucket Router: user_id % 10]
-    Router --> B0[Bucket 0: iphone:stock:0 (10 items)]
-    Router --> B1[Bucket 1: iphone:stock:1 (10 items)]
-    Router --> B9[Bucket 9: iphone:stock:9 (10 items)]
+    Router --> B0["Bucket 0: iphone:stock:0 (10 items)"]
+    Router --> B1["Bucket 1: iphone:stock:1 (10 items)"]
+    Router --> B9["Bucket 9: iphone:stock:9 (10 items)"]
 ```
 
 - **Fallback Re-balancing:** If a user hits `Bucket 3` and finds it at `0`, the Lua script tries the next adjacent bucket (`Bucket 4`) before returning "Sold Out", ensuring zero inventory leakage while spreading write contention across 10 independent Redis cluster shards!
@@ -1011,15 +1025,15 @@ Database row lock thrashes under high concurrency (100K concurrent locks), causi
 
 ### Related System Design Components
 
-- **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5.1-rate-limiting-algorithms.md)** - Token bucket, leaky
+- **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5-algorithms/2.5.1-rate-limiting-algorithms.md)** - Token bucket, leaky
   bucket
 - *
-  *[2.3.4 Distributed Transactions & Idempotency](../../02-components/2.3.4-distributed-transactions-and-idempotency.md)
+  *[2.3.4 Distributed Transactions & Idempotency](../../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md)
   ** - Saga pattern, 2PC
-- **[2.1.11 Redis Deep Dive](../../02-components/2.1.11-redis-deep-dive.md)** - Atomic operations, Lua scripts
-- **[2.3.2 Kafka Deep Dive](../../02-components/2.3.2-kafka-deep-dive.md)** - Message queues
-- **[2.5.3 Distributed Locking](../../02-components/2.5.3-distributed-locking.md)** - Redis locks
-- **[2.2.1 Caching Deep Dive](../../02-components/2.2.1-caching-deep-dive.md)** - Redis caching strategies
+- **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - Atomic operations, Lua scripts
+- **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Message queues
+- **[2.5.3 Distributed Locking](../../02-components/2.5-algorithms/2.5.3-distributed-locking.md)** - Redis locks
+- **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Redis caching strategies
 
 ### Related Design Challenges
 
@@ -1302,4 +1316,3 @@ challenges are:
 The architecture scales from 100 items to 10,000+ items by sharding Redis keys and increasing infrastructure capacity.
 The patterns learned here apply to any high-contention, limited-resource system: concert tickets, limited edition
 sneakers, vaccine appointments, etc.
-

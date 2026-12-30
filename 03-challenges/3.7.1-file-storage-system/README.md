@@ -1,19 +1,35 @@
 # 3.7.1 Design a File Storage System (Dropbox / Google Drive)
 
-> 📚 **Note:** For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
-## Visual Diagrams & Resources
+## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, upload/download flow, sync protocol
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Upload, download, conflict resolution, sharing flows
-- **[Design Decisions](./this-over-that.md)** - In-depth analysis of key architectural choices
-- **[Pseudocode](./pseudocode.md)** - Chunk upload, sync, conflict resolution algorithms
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
 ## 1. Problem Statement
 
 Design a file storage and synchronization service like Dropbox or Google Drive. Users should be able to upload files from any device, have them automatically synced across all their devices, share files and folders with other users, and access their files from a web browser.
+
+### Design review
+
+**What must hold** — An acknowledged file version must reference durable chunks and must not silently overwrite another device's edit.
+
+**Trace one operation.** Upload missing chunks, verify integrity and conditionally replace the current manifest using its base revision. Notify other devices after commit.
+
+**Trade-off.** Chunk reuse saves transfer and storage. Garbage collection must respect shared references, offline clients and retained versions.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Interrupt upload before manifest publication, then commit two offline edits from the same parent. | Readers see a complete version. Reconcile conflicts explicitly and collect only unreferenced chunks after the grace window. |
+
+Related component — [Object Storage](../../02-components/2.1-databases/2.1.16-object-storage-deep-dive.md)
 
 ---
 
@@ -35,7 +51,7 @@ Design a file storage and synchronization service like Dropbox or Google Drive. 
 - **QPS:** 10M file uploads/day = ~116 uploads/second, spikes to 500/sec
 - **Availability:** 99.99% uptime (< 1 hour downtime/year)
 - **Consistency:** Files must be consistent across devices (no silent data loss)
-- **Durability:** 11 nines (99.999999999%) — data must never be lost
+- **Durability:** 99.999999999% annual durability target. Track unrecoverable objects and verify restoration independently of serving uptime
 
 ### Capacity Estimation
 

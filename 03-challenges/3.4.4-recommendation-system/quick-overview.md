@@ -1,5 +1,15 @@
 # Recommendation System - Quick Overview
 
+## Interview drill
+
+**How do you locate a relevance regression?**
+
+Measure candidate recall first. Replay a fixed candidate set through both rankers to isolate scoring changes from retrieval changes.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 

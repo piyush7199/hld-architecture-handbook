@@ -1,5 +1,15 @@
 # Web Crawler - Quick Overview
 
+## Interview drill
+
+**How many requests can a host receive with a two-second minimum gap?**
+
+At most about 30 per minute in steady state across the whole fleet. A per-worker timer alone multiplies the allowance.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 
