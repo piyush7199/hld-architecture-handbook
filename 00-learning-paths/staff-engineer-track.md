@@ -363,13 +363,14 @@ Don't read passively. For each case study:
 3. **Find the moment of change** — what event triggered the architectural evolution?
 4. **Extract the generalizable lesson** — where else does this pattern apply?
 
-**Case studies covered in this repo:**
-- [Netflix: Chaos engineering and microservices](../04-case-studies/netflix-streaming.md)
-- [Uber: Geospatial dispatch and surge pricing](../04-case-studies/uber-dispatch.md)
-- [Discord: Moving 100M messages/day from MongoDB to Cassandra](../04-case-studies/discord-messaging.md)
-- [Cloudflare: Global DDoS protection with anycast](../04-case-studies/cloudflare-cdn.md)
-- [Twitter/X: The timeline fanout problem at 500M users](../04-case-studies/twitter-timeline.md)
-- [Stripe: Payment consistency and idempotency at scale](../04-case-studies/stripe-payments.md)
+Use the [paired case studies](../04-case-studies/README.md) to compare how different systems handle the same constraint.
+
+- [Netflix — Open Connect placement, steering and startup delays](../04-case-studies/netflix-streaming.md)
+- [Uber — Spatial search, batched matching and assignment races](../04-case-studies/uber-dispatch.md)
+- [Discord — Hot partitions, shared reads and a live database migration](../04-case-studies/discord-messaging.md)
+- [Cloudflare — Anycast, tiered caching and a global rule rollout](../04-case-studies/cloudflare-cdn.md)
+- [Twitter — Fanout cost, feed freshness and visibility checks](../04-case-studies/twitter-timeline.md)
+- [Stripe — PaymentIntent recovery, webhook delivery and fulfillment](../04-case-studies/stripe-payments.md)
 
 ---
 

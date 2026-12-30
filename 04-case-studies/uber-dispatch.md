@@ -1,293 +1,82 @@
-# Uber: Real-Time Ride Dispatch at Global Scale
+# Uber and the cost of choosing the nearest driver
 
-> **Core lesson:** When your data is fundamentally spatial and temporal, the entire architecture must be built around that reality. Uber's system is a lesson in geospatial indexing, real-time event streaming, and the trade-offs between consistency and latency in a distributed system where time literally costs money.
+A rider can see a car across the river. A second car is a little farther away, on the same side of the river. Which driver should get the offer? The answer can change again when a second rider requests a trip.
 
----
+**The decision.** Geography narrows the search, travel time helps compare pairs, and batching lets the marketplace consider who else needs each driver. A separate operation records the result when an offer is accepted.
 
-## Context and Scale
+## What Uber published
 
-| Metric | Value |
-|---|---|
-| Trips completed | 10M+ per day |
-| Driver location updates | ~1 billion per day (~10K/sec peak) |
-| Cities served | 70+ countries, 10,000+ cities |
-| Peak concurrent trips | ~1M |
-| Driver location update frequency | Every 4 seconds (while app open) |
-| Dispatch decision latency | < 1 second from request to driver offer |
+Uber describes these parts of the problem in separate accounts. Together they explain the design constraints. They do not specify every stage of a single production request.
 
-The fundamental challenge: match a passenger's location with the nearest available driver, in real-time, across a global network, while simultaneously:
-- Tracking every driver's location (write-heavy)
-- Computing surge pricing based on supply/demand
-- Managing the booking state machine
-- Handling payment
-- Routing the driver
-
----
-
-## Geospatial Architecture
-
-### Why This Is Hard
-
-Standard databases store data in rows and columns. Geographic data is 2-dimensional. Finding "the nearest driver to location X within 2km" requires:
-1. Knowing the location of every driver
-2. Computing distance from X to each driver
-3. Returning the nearest N
-
-Naive approach: `SELECT * FROM drivers WHERE haversine(lat, lon, driver_lat, driver_lon) < 2km`
-Problem: full table scan, O(N) with millions of drivers. Too slow.
-
-### Geohash: The Spatial Index
-
-Geohash encodes latitude/longitude into a string where **nearby locations share a common prefix**.
-
-```
-San Francisco, CA: 9q8yy
-  → 9: Western US
-  → 9q: California coast
-  → 9q8: San Francisco area
-  → 9q8y: Specific SF neighborhood
-  → 9q8yy: 1km × 0.5km cell
-
-Nearby location: 9q8yz
-  → Shares prefix 9q8y → same neighborhood
-```
-
-**Uber's driver location storage (simplified):**
-```
-Redis GEOADD:
-  redis.geoadd("drivers:available", driver_lon, driver_lat, driver_id)
-
-Redis GEORADIUS:
-  nearby = redis.georadius("drivers:available", user_lon, user_lat, 2, "km", "ASC", "COUNT", 10)
-  → returns [driver_id_1, driver_id_2, ...] sorted by distance
-```
-
-Redis GEORADIUS uses geohash internally. It's O(log N + K) where K is the number of returned results — much faster than full table scans.
-
-**H3: Uber's Own Hexagonal Grid**
-
-Uber eventually built H3, a hexagonal hierarchical geospatial indexing system:
-- Earth divided into hexagonal cells at multiple resolutions
-- Hexagons have equal area (unlike geohash rectangles which vary in size near poles)
-- Adjacent hexagonal cells have 6 neighbors (all equidistant from center)
-- Used for: surge pricing zones, demand forecasting, heatmaps
-
-```
-Resolution 9 hex: ~105m across (neighborhood level)
-Resolution 7 hex: ~1.2km across (district level)
-Resolution 5 hex: ~8.5km across (city quadrant level)
-```
-
----
-
-## Driver Location Pipeline
-
-1 billion location updates per day = ~11,500 updates per second average, spikes to 50K+.
-
-**Write path:**
-```
-Driver app (GPS)
-       ↓ every 4 seconds
-Kafka topic: driver-location-updates
-       ↓
-Stream processor (Flink/custom)
-  - Validate GPS coordinates
-  - Compute geohash
-  - Detect location anomalies (GPS jump > 100km in 1 second)
-       ↓
-Redis GEOADD (available drivers spatial index)
-Cassandra (location history for routing, audit)
-       ↓
-Dispatch service (can now query nearby drivers)
-```
-
-**Cassandra for location history:**
-```sql
-CREATE TABLE driver_location_history (
-  driver_id UUID,
-  timestamp TIMESTAMP,
-  latitude DOUBLE,
-  longitude DOUBLE,
-  speed FLOAT,
-  heading INT,
-  PRIMARY KEY (driver_id, timestamp)
-) WITH CLUSTERING ORDER BY (timestamp DESC);
-```
-
-Access pattern: "where was driver X in the last 2 hours?" — perfect for Cassandra's partition-by-driver, cluster-by-time model.
-
----
-
-## Dispatch System
-
-### DISCO (DISpatch COordinator)
-
-Uber's core matching system:
-1. Rider requests a trip
-2. Dispatcher queries Redis for nearby available drivers
-3. Rank drivers by: distance, driver rating, estimated pickup time, route quality
-4. Send offer to best driver
-5. Driver accepts or rejects within 15 seconds
-6. If rejected: offer to next driver
-7. If all nearby drivers decline: widen search radius
-
-**Consistency vs. availability trade-off:**
-When a driver is offered a trip, they must be "locked" to prevent being offered to multiple riders simultaneously. How do you atomically:
-- Remove driver from available pool
-- Assign to rider
-- Handle offer expiration (driver doesn't respond in 15s)
-
-**Redis distributed lock:**
-```
-SETNX driver:{id}:locked 1 EX 15
-```
-If SETNX succeeds: driver is locked, proceed with offer.
-If SETNX fails: driver already locked, pick next driver.
-Lock expires after 15 seconds (driver didn't respond) → driver returns to available pool.
-
-### Earthmover / Trip State Machine
-
-A trip goes through states:
-```
-REQUESTED → ACCEPTED → DRIVER_EN_ROUTE → ARRIVED → IN_PROGRESS → COMPLETED
-         ↓          ↓                   ↓
-       (timeout)  (driver canceled)  (rider canceled)
-       CANCELED    CANCELED           CANCELED
-```
-
-Each state transition is an event published to Kafka. This event sourcing approach means:
-- Complete audit trail of every trip (compliance, dispute resolution)
-- Each service subscribes to relevant state changes (payments for COMPLETED, notifications for state changes)
-- State reconstruction if data is lost (replay Kafka)
-
----
-
-## Surge Pricing System
-
-### Why Surge Pricing
-
-Supply-demand equilibrium: more riders than drivers → prices rise → more drivers come online → equilibrium restored.
-
-### How It's Computed
-
-```
-Every 1 minute per H3 hex cell:
-  supply_score = active_available_drivers_in_cell
-  demand_score = trip_requests_in_cell_last_5_min
-
-  if demand_score / supply_score > SURGE_THRESHOLD:
-    surge_multiplier = compute_surge(ratio)
-  else:
-    surge_multiplier = 1.0
-
-Surge multiplier range: 1.0x (normal) to 3.0x (high demand)
-```
-
-**Why 1-minute intervals:**
-Surge pricing must feel responsive but not erratic. 1-minute updates balance responsiveness with stability.
-
-**Why H3 hexagons:**
-Surge zones need clean boundaries. Geohash rectangles vary in size, creating artifacts near edges. H3 hexagons are uniform and their 6-neighbor structure means there are no isolated cells at any resolution.
-
----
-
-## Multi-Region Architecture
-
-Uber is global. A rider in Mumbai should be matched with a local Mumbai driver, not routed through a US data center.
-
-**Design: regional cells**
-```
-Uber's global infrastructure is divided into geographic "cells":
-  US West: San Francisco, Los Angeles, Seattle
-  US East: New York, Chicago, Miami
-  Europe: London, Paris, Berlin
-  Asia: Mumbai, Delhi, Shanghai, Tokyo
-
-Each cell has:
-  - Independent dispatch cluster
-  - Independent driver location index
-  - Regional Cassandra cluster
-  - Regional Kafka cluster
-
-Cross-cell trips (airport rides crossing city boundaries):
-  - Handled by cross-cell coordination protocol
-  - Driver transferred from one cell's pool to another
-```
-
-**Why regional cells instead of global single system:**
-- Latency: a Mumbai driver's location update shouldn't travel to US servers and back (adds 200ms+)
-- Fault isolation: a US data center failure doesn't affect Mumbai riders
-- Data sovereignty: some countries require data to stay within national borders
-- Scale: a single global dispatch cluster doesn't scale — too much coordination overhead
-
----
-
-## Payment System
-
-Payments are outside the ride flow — the ride completes, then payment is processed asynchronously.
-
-**Why async payment:**
-- Payment takes 1-5 seconds (card network, fraud check)
-- Driver and rider don't need to wait for payment to complete the trip
-- If payment fails, Uber handles it separately (retry, charge to default payment, etc.)
-
-**Payment idempotency:**
-Every payment request has a UUID. If the payment service crashes and retries, the UUID prevents double-charging.
-
----
-
-## Driver App: Keeping Location Fresh
-
-The driver app is on a mobile device with unreliable connectivity.
-
-**Challenges:**
-- GPS signal lost in tunnels, urban canyons
-- Poor cell coverage
-- Driver closes app
-
-**Solutions:**
-- Dead reckoning: when GPS signal lost, estimate location from last known location + speed + heading
-- Background location: app continues updating location even when backgrounded (using iOS/Android background modes)
-- Location smoothing: GPS points are noisy — apply Kalman filter to smooth the track
-- Anomaly detection: if GPS reports driver teleported 50km in 1 second, discard as GPS error
-
----
-
-## Key Architectural Decisions and Rationale
-
-| Decision | Alternative | Rationale |
+| Question | Published approach | Limit |
 |---|---|---|
-| Redis GEOADD for driver locations | PostGIS, in-memory custom | Redis O(log N) GEORADIUS is fast enough; simpler than PostGIS; PostGIS not suitable for high-frequency writes |
-| H3 hex grid for surge zones | Geohash rectangles | Uniform area, 6 neighbors, cleaner boundary behavior |
-| Kafka for location events | Direct DB writes | Decouples location tracking from dispatch; replay capability; multiple consumers |
-| Regional cells | Global single system | Latency, fault isolation, data sovereignty compliance |
-| Redis distributed lock for dispatch | DB transactions | Sub-millisecond lock acquisition needed; Redis SETNX is faster than DB lock |
-| Async payment | Synchronous | Payment takes 1-5s; riders shouldn't wait; async allows retries |
+| Where are demand and supply concentrated? | Uber developed [H3](https://www.uber.com/us/en/blog/h3/) to group observations into hierarchical geographic cells for marketplace analysis, pricing and dispatch. | A cell boundary can separate two people on the same street. |
+| How long would pickup take? | [DeepETA](https://www.uber.com/us/en/blog/deepeta-how-uber-predicts-arrival-times/) describes a route estimate based on map and traffic data, followed by a learned correction to the estimate. | Road conditions and the next driver action remain uncertain. |
+| Which offers work well together? | Uber's [matching explainer](https://www.uber.com/us/en/marketplace/matching/) describes evaluating nearby requests together to reduce average wait. | Waiting to collect a batch also adds delay. |
+| How do related records change together? | The [fulfillment platform account](https://www.uber.com/us/en/blog/fulfillment-platform-rearchitecture/) describes transactional updates in Spanner and durable work scheduled for after commit. | Sending a notification can still require a retry. |
 
----
+## Work through two rides
 
-## Lessons That Generalize
+Assume both riders want separate cars and both drivers would accept either trip. The table gives hypothetical pickup times in minutes.
 
-1. **Model your data around your access patterns.** Uber's most common query is "find nearby X." Everything — geohash, H3, Redis GEOADD — is built to serve this query at scale. Build the index you need, don't work around a general-purpose one.
+| Rider | Driver A | Driver B |
+|---|---:|---:|
+| Maya | 2 | 3 |
+| Sam | 3 | 12 |
 
-2. **Eventual consistency is acceptable for location data.** A driver's location might be 4 seconds stale. That's fine — precision isn't required, proximity is.
+If Maya requests first, immediately giving her A leaves Sam with B. Their total wait is 14 minutes. Offering B to Maya and A to Sam brings the total to 6 minutes. Maya waits one minute longer and Sam saves nine.
 
-3. **Regional architecture before global architecture.** Most systems don't need true global distribution. Build regionally first, add global coordination only when needed.
+A five-second batch delay for each rider would bring the second plan's mean wait to 3 minutes 5 seconds, still well below the first plan's 7 minutes. In a quiet area with only one eligible driver, waiting those same five seconds may buy nothing.
 
-4. **Distributed locks must have TTLs.** A lock without expiration is a ticking time bomb. If the holder crashes, everything waiting for the lock hangs forever.
+The example minimizes total pickup time. In a real marketplace, eligibility, driver acceptance, cancellations and very long individual waits matter too. Compare the mean with the worst-served neighborhoods and the oldest outstanding requests.
 
-5. **Event sourcing for state machines.** Trip states, payment states, driver states — all implemented as event logs. Audit, replay, and debugging all become straightforward.
+## From nearby to assigned
 
----
+The following design exercise connects the published ideas. The search strategy and state checks are illustrative.
 
-## Related Design Challenges
+1. **Keep location updates ordered.** Record a driver session and an increasing sequence number with the last position. Ignore late updates from an older session. A location update can move the map marker, but it cannot make a busy driver available again.
+2. **Look beyond the pickup cell.** Include neighboring cells, filter stale positions and expand the search if too few drivers qualify. Small cells reduce candidates per lookup and increase the number of cells to examine.
+3. **Build a short list of feasible pairs.** Estimate road travel times for credible candidates. Restricting the list saves routing work but can eliminate the best joint assignment. In the table above, keeping only each rider's closest driver drops B entirely.
+4. **Issue offers with an expiry.** A proposal can become stale while the driver decides. Give it an ID and tie it to the versions of the trip and driver availability used to make the offer.
+5. **Commit the assignment.** For this single-ride example, require one open trip and one available driver. Persist both changes and the notification work together.
 
-- [Uber Ride Matching](../03-challenges/3.3.2-uber-ride-matching/) — Build Uber's dispatch from scratch
-- [Flash Sale](../03-challenges/3.3.3-flash-sale/) — Similar lock/inventory management patterns
+## When acceptance races with expiration
 
-## Related Components
+```mermaid
+sequenceDiagram
+    participant A as Driver A
+    participant F as Fulfillment
+    participant DB as Transactional store
+    participant B as Driver B
+    F->>A: Offer 17 for trip T
+    F->>DB: Expire 17 and advance trip version
+    F->>B: Offer 18 for trip T
+    B->>F: Accept 18
+    F->>DB: Validate 18 and reserve B for T
+    DB-->>F: Commit assignment and notification work
+    A->>F: Delayed acceptance of 17
+    F->>DB: Check current offer and trip version
+    DB-->>F: Reject stale acceptance
+```
 
-- [Redis Deep Dive](../02-components/2.1-databases/2.1.11-redis-deep-dive.md)
-- [Kafka Deep Dive](../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)
-- [Cassandra Deep Dive](../02-components/2.1-databases/2.1.9-cassandra-deep-dive.md)
-- [Distributed Locking](../02-components/2.5-algorithms/2.5.3-distributed-locking.md)
+The transaction decides the race. If A's valid acceptance committed first, an expiry worker would have to recheck the state and skip the new offer. If B repeats a successful acceptance after losing the response, return the recorded assignment.
+
+Uber calls its mechanism for running committed follow-up actions **LATE**. The [fulfillment write-up](https://www.uber.com/us/en/blog/fulfillment-platform-rearchitecture/) describes workers reading actions and timers saved alongside the transaction. That closes the crash window between committing a trip and remembering to notify the rider. Consumers must still tolerate repeated delivery.
+
+## What to measure
+
+| Symptom | Separate these measurements |
+|---|---|
+| Nearby drivers rarely appear | Location age, cell coverage and eligibility rejection reasons |
+| Pickup estimates look good but riders wait longer | Time collecting a batch, offer response time, reassignments and actual driving time |
+| Two devices show different drivers | Committed assignment version, notification lag and stale events applied by a client |
+
+## Interview drill
+
+**Would a faster location index prevent two riders from getting the same driver?**
+
+It shortens the search, but two requests can still observe the same available driver. The assignment operation must check current availability while committing the reservation. Test it with two simultaneous acceptances and a delayed expiry.
+
+## Practice in the handbook
+
+Use [data partitioning](../01-principles/1.1.8-data-partitioning-sharding.md) to design a lookup near a cell boundary. Then add a stale acceptance to the [ride matching challenge](../03-challenges/3.3.2-uber-ride-matching/) and trace it using [transactions and idempotency](../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md).

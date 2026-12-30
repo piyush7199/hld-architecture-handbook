@@ -1,331 +1,70 @@
-# Cloudflare: Global CDN and DDoS Protection
+# Cloudflare and the limits of a distributed edge
 
-> **Core lesson:** When the network IS your product, you must design at the protocol level, not the application level. Cloudflare's architecture is a masterclass in BGP routing, anycast networking, and absorbing attacks at the edge before they reach customers.
+A site runs behind a global CDN. During a release, cache hits remain fast but requests for new files slow down. Later, unrelated sites across the network start returning errors. Should the operator add origin capacity, change routing or roll back an edge deployment?
 
----
+**The decision.** Cloudflare distributes traffic across locations and lets caches share upstream work. That protects the origin from some kinds of load. A change deployed everywhere can still make every location fail in the same way.
 
-## Context and Scale
+## Follow a cache miss
 
-| Metric | Value |
-|---|---|
-| Points of Presence (PoPs) | 285+ cities worldwide |
-| Bandwidth capacity | 196+ Tbps |
-| DDoS attacks mitigated/day | Thousands |
-| Largest DDoS mitigated | 3.8 Tbps (2024) |
-| DNS queries handled/day | 1+ trillion |
-| Internet traffic proxied | ~20% of all web traffic |
-| Customers | 20M+ websites |
+Cloudflare's [anycast explainer](https://www.cloudflare.com/learning/cdn/glossary/anycast-network/) describes how multiple locations serve the same IP address. Networks select routes to the advertised prefix. Routing policy and connectivity influence the receiving site, so the closest building on a map may not handle the request. Anycast also gives no guarantee that every location receives an equal share.
 
-Cloudflare sits between the entire internet and its customers. Every HTTP request to a Cloudflare-protected site passes through one of Cloudflare's 285+ data centers before reaching the origin server.
+Once a request reaches an edge, HTTP cache rules determine whether the response can be shared. The diagram shows a cacheable object with [Tiered Cache](https://developers.cloudflare.com/cache/how-to/tiered-cache/) enabled and two lower tiers using one upper tier.
 
----
-
-## Anycast: The Core Network Design
-
-### How Standard (Unicast) Routing Works
-
-Each server has a unique IP address. DNS resolves `example.com` to `203.0.113.1`. Traffic goes to that specific server.
-
-**Problem:** If you're in Tokyo connecting to a server in New York, every packet travels 10,000km. Latency: ~200ms round-trip.
-
-### How Anycast Works
-
-Multiple servers announce the SAME IP address from multiple locations. BGP routing automatically sends traffic to the nearest location.
-
-```
-Traditional (unicast):
-  Client in Tokyo → DNS returns 198.51.100.1 → routes to New York server
-  Latency: 200ms
-
-Anycast:
-  Client in Tokyo → DNS returns 198.51.100.1 → BGP routes to Tokyo PoP
-  Latency: 2ms
-
-Same IP address. BGP picks the route.
+```mermaid
+flowchart LR
+    A[Visitor A] --> E1[Edge A]
+    B[Visitor B] --> E2[Edge B]
+    E1 -->|Local miss| U[Shared upper tier]
+    E2 -->|Local miss| U
+    U -->|Upper tier miss| O[Origin]
+    U -->|Cached response| E2
 ```
 
-**How Cloudflare implements this:**
-```
-Cloudflare announces: 104.16.0.0/12 from ALL 285 PoPs simultaneously
+Suppose A asks for a new image first. Both tiers miss and the origin returns a cacheable file. After that fill completes, B asks at another edge. B's edge is cold, but the upper tier can satisfy the request. Future local hits skip both the upper tier and the origin.
 
-Client in Tokyo:
-  → Looks up cloudflare.com → gets 104.16.133.229
-  → BGP: nearest location that announces 104.16.0.0/12 is Tokyo
-  → Packet goes to Tokyo PoP
+An upper tier can reduce repeated origin requests across locations. It also introduces a dependency on another network hop. If an origin change shifts requests to a different upper tier, a previously warm workload can become cold.
 
-Client in London:
-  → Same IP: 104.16.133.229
-  → BGP: nearest location is London
-  → Packet goes to London PoP
-```
+## Calculate the pressure on the origin
 
-**Why this matters for DDoS:**
-When an attacker floods `104.16.133.229` with 1 Tbps:
-- Anycast splits that traffic across multiple PoPs
-- Each PoP only sees a fraction of the attack
-- 285 PoPs × capacity per PoP = 196+ Tbps total capacity
-- Most DDoS attacks are smaller than a single PoP's capacity
+Assume 100,000 requests per second for eligible public assets. Of these, 95% hit the local edge. The upper tier serves 80% of the remaining misses. Separately, 800 requests per second for personalized account pages bypass shared caching and reach the origin.
 
----
+| Stage | Calculation | Requests/s |
+|---|---|---:|
+| Local misses | 100,000 × 0.05 | 5,000 |
+| Misses at both tiers | 5,000 × 0.20 | 1,000 |
+| Total origin traffic | 1,000 + 800 | 1,800 |
+| Total if the upper tier goes completely cold | 5,000 + 800 | 5,800 |
 
-## DDoS Mitigation Architecture
+This simplified model assumes one origin request per final miss and omits retries, revalidation and concurrent request sharing. An origin provisioned for 3,000 requests/s handles the warm workload and fails the cold one. Its local edge hit rate can stay at 95% throughout.
 
-### L3/L4 DDoS (Volumetric Attacks)
+For immutable assets, publish a new versioned URL and keep the previous version available while clients still reference it. For a correction at an existing URL, scope invalidation to the affected objects where possible. Estimate refill traffic before clearing a large cache.
 
-**Volumetric attacks:** Flood bandwidth with UDP packets, ICMP, SYN floods. Goal: overwhelm network capacity.
+## Separate traffic distribution from protection
 
-**Cloudflare's response:**
+Cloudflare documents separate [network and HTTP DDoS protections](https://developers.cloudflare.com/ddos-protection/about/how-ddos-protection-works/). The distinction matters when choosing what to measure.
 
-**1. BGP flowspec (fastest):**
-```
-Attack detected: 10.0.0.1 sending UDP flood to 104.16.133.229
-
-Cloudflare announces BGP flowspec rule:
-  "Drop all UDP packets to 104.16.133.229 from 10.0.0.1"
-
-Rule propagates to all upstream ISPs (seconds).
-Attack traffic dropped at network edge, never reaches Cloudflare servers.
-```
-
-**2. gatebot (automated mitigation):**
-- Detects patterns in traffic (packet size, rate, source distribution)
-- Automatically generates iptables/XDP rules to drop attack patterns
-- Applies rules to all PoPs within seconds
-
-**3. Magic Transit (layer 2/3 for enterprise):**
-Enterprises advertise their own IP ranges via BGP to Cloudflare. All their traffic is tunneled through Cloudflare first. Protects entire networks, not just individual IPs.
-
-### L7 DDoS (Application Layer Attacks)
-
-**Application layer attacks:** Valid HTTP requests designed to exhaust server resources. Harder to block because individual requests look legitimate.
-
-```
-Bot attack: 1M bots each sending 1 HTTP request/sec to your login page
-  → Each request is valid HTTP
-  → Can't block by IP (1M different IPs)
-  → Can't block by request (looks like normal traffic)
-```
-
-**Cloudflare's response:**
-
-**1. Rate limiting:**
-Per-IP, per-ASN, per-user-agent rate limits. 10K requests/minute from one IP is suspicious.
-
-**2. CAPTCHAs and JS challenges:**
-- For suspicious traffic, return a JavaScript challenge (compute puzzle)
-- Bots that can't execute JavaScript can't complete the challenge
-- Humans complete it in <1 second automatically
-
-**3. Fingerprinting:**
-- TLS fingerprinting: JA3 hash identifies TLS client software
-- HTTP/2 fingerprinting: order and values of HTTP/2 frames
-- Browser fingerprinting: canvas, fonts, timing
-- Bot fingerprints differ from browser fingerprints
-
-**4. Machine learning models:**
-- Real-time classification: is this request from a human or a bot?
-- Features: request rate, header patterns, TLS fingerprint, geographic distribution
-- Model runs on every request, adds <1ms
-
----
-
-## CDN and Caching Architecture
-
-### Cache Hierarchy
-
-```
-Client
-  ↓
-Cloudflare Edge PoP (L1 cache: SSD)
-  ↓ (on cache miss)
-Cloudflare Tiered Cache (L2 cache: regional hub)
-  ↓ (on cache miss)
-Customer Origin Server
-```
-
-**Tiered caching:**
-Not every PoP can cache every piece of content — too much storage. Cloudflare designates regional "upper tier" PoPs as hubs.
-
-```
-Example: Image cached in New York PoP (upper tier)
-  
-Paris user requests same image:
-  Paris PoP (miss) → New York upper tier (hit) → return to Paris
-  
-Next time: Paris has it cached locally
-```
-
-**Why this matters:**
-Without tiered caching, 285 PoPs would all independently request the same content from the customer's origin. With tiered caching, origin sees much fewer requests.
-
-### Cache Invalidation
-
-Cloudflare provides cache purge APIs:
-- Purge specific URL: immediate, removes from all PoPs
-- Purge everything: use with caution (all PoPs must simultaneously re-fetch)
-- Purge by tag: group related content, purge together (CDN-Cache-Tag header)
-- Stale-while-revalidate: serve stale content while fetching fresh in background
-
-**Cache TTL strategy:**
-```
-Static assets (JS, CSS, images): Cache-Control: max-age=31536000, immutable
-  (1 year — use content-hash in filename for versioning)
-  
-API responses (dynamic): Cache-Control: max-age=0 or no-store
-  (don't cache — but consider short TTLs for read-heavy endpoints)
-
-User-specific content: Vary: Cookie (or don't cache at all)
-```
-
----
-
-## Workers: Edge Compute
-
-Cloudflare Workers runs JavaScript/WebAssembly code at the edge — at Cloudflare's 285 PoPs, not at your origin server.
-
-**What this enables:**
-```
-Traditional: User → CDN edge → Origin server → response
-Workers:     User → CDN edge → JavaScript code runs here → response
-
-No roundtrip to origin for:
-  - A/B testing (determine variant at edge)
-  - Authentication (verify JWT at edge)
-  - Personalization (inject user-specific content)
-  - API aggregation (call multiple services, combine at edge)
-  - Feature flags
-  - Redirects
-```
-
-**Architecture:**
-```javascript
-// Cloudflare Worker example: add security headers, A/B test
-addEventListener('fetch', event => {
-  event.respondWith(handleRequest(event.request))
-})
-
-async function handleRequest(request) {
-  // Run at Cloudflare's edge — no cold starts, V8 isolates not containers
-  const userCountry = request.headers.get('CF-IPCountry')
-  
-  // A/B test based on hash of user IP
-  const variant = hash(request.headers.get('CF-Connecting-IP')) % 2
-  
-  const response = await fetch(request)
-  
-  // Modify response headers
-  const newResponse = new Response(response.body, response)
-  newResponse.headers.set('X-Frame-Options', 'DENY')
-  newResponse.headers.set('X-Variant', variant.toString())
-  
-  return newResponse
-}
-```
-
-**Why V8 isolates instead of containers:**
-- Worker startup: ~0ms (isolates, not processes)
-- Container startup: 50-500ms
-- Cloudflare runs millions of Workers simultaneously — containers would be too expensive
-
----
-
-## DNS Architecture (1.1.1.1)
-
-Cloudflare runs the world's largest public DNS resolver (1.1.1.1 — fastest DNS resolver in independent benchmarks).
-
-**How DNS speed is achieved:**
-
-**1. Anycast (same as CDN):**
-1.1.1.1 is announced from all 285 PoPs. DNS queries go to the nearest PoP.
-
-**2. Aggressive caching:**
-TTL respected, but most popular domains cached for the full TTL across all PoPs. "cloudflare.com" DNS record cached in every PoP globally.
-
-**3. Privacy (DoH, DoT):**
-DNS over HTTPS (DoH) and DNS over TLS (DoT) prevent ISPs from monitoring DNS queries. Encrypted DNS queries resolved at Cloudflare's PoPs.
-
-**4. DNSSEC validation:**
-Cryptographically validates that DNS responses haven't been tampered with.
-
----
-
-## Zero Trust Network Access (ZTNA)
-
-Cloudflare Access: replace VPN with identity-aware access control at the edge.
-
-```
-Traditional VPN:
-  Employee → VPN → inside network → access any internal resource
-  
-Cloudflare Access:
-  Employee → Cloudflare edge → Identity verification (Okta, Google, etc.) → 
-  Policy check → If allowed: proxy to specific internal resource
-  
-Benefits:
-  - No VPN client needed
-  - Per-application access (not network-wide)
-  - MFA enforced at edge
-  - Logging: who accessed what, when
-  - Works for contractors and third parties without VPN credentials
-```
-
----
-
-## Incident Response Architecture
-
-When Cloudflare has an incident affecting a large portion of internet traffic:
-
-**War room protocol:**
-- Status page updated within 5 minutes
-- Engineers pages in multiple time zones simultaneously
-- Read-only mode for config changes (prevent making things worse)
-- Blast radius assessment: how many customers/requests affected
-
-**Post-incident review (5 Whys + blameless postmortem):**
-Every significant incident requires a detailed postmortem published publicly:
-- Timeline of events
-- Root cause analysis
-- What detection missed
-- Preventive measures
-
-Cloudflare publishes postmortems publicly — unusual in the industry, valuable for the community.
-
----
-
-## Key Architectural Decisions and Rationale
-
-| Decision | Alternative | Rationale |
+| Observation | What may be saturated | Useful evidence |
 |---|---|---|
-| Anycast everywhere | Unicast + DNS-based geo-routing | BGP propagation is instant; DNS geo-routing has TTL delays |
-| 285+ PoPs | Fewer large data centers | Lower latency globally; attack absorption via distribution |
-| V8 isolates for Workers | Containers / VMs | Near-zero startup time; run millions simultaneously |
-| BGP flowspec for L3/L4 DDoS | Scrubbing centers | Drops traffic at network level before it reaches servers |
-| Tiered caching | Flat cache | Reduces origin traffic; improves cache hit rate |
+| Packet volume spikes at a subset of locations | Link or packet-processing capacity | Received bits/s, packets/s and drops by location |
+| Traffic reaches an expensive uncached route | Application work per request | Route-level request rate, upstream concurrency and latency |
+| Errors begin at many edges after configuration changes | Shared edge software or policy | Deployment revision, CPU time per request and error rates for both hits and misses |
 
----
+Check the affected route and whether legitimate traffic can still complete. Adding cache capacity does little for account-specific requests that must reach the application.
 
-## Lessons That Generalize
+## A real failure across many locations
 
-1. **Distribution is a DDoS defense.** You can't absorb a 1 Tbps attack on one server. Spread across 285 PoPs with anycast, 1 Tbps is ~3.5 Gbps per PoP — easily absorbed.
+On July 2, 2019, Cloudflare deployed a web application firewall rule globally. Its evaluation consumed the CPU needed to serve HTTP traffic. Customers saw 502 responses. The [incident report](https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/) describes a missing CPU safeguard, tests that failed to detect the expense and a release process that let a routine rule reach the entire network at once.
 
-2. **Network-level solutions are orders of magnitude faster than application-level.** BGP flowspec drops packets in microseconds. Application firewall rules take milliseconds.
+Routing a request to another site helps when the problem is local. In this incident the sites shared the same costly rule. A key learning from the report is to stage routine rule changes as carefully as software updates.
 
-3. **Edge compute reduces latency and origin load simultaneously.** Moving computation to the edge (Cloudflare Workers) benefits both: users get faster responses, origin servers get fewer requests.
+For a release exercise, send a proposed rule to a small set of sites. Compare CPU per request, tail latency and error rates with unchanged sites under similar traffic. Decide in advance when to stop rollout. Test that operators can disable the change even when the normal request path is overloaded.
 
-4. **Public postmortems build trust.** Cloudflare publishes detailed incident reports. The internet community learns from them. The reputational risk of transparency is lower than the cost of appearing to hide problems.
+## Interview drill
 
-5. **The CDN cache hierarchy is a force multiplier.** A well-designed cache hierarchy means 95%+ of requests never reach origin servers. Infrastructure cost scales logarithmically with traffic, not linearly.
+**The origin sees fewer requests while customers receive more errors. Is the origin healthy?**
 
----
+The count alone cannot establish that. Requests could be failing before they reach it. Compare edge-generated errors with upstream response codes, test a known cached object and check whether independent origin probes succeed. If cached objects and bypass traffic fail together just after a rollout, investigate the shared edge path first.
 
-## Related Design Challenges
+## Practice in the handbook
 
-- [Web Crawler](../03-challenges/3.2.3-web-crawler/) — Crawling the web at Cloudflare's scale
-- [Global Rate Limiter](../03-challenges/3.2.4-global-rate-limiter/) — Rate limiting across distributed PoPs
-
-## Related Components
-
-- [CDN Deep Dive](../02-components/2.2-caching/2.2.4-cdn-deep-dive.md)
-- [DNS Deep Dive](../02-components/2.0-communication/2.0.7-dns-deep-dive.md)
-- [Load Balancers Deep Dive](../02-components/2.0-communication/2.0.4-load-balancers-deep-dive.md)
-- [Multi-Region Active-Active](../01-principles/1.2.6-multi-region-active-active.md)
+Use the [CDN guide](../02-components/2.2-caching/2.2.4-cdn-deep-dive.md) to estimate cold-cache traffic. In the [global rate limiter challenge](../03-challenges/3.2.4-global-rate-limiter/), decide how to handle an overloaded location without moving all its work to a second one.

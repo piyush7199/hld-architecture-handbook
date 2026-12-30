@@ -1,284 +1,71 @@
-# Twitter/X: The Timeline Fanout Problem at 500M Users
+# Twitter and the cost of delivering one post
 
-> **Core lesson:** At scale, the most obvious implementation is often the wrong one. Twitter's timeline shows how a seemingly simple feature ("show me posts from people I follow") becomes one of the hardest system design problems at social network scale.
+A musician posts a tour announcement to millions of followers. Some open their feeds immediately. Others will never see the announcement. When should the system spend the work to put that post in front of each reader?
 
----
+**The decision.** A feed can prepare entries when an author publishes, gather posts when a reader opens the feed, or combine the two. The distribution of work matters as much as the total amount.
 
-## Context and Scale
+## What the historical accounts establish
 
-| Metric | Value |
-|---|---|
-| Monthly active users | 500M+ |
-| Tweets per day | 500M+ |
-| Most-followed account | ~200M followers (various celebrities) |
-| Timeline refresh QPS | ~600,000 per second |
-| Tweets served per day | 100+ billion timeline displays |
-| Peak: major world event | 150,000 tweets/minute |
+Twitter's architecture changed over time. In a [report from QCon London 2012](https://www.infoq.com/articles/QCon-London-2012/), InfoQ describes Twitter combining a reader's prepared timeline with posts from especially popular accounts during lookup. Raffi Krikorian's [Timelines at Scale](https://www.infoq.com/presentations/twitter-timeline-scalability/) gives the engineering context for that era.
 
-A "home timeline" shows tweets from accounts a user follows, in reverse chronological order. This seems simple. At 500M users following millions of accounts and posting 500M tweets per day, it becomes an unsolved-for-years distributed systems problem.
+The later [Home Mixer documentation](https://github.com/twitter/the-algorithm/blob/main/home-mixer/README.md) describes candidate retrieval, ranking and visibility filtering. It distinguishes a reverse-chronological Following feed from a recommended For You feed. The two accounts address different questions. Getting a post into a set of candidates does not guarantee that a reader will see it.
 
----
+The model below explains the historical trade-off. It makes no assumption about the current X implementation, cache capacity or follower thresholds.
 
-## The Core Problem: Fanout
+## Follow a post into a chronological feed
 
-**The question:** When Alice posts a tweet, when do you compute which users' timelines it should appear in?
-
-**Option 1: Fanout on write (push model)**
-When Alice tweets, immediately push the tweet to every follower's pre-computed timeline.
-
-```
-Alice tweets
-  → Find all of Alice's followers (let's say 10,000)
-  → For each follower: insert tweet into their timeline cache
-  → User opens app → reads pre-computed timeline → fast!
+```mermaid
+flowchart TD
+    P[Publish post] --> S[Store post in author history]
+    S -->|Push path| W[Fanout workers]
+    W --> I[Prepared post IDs for active readers]
+    S -->|Pull path| A[Recent posts by selected authors]
+    I --> M[Merge candidates on feed read]
+    A --> M
+    M --> F[Remove duplicates and check visibility]
+    F --> R[Load post details and return page]
 ```
 
-**Option 2: Fanout on read (pull model)**
-When a user opens their timeline, compute it in real-time.
-
-```
-User opens app
-  → Find all accounts they follow
-  → Fetch recent tweets from each account
-  → Merge and sort → return timeline
-```
-
----
-
-## Why Fanout on Write Has Problems (The Celebrity Problem)
-
-Katy Perry has 100M followers. When she tweets:
-```
-Fanout on write:
-  100M write operations × (time per write) = ??? seconds
-  
-  At 100K writes/sec → 100M / 100K = 1,000 seconds = 17 minutes
-  
-  Users who follow Katy Perry see her tweet 17 minutes late.
-  During a major event, this is unacceptable.
-```
-
-**Write amplification:** One tweet → 100M cache writes. Twitter's total write amplification was astronomical.
-
-**Another problem:** Most followers never open Twitter regularly. You write to 100M users' timelines, only 1M of them see it. 99M writes wasted.
-
----
-
-## Why Fanout on Read Has Problems
-
-```
-Fanout on read:
-  User follows 1,000 accounts
-  
-  Open timeline → 1,000 DB reads to get recent tweets from each account
-  → sort by timestamp → return top 20
-  
-  At 600K timeline refreshes/second × 1,000 reads each
-  = 600M DB reads per second
-  
-  Impossible.
-```
-
----
-
-## Twitter's Actual Solution: Hybrid Fanout
-
-Twitter uses a hybrid approach that changes strategy based on account size:
-
-**For regular users (< ~20,000 followers):**
-- Fanout on write: pre-compute timeline in Redis
-- When you tweet → push to all followers' timeline caches immediately
-- Users see your tweet almost instantly
-
-**For celebrity users (> ~20,000 followers):**
-- Fanout on read: celebrity tweets are NOT pushed to follower caches
-- When a user opens their timeline: Redis serves pre-computed timeline PLUS fetches recent tweets from followed celebrities in real-time, then merges
-
-```
-Timeline for user X (following 500 regular users + 3 celebrities):
-
-Pre-computed cache (Redis):
-  tweets from 500 regular followers → 50 recent tweets in cache
-
-Real-time merge:
-  fetch last 20 tweets from celeb1, celeb2, celeb3
-  merge with cached tweets
-  sort by timestamp
-  return top 20
-```
-
-**Why the threshold matters:**
-- Regular user with 100 followers: 1 tweet → 100 writes (cheap)
-- Celebrity with 10M followers: 1 tweet → 10M writes (too expensive)
-- Threshold (~20K followers) is where the cost/benefit flips
-
----
-
-## Timeline Storage: Redis
-
-Each user's timeline is stored in Redis as a sorted set:
-```
-Key:   timeline:{user_id}
-Type:  Sorted Set (ZSET)
-Score: tweet's timestamp
-Value: tweet ID (not full tweet content)
-
-Operations:
-  ZADD timeline:123 1704067200 tweet_id_1    # add tweet
-  ZADD timeline:123 1704067300 tweet_id_2
-  ZREVRANGE timeline:123 0 19               # get latest 20 tweet IDs
-```
-
-**Storing only tweet IDs, not content:**
-- Full tweet = 100-500 bytes
-- Tweet ID = 8 bytes
-- 500M users × 800 tweets/timeline × 8 bytes = 3.2TB for IDs
-- 500M users × 800 tweets/timeline × 300 bytes = 120TB for full content
-- IDs are 37x more efficient
+On the **push path**, workers add a small reference to each selected reader's feed. Fetching a page is cheap. A prolific author with a large audience can occupy workers long enough to delay other authors.
 
-**After getting tweet IDs, fetch tweet content from TweetService:**
-```
-timeline_ids = redis.ZREVRANGE("timeline:123", 0, 19)
-tweets = tweet_service.get_many(timeline_ids)  # batch fetch, cached in Memcached
-```
+On the **pull path**, a reader's request retrieves recent entries from selected author histories. One publication can become available to many readers without a write to each inbox. A reader who follows hundreds of these authors pays for many lookups, so batch reads and limit the number of candidates fetched per source.
 
----
+A **hybrid** feed needs a way to recover from overlap and gaps. If an author changes paths during publication, an entry can arrive through both paths or neither. Keep author history as a repair source and use stable post IDs to merge results.
 
-## Fanout Service Architecture
+## Work through a burst
 
-```
-Tweet creation:
-  User → Write API → Kafka (tweet_created event)
-                            ↓
-                    Fanout Service (consumers)
-                      ├── Query Cassandra for followers
-                      ├── Filter inactive followers (< 30 days since login)
-                      ├── Determine: regular or celebrity sender?
-                      └── If regular: batch write to Redis timelines
-```
+Assume an author has 10 million followers, of whom 2 million have prepared feeds. The fanout pool has 100,000 spare insertions per second after serving its normal traffic. These are example inputs.
 
-**Inactive follower optimization:**
-Writing to timelines of users who haven't logged in for 30 days wastes Redis memory. Twitter filters inactive users from fanout.
+| Scenario | Work | Earliest time to finish at that spare rate |
+|---|---:|---:|
+| Prepare one post for all followers | 10 million inserts | 100 seconds |
+| Prepare one post for active readers | 2 million inserts | 20 seconds |
+| Prepare five posts for active readers at once | 10 million inserts | 100 seconds |
 
-When an inactive user logs back in: timeline is reconstructed on-demand from followed accounts.
+The last column estimates when the entire batch drains. An individual reader's delay depends on queue position, retries and shard load. A successful publish response could arrive well before fanout finishes.
 
----
+Now suppose only 80,000 followers open their feeds before the post ages out, each opening twice. A pull path could add 160,000 logical author lookups before batching or caching. A read may cost more than an inbox insert. Measure both costs and the impact on feed latency before choosing a path.
 
-## Tweet Storage: Tweepstore (Custom) → Manhattan
+**Why follower count alone falls short.** Compare the author's post rate multiplied by the number of prepared feeds with the audience's feed-open rate. A daily announcement and a live commentary account with identical audiences can justify different policies.
 
-Twitter's tweet storage evolution:
-- MySQL (early days) → too slow at scale
-- Cassandra (attempted) → abandoned due to complexity
-- Manhattan: Twitter's own eventually consistent distributed key-value store
+## Keep pages consistent while the feed changes
 
-**Data model:**
-```
-tweets:{tweet_id} → {tweet content, author, timestamp, media, metadata}
-user_timeline:{user_id}:{offset} → list of tweet_ids
-home_timeline:{user_id} → Redis sorted set (not in Manhattan)
-```
+For this exercise, order candidates by creation time and a unique post ID as the tie-breaker. Walk each source in descending order and return the newest visible entries first.
 
-**Why not Cassandra:**
-Twitter tried Cassandra but found operational complexity too high for their engineering team at the time (2010-2011). They built Manhattan instead with a simpler interface.
+- **A post arrives twice.** A fanout retry races with the pull path. Deduplicate by post ID before filling the page.
+- **Someone blocks an author.** A prepared reference may still exist. Apply current visibility checks before returning content and fetch more candidates if filtering leaves gaps.
+- **A post arrives late.** Use an exclusive cursor containing both sort fields for older pages. If delayed fanout places a newer post above that cursor, surface it on refresh or through an explicit catch-up read. A cursor alone cannot recover work that was missing on the first read.
 
----
+With many sorted sources, keep the newest item from each in a heap. For `k` sources and `n` examined candidates, the merge takes O(k + n log k) time with heap construction and O(k) heap space, excluding fetched pages and deduplication state. Hidden and duplicate candidates increase `n` even if the displayed page stays short.
 
-## Search: Real-Time Search Infrastructure
+## Interview drill
 
-Twitter has a unique search requirement: tweets must be searchable within seconds of posting.
+**Feed reads are fast, but followers see a new post several minutes late. Which latency graph do you need?**
 
-**Standard search engines:**
-Lucene/Elasticsearch: crawl + index + search. Indexing takes minutes to hours.
+Measure the interval from accepted publication to the first time an eligible reader can retrieve the post. Break it down by author audience size, queue age and destination shard. Compare that with feed request latency. A cache can return an old feed in milliseconds while its update queue grows.
 
-**Twitter's approach:**
-```
-Tweet created → Kafka → Real-time indexer
-  → Index tweet within 1-5 seconds in search
-  → Elasticsearch for recent tweets (last 7 days) — fast search
-  → Archive storage for older tweets (Hadoop) — slower, but searchable
-```
+If a few authors dominate the backlog, isolate their fanout work or pull their recent posts at read time. Check the resulting read latency for users who follow many of them before expanding the change.
 
-**Why 7-day boundary:**
-90%+ of tweet searches are for recent content. Elasticsearch serves recent with low latency. Older content is served from Hadoop at higher latency but rarely needed.
+## Practice in the handbook
 
----
-
-## Safety and Content Moderation at Scale
-
-500M tweets/day cannot be human-reviewed. Twitter uses ML models:
-
-```
-Tweet creation pipeline:
-  Write API → Safety check (ML classifiers)
-    ├── Spam classifier (is this a bot-generated spam tweet?)
-    ├── Sensitive content classifier (graphic violence, adult content)
-    ├── Misinformation classifier (is this a known false claim?)
-    └── Coordinated inauthentic behavior (is this part of an influence operation?)
-
-Result:
-  SAFE → allow, distribute normally
-  SENSITIVE → allow, add content warning, filter from safe search
-  VIOLATING → remove, notify user, potentially suspend account
-```
-
-**Scale of moderation:**
-- Billions of tweets checked per day
-- Each classifier adds ~5ms latency
-- Run in parallel (can't add 50ms per classifier × 10 classifiers = 500ms)
-
----
-
-## The Algorithm: What Gets Prioritized
-
-Twitter (and X) have moved from pure reverse-chronological to algorithmic timelines.
-
-**Signals for ranking:**
-- Engagement probability: will this user like/retweet/reply to this tweet?
-- Network affinity: how often does this user interact with this author?
-- Topic affinity: does this match topics the user has engaged with?
-- Recency: more recent tweets get a boost
-- Author credibility: verified, high-engagement accounts get boost
-
-**Why this creates controversy:**
-Algorithmic amplification changes what people see. A tweet from a small account with high engagement can reach more people than a tweet from a large account with low engagement. This is intentional — but perceived as unfair.
-
----
-
-## Key Architectural Decisions and Rationale
-
-| Decision | Context | Rationale |
-|---|---|---|
-| Hybrid fanout | Celebrity problem | No single approach works for all account sizes |
-| Redis ZSET for timelines | Timeline serving | O(log N) insert/delete, O(1) range queries |
-| Store tweet IDs in timeline, not content | Memory efficiency | 37x smaller; content served from separate cache |
-| Fanout filter: inactive users | Write amplification | Writing to 30-day inactive users wastes memory |
-| Real-time search index | Search freshness | Tweets must be searchable in seconds, not hours |
-
----
-
-## Lessons That Generalize
-
-1. **Power-law distribution breaks naive implementations.** Most users have hundreds of followers; a few have hundreds of millions. Design for the entire distribution, not just the median.
-
-2. **Different users need different strategies.** The same fanout strategy doesn't work for @KatyPerry and @RegularPerson. Segment your user base and apply different treatments.
-
-3. **Storing IDs instead of objects is a common optimization.** Timelines, activity feeds, notification lists — store IDs and do a secondary lookup for content. This separates the feed index (small, fast) from the content store (large, cached).
-
-4. **Filter inactive users from expensive computations.** Don't waste resources on users who won't see the result. Apply this pattern to: notifications, fanout, recommendation refreshes.
-
-5. **Eventually consistent reads are fine for social data.** A user seeing a celebrity's tweet 500ms late is acceptable. A bank balance showing the wrong amount is not. Know your consistency requirements.
-
----
-
-## Related Design Challenges
-
-- [Twitter/X Timeline Challenge](../03-challenges/3.2.1-twitter-timeline/) — Build this from scratch
-- [News Feed](../03-challenges/3.4.2-news-feed/) — Similar fanout problem
-- [Instagram/Pinterest Feed](../03-challenges/3.5.4-instagram-pinterest-feed/) — Variant with media
-
-## Related Components
-
-- [Redis Deep Dive](../02-components/2.1-databases/2.1.11-redis-deep-dive.md)
-- [Kafka Deep Dive](../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)
-- [Data Partitioning and Sharding](../01-principles/1.1.8-data-partitioning-sharding.md)
-- [Caching Deep Dive](../02-components/2.2-caching/2.2.1-caching-deep-dive.md)
+Estimate the cost of the two paths in the [Twitter timeline challenge](../03-challenges/3.2.1-twitter-timeline/). Then switch to a [ranked news feed](../03-challenges/3.4.2-news-feed/) and explain which assumptions about chronological pagination would break.

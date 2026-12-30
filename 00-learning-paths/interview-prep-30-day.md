@@ -503,14 +503,16 @@ User query
 
 ### Day 28 — Real-World Case Studies
 
-Review how production systems actually solved these problems:
+Pick two cases from the [case study index](../04-case-studies/README.md). Try each interview drill before reading the worked answer.
 
-| System | Key Architecture Decision | Reference |
-|---|---|---|
-| Discord | Moved from MongoDB to Cassandra for 100M messages/day — append-only workload fit Cassandra's LSM-tree perfectly | [Case Study: Discord](../04-case-studies/discord-messaging.md) |
-| Netflix | Switched from monolith to 1000+ microservices on AWS with Chaos Monkey to test resilience | [Case Study: Netflix](../04-case-studies/netflix-streaming.md) |
-| Uber | Geohash + Redis for driver location, Kafka for async order processing | [Case Study: Uber](../04-case-studies/uber-dispatch.md) |
-| Cloudflare | Anycast routing + 200+ PoPs to absorb DDoS at network edge | [Case Study: Cloudflare](../04-case-studies/cloudflare-cdn.md) |
+| Case | Practice task |
+|---|---|
+| [Netflix](../04-case-studies/netflix-streaming.md) | Separate playback setup from media delivery. Estimate the cost of losing local capacity. |
+| [Uber](../04-case-studies/uber-dispatch.md) | Compare two rider assignments. Explain how to reject a late acceptance. |
+| [Discord](../04-case-studies/discord-messaging.md) | Distinguish repeated reads of one message from many reads of different messages. |
+| [Cloudflare](../04-case-studies/cloudflare-cdn.md) | Estimate cold-cache traffic and explain when rerouting cannot help. |
+| [Twitter](../04-case-studies/twitter-timeline.md) | Compare preparing a feed on publish with merging posts when a reader arrives. |
+| [Stripe](../04-case-studies/stripe-payments.md) | Trace an unknown payment outcome and prevent a duplicate shipment. |
 
 ---
 
