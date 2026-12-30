@@ -1,113 +1,35 @@
 # Quick Overview: Multiplayer Game Backend
 
+## Interview drill
+
+**How much work fits in a 60 Hz simulation tick?**
+
+About 16.67 ms including scheduling and state updates. A 10 Hz snapshot stream emits once per six ticks and has a separate delivery budget.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 ## Core Concept
 
-Real-time multiplayer games require: matchmaking (ELO-based pairing), authoritative game server (server validates all state, clients send only inputs), UDP for game state sync (<100ms), and Redis for real-time leaderboards.
-
-**Key insight:** The game server is NOT a database — it's a simulation engine running 60 times per second. All game state must be in-memory. Persistence is secondary.
-
----
-
-## Requirements at a Glance
-
-| Requirement | Value |
-|---|---|
-| Concurrent matches | 1 million |
-| Players per match | 100 avg |
-| Game servers needed | 10,000 |
-| State update rate | 60 ticks/second per match |
-| Round-trip latency | < 100ms (same region) |
-| Total state msgs/sec | 1 billion |
-
----
-
-## Key Components
-
-| Component | Technology | Purpose |
-|---|---|---|
-| Matchmaking | Custom + Redis queues | ELO-based skill pairing |
-| Game server | Custom (C++/Go), 1 process per match | Authoritative state simulation |
-| State transport | UDP | Low latency, tolerates packet loss |
-| Lobby/chat | WebSocket (TCP) | Reliable ordering for text |
-| Player profiles | PostgreSQL | ACID for purchases, stats |
-| Leaderboards | Redis sorted set | O(log N) rank queries |
-| Region routing | GeoDNS | Match players with same region server |
-
----
+One regional server owns a match. Clients send sequenced inputs and predict local movement. The server validates actions, simulates the world and sends authoritative corrections.
 
 ## Architecture Flow
 
-**Matchmaking:**
-```
-1. Player clicks "Find Match" → enters regional queue
-2. Matchmaking service finds N players within ELO ±50 (expand over time)
-3. Allocates game server (or spins up new one)
-4. Sends game server address to all matched players
-5. Players connect via UDP to game server
-```
-
-**In-game state sync:**
-```
-Client:
-  Input loop (every 16ms):
-    Apply input locally (client-side prediction)
-    Send input to server: {W=1, A=0, S=0, D=1, shoot=0}
-
-Server (60-tick):
-  Collect all player inputs from last 16ms
-  Advance physics simulation
-  Validate all actions (anti-cheat)
-  Compute new state
-  Send delta-compressed state snapshot to all players
-  
-Client:
-  Receive server state
-  Reconcile with locally predicted state
-  Smooth corrections (interpolation)
-```
-
----
+1. Match parties by regional latency and skill, widening the skill range as the queue ages.
+2. Advance the simulation at 60 Hz. Every six ticks, send each player a filtered snapshot with the input acknowledgment and baseline.
+3. Reconcile by applying server state and replaying newer inputs. Request a full snapshot if a delta references a missing baseline.
+4. Persist results once per match. Apply rating updates idempotently and read leaderboards in descending score order.
 
 ## Critical Design Decisions
 
-**UDP for game state (not TCP):**
-TCP retransmits lost packets → head-of-line blocking → all subsequent packets wait for the lost one → 200ms+ spikes. UDP: lost packet = dropped, next packet arrives immediately. For game state (position, health), old state is worthless — you want the latest, not a delayed correct one.
-
-**Authoritative server (not P2P):**
-P2P: players exchange state directly → trivial to cheat (modify client to report fake position). Authoritative: clients send only *inputs*, server computes all state → cheating requires server compromise.
-
-**Client-side prediction:**
-Player presses W → move forward locally immediately (don't wait for server round-trip). Server confirms 100ms later. If server disagrees: snap/interpolate to correct position. Players perceive zero input lag.
-
----
-
-## Anti-Patterns
-
-| Anti-Pattern | Problem | Fix |
-|---|---|---|
-| ❌ TCP for game state | Head-of-line blocking → latency spikes | UDP for state sync |
-| ❌ Client-side authority (P2P) | Trivial cheating | Authoritative server |
-| ❌ Database on critical path | DB latency at 60-tick rate | All game state in-memory |
-| ❌ Global matchmaking (no region) | 150ms+ ping between continents | Region-based matchmaking |
-| ❌ Fixed ELO range | Long wait times for high-skill players | Expand range over time |
-| ❌ Sending full state every tick | 10× bandwidth overhead | Delta compression |
-
----
+Use replaceable datagrams for movement and reliable delivery for results. Measure correction distance, packet loss and tick overruns. Server validation reduces opportunities for invalid moves, but cannot prevent all cheating.
 
 ## Numbers to Remember
 
-| Metric | Value |
-|---|---|
-| Game server tick rate | 60 Hz (60 times/second) |
-| Client send rate | 20-60 Hz |
-| UDP packet size (compressed) | 20-100 bytes per player |
-| State transmission budget | <100ms round-trip |
-| Initial ELO | 1200 |
-| ELO K-factor (new player) | 32 |
-| ELO K-factor (established) | 16 |
-| Leaderboard in Redis | 1.6GB for 100M players |
-
----
+- 1M full matches × 100 players = 100M concurrent players in this scenario.
+- 10 snapshots/s × 100M recipients × 100 bytes per filtered snapshot = 100 GB/s before overhead.
+- A regional RTT below 100 ms still leaves snapshot waiting and rendering delay. Measure end-to-end latency separately.
 
 ## Related
 

@@ -1,13 +1,15 @@
 # 3.7.8 Design a Multiplayer Game Backend
 
-> 📚 **Note:** For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
-## Visual Diagrams & Resources
+## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, game server cluster, matchmaking
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Matchmaking, game state sync, lobby flows
-- **[Design Decisions](./this-over-that.md)** - UDP vs TCP, client-side prediction, state sync strategies
-- **[Pseudocode](./pseudocode.md)** - Matchmaking algorithm, state sync, lag compensation
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -15,10 +17,24 @@
 
 Design the backend for a real-time multiplayer game (like a battle royale or competitive shooter) that supports:
 - Matchmaking: pair players of similar skill in games
-- Real-time game state synchronization (<100ms latency)
+- State snapshots every 100 ms and a regional network RTT target below 100 ms
 - Persistence: player profiles, stats, inventory
 - Social: friends, parties, chat
-- 100 million players, 1 million concurrent matches
+- A capacity scenario of 1 million full matches with 100 million concurrent players
+
+### Design review
+
+**What must hold** — One authoritative match owner decides outcomes. Replayed inputs must not cause duplicate actions.
+
+**Trace one operation.** Assign the party to one region, sequence inputs, advance simulation ticks and send interest-filtered snapshots with acknowledgment positions.
+
+**Trade-off.** Prediction improves perceived response time but clients must reconcile corrected state. Snapshot cadence can differ from the simulation rate.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Reorder two input packets and drop the next delta snapshot. | The server applies valid actions once. The client requests a baseline when needed. Measure correction distance, late inputs and tick overruns. |
+
+Related component — [Real-Time Communication](../../02-components/2.0-communication/2.0.3-real-time-communication.md)
 
 ---
 
@@ -34,26 +50,26 @@ Design the backend for a real-time multiplayer game (like a battle royale or com
 - Social: friend list, party creation, text chat
 
 ### Non-Functional Requirements
-- **Active matches:** 1 million concurrent matches × 100 players avg = 100M concurrent players
+- **Active matches:** 1 million concurrent matches × 100 players each = 100M concurrent players
 - **State sync rate:** 10 updates/second per player → 1 billion updates/second total
-- **Latency:** < 100ms round-trip for game state (players in same region)
-- **Authoritative server:** Server is the source of truth (clients can't cheat)
+- **Latency:** < 100ms network round-trip time (players in same region)
+- **Authoritative server:** Server validates input and decides outcomes
 
 ### Capacity Estimation
 
 ```
 Concurrent matches: 1 million
-Players per match: 100 average
+Players per match: 100 for this upper bound
 State updates/match: 10 per second × 100 players = 1,000 state msgs/sec/match
 Total updates/sec: 1M matches × 1,000 = 1 billion/sec total
 
 Network:
-  Per player per update: 100 bytes state data
-  Total: 1B × 100 bytes = 100 GB/sec of game state data
+  Per player per update: 100 bytes across all relevant entities after filtering (assumption)
+  Total: 1B × 100 bytes = 100 GB/sec before transport overhead and retransmissions
 
 Game servers:
-  Each server handles 100 matches (10,000 concurrent players)
-  At 1M matches: 10,000 game servers needed
+  Assume load tests permit 100 matches per host (10,000 concurrent players)
+  At 1M matches: 10,000 hosts before headroom
 ```
 
 ---
@@ -71,12 +87,12 @@ Players (100M)
   - Authoritative game state
   - Physics simulation
   - Anti-cheat validation
-  - 60-tick rate (60 state updates/second)
+  - 60 simulation ticks/s, one snapshot every six ticks
        │
   ┌────┴────────────────────────────────────────┐
   ▼            ▼              ▼                 ▼
 [Matchmaking]  [Redis]        [PostgreSQL]      [Kafka]
-  Service      Game state     Player profiles    Match events
+  Service      Match lookup   Player profiles    Match events
   ELO, queues  cache         Inventory          → Leaderboard
                               Purchase history   → Analytics
 ```
@@ -136,7 +152,9 @@ CREATE TABLE leaderboard (
 
 ### Matchmaking
 
-**ELO-based skill rating:**
+**Elo example for one-on-one matches**
+
+For team matches, define the team rating and how players share the result.
 ```
 Initial ELO: 1200 for all new players
 
@@ -157,7 +175,7 @@ As wait time increases, expand ELO range:
   0-10 seconds: ±50 ELO
   10-30 seconds: ±100 ELO
   30-60 seconds: ±200 ELO
-  60+ seconds: ±400 ELO (accept any match)
+  60+ seconds: ±400 ELO
 
 Match formed when:
   - Enough players within ELO range
@@ -165,85 +183,42 @@ Match formed when:
   - Region matches for all players
 ```
 
-### Game Server: Authoritative State
+### Authoritative simulation
 
-**Server-side simulation:**
-```
-Server runs the game at 60 ticks/second:
-  Tick 1 (t=0):    Process all received player inputs from last 16ms
-                   Advance physics simulation 16ms
-                   Compute new game state
-                   Send state snapshot to all players
+Assign one owner and epoch to each match. The owner processes authenticated, sequenced input, validates movement and cooldowns, and advances the simulation in fixed steps. Reject stale ownership when persisting results. Client prediction reduces perceived delay, but server validation still needs abuse detection.
 
-  Client prediction: Client applies own input locally immediately
-                   Server confirms or corrects (if client cheated or desync)
-  
-  Lag compensation: When player A shoots at player B:
-                   Server rewinds state to when A's shot was fired (accounting for A's ping)
-                   Checks hit detection at that historical state
-```
+A 16.67 ms tick includes scheduling, simulation and any snapshot work due that tick. Stagger snapshot work across matches. See the [simulation loop](./pseudocode.md#advance-one-tick). Bound historical rewinds for lag compensation so a delayed packet cannot dictate an arbitrary past state.
 
-**Why authoritative server?**
-If clients are trusted (peer-to-peer), cheaters can modify their game to report fake positions, unlimited ammo, etc. Authoritative server: all state changes validated server-side. Client only sends input (W/A/S/D, mouse click), not "I teleported here."
+### Real-time synchronization
 
-### Real-Time Sync Protocol
+Use a datagram transport for replaceable position snapshots and a reliable path for lobby messages, purchases and final results. Sequence packets, pace transmission and track loss. A delta must reference a baseline the recipient has acknowledged. If it is missing, request or send a full snapshot.
 
-**UDP for game state (not TCP):**
-- TCP: reliable, ordered. Resends lost packets. If packet dropped, later packets wait for resend → head-of-line blocking → 200ms+ latency spike
-- UDP: unreliable, unordered. Lost packets not resent. Newer state overwrites old state. → Consistent <50ms latency
-- TCP is used for: match lobby, chat, purchasing (where reliability matters more than speed)
+For example, a client predicts inputs 41 through 44. A snapshot acknowledges 42 and corrects the player's position. Start from the server position and replay 43 and 44 locally. Track correction distance and baseline misses.
 
-**State compression:**
-```
-Full player state (100 bytes):
-  position: 3 × float32 = 12 bytes
-  rotation: 3 × float32 = 12 bytes
-  velocity: 3 × float32 = 12 bytes
-  health: int16 = 2 bytes
-  ammo: int16 = 2 bytes
-  events: bitfield = 4 bytes
-  ...
-
-Delta compression:
-  Most fields don't change every tick
-  Send only changed fields → 20 bytes average
-  5× bandwidth reduction
-```
+A 10 Hz snapshot stream can add nearly 100 ms of waiting before transmission. An 80 ms network RTT alone cannot establish a 100 ms input-to-display guarantee. Measure tick delay, snapshot waiting, one-way transit and interpolation separately.
 
 ### Leaderboard
 
-**Real-time leaderboard at scale:**
-Redis sorted set:
-```
+Write one final result per match and publish rating changes through an outbox. Deduplicate by match and player before updating ratings. Apply versioned absolute scores to the leaderboard so a delayed event cannot overwrite a newer rating.
+
+```text
 ZADD season:1:global:leaderboard 1450 player_id_alice
 ZADD season:1:global:leaderboard 1380 player_id_bob
-ZRANK season:1:global:leaderboard player_id_alice  → rank 1
-ZRANGE season:1:global:leaderboard 0 99 WITHSCORES  → top 100
+ZREVRANK season:1:global:leaderboard player_id_alice
+ZREVRANGE season:1:global:leaderboard 0 99 WITHSCORES
 ```
 
-For 100M players: 100M × (8 bytes member + 8 bytes score) = 1.6GB in Redis. Manageable.
+Alice has descending rank 0 in this two-player example. Display rank 1. A global key concentrates writes on one shard. Regional boards plus a merged top 100 can distribute load if exact global rank can lag.
 
----
+## 6. Design Trade-offs
 
-## 6. Why This Over That?
-
-**Why UDP for game state?**
-TCP's reliable ordered delivery causes head-of-line blocking. If packet #5 is lost, packets #6-100 wait until #5 is retransmitted. For game state, old state is useless — you want the latest position, not a delayed correct one. UDP delivers each packet independently, no waiting.
-
-**Why authoritative server (not P2P)?**
-P2P gaming is easy to cheat: modify your client to report you can fly. Authoritative server validates all actions. Cheating requires hacking the server, not just your client. Competitive games always use authoritative servers.
-
-**Why region-based matchmaking?**
-Cross-region ping: US-EU = 100-150ms. At 100ms game tick rate, this is equivalent to a 1-tick lag, which causes noticeable disadvantage. Region-based matchmaking ensures players share similar ping to game server.
-
----
-
-## 7. Trade-offs Summary
-
-| Decision | Choice | Trade-off |
+| Decision | Benefit | Cost to measure |
 |---|---|---|
-| Transport | UDP for state, TCP for lobby | Lower latency vs. reliability |
-| State authority | Server-side authoritative | No cheating vs. client-side prediction complexity |
-| Matchmaking | ELO with expanding range | Fair matches vs. wait time |
-| Leaderboard | Redis sorted set | Real-time rank vs. memory cost |
-| Game server | Dedicated per match | Isolation vs. resource usage |
+| Regional matchmaking | Shorter network paths | Queue time in quieter regions |
+| Server authority | One decision for conflicting actions | Compute per tick and prediction corrections |
+| Interest filtering | Smaller payloads | Visibility calculation and baseline churn |
+| Separate results pipeline | Persistence stays outside the tick loop | Delay before rankings reflect a match |
+
+## 7. Failure Exercise
+
+Drop two snapshots, duplicate an action and disconnect the owner during result publication. Check that the client recovers a valid baseline, the action counts once and a retried result changes the rating once. Decide explicitly whether an interrupted live match can be restored from a checkpoint or must be voided.
