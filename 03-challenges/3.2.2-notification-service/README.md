@@ -1,16 +1,15 @@
 # 3.2.2 Design a Notification Service
 
-> 📚 **Note on Implementation Details:**
-> This document focuses on high-level design concepts and architectural decisions.
-> For detailed algorithm implementations, see **[pseudocode.md](./pseudocode.md)**.
+> 📚 **Note on Implementation Details**
+> The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
 ## 📊 Visual Diagrams & Resources
 
-- **[High-Level Design Diagrams](./hld-diagram.md)** - System architecture, component design, data flow, scaling
-  strategies
-- **[Sequence Diagrams](./sequence-diagrams.md)** - Detailed interaction flows, failure scenarios, retry mechanisms
-- **[Design Decisions (This Over That)](./this-over-that.md)** - In-depth analysis of architectural choices
-- **[Pseudocode Implementations](./pseudocode.md)** - Detailed algorithm implementations
+- [Quick overview](./quick-overview.md) for interview practice
+- [High-level design diagrams](./hld-diagram.md) for component boundaries and data flow
+- [Sequence diagrams](./sequence-diagrams.md) for request and failure paths
+- [Design decisions](./this-over-that.md) for alternatives and trade-offs
+- [Pseudocode](./pseudocode.md) for implementation details
 
 ---
 
@@ -31,6 +30,20 @@ status.
 - **Real-Time Requirements**: Push and in-app notifications must arrive within 2 seconds
 - **Third-Party Dependencies**: Reliance on external providers (Twilio, SendGrid, FCM, APNS) with their own rate limits
   and availability
+
+### Design review
+
+**What must hold** — One logical notification must have a stable identity across retries and channel-specific delivery attempts.
+
+**Trace one operation.** Store the notification and its outbox entry, resolve preferences at send time and record provider acceptance separately from device receipt.
+
+**Trade-off.** Retrying unknown outcomes favors delivery but can repeat a message when a provider lacks idempotency or lookup.
+
+| Failure to simulate | Evidence of recovery |
+|---|---|
+| Drop the provider response after acceptance and restart the worker. | Reconcile the original provider reference before retrying. Track ambiguous attempts and duplicate reports by channel. |
+
+Related component — [Asynchronous Communication](../../02-components/2.3-messaging-streaming/2.3.1-asynchronous-communication.md)
 
 ---
 
@@ -1060,18 +1073,18 @@ Use **ELK Stack** (Elasticsearch, Logstash, Kibana) for centralized logging:
 
 ### Related System Design Components
 
-- **[2.3.1 Asynchronous Communication](../../02-components/2.3.1-asynchronous-communication.md)** - Queues vs Streams,
+- **[2.3.1 Asynchronous Communication](../../02-components/2.3-messaging-streaming/2.3.1-asynchronous-communication.md)** - Queues vs Streams,
   Pub/Sub models
-- **[2.3.2 Kafka Deep Dive](../../02-components/2.3.2-kafka-deep-dive.md)** - Partitions, Consumer Groups, Offset
+- **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Partitions, Consumer Groups, Offset
   Management
-- **[2.3.3 Advanced Message Queues](../../02-components/2.3.3-advanced-message-queues.md)** - RabbitMQ, SQS, Dead-Letter
+- **[2.3.3 Advanced Message Queues](../../02-components/2.3-messaging-streaming/2.3.3-advanced-message-queues.md)** - RabbitMQ, SQS, Dead-Letter
   Queues
-- **[2.0.3 Real-Time Communication](../../02-components/2.0.3-real-time-communication.md)** - WebSockets, SSE, Long
+- **[2.0.3 Real-Time Communication](../../02-components/2.0-communication/2.0.3-real-time-communication.md)** - WebSockets, SSE, Long
   Polling
-- **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5.1-rate-limiting-algorithms.md)** - Token Bucket, Leaky
+- **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5-algorithms/2.5.1-rate-limiting-algorithms.md)** - Token Bucket, Leaky
   Bucket
-- **[2.2.1 Caching Deep Dive](../../02-components/2.2.1-caching-deep-dive.md)** - Cache strategies, eviction policies
-- **[2.1.4 Database Scaling](../../02-components/2.1.4-database-scaling.md)** - Sharding, Replication strategies
+- **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Cache strategies, eviction policies
+- **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Sharding, Replication strategies
 
 ### Related Design Challenges
 

@@ -1,5 +1,15 @@
 # Notification Service - Quick Overview
 
+## Interview drill
+
+**Do email and push share one deduplication key?**
+
+Give each intended channel a distinct delivery key derived from the event, recipient and channel. Reuse that key for retries of the same delivery.
+
+[Full design](./README.md) · [Decision guide](./this-over-that.md)
+
+---
+
 > 📚 **Quick Revision Guide**  
 > This is a condensed overview for quick revision. For comprehensive details, see **[README.md](./README.md)**.
 
