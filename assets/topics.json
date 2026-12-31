@@ -1,0 +1,26 @@
+---
+layout: null
+---
+{%- comment -%}Index the main lesson for each topic, without duplicate companion pages.{%- endcomment -%}
+[
+{%- assign first = true -%}
+{%- for entry in site.pages -%}
+  {%- assign parts = entry.path | split: '/' -%}
+  {%- assign section = '' -%}
+  {%- case parts.first -%}
+    {%- when '00-learning-paths' -%}{%- assign section = 'Learning paths' -%}
+    {%- when '01-principles' -%}{%- assign section = 'Principles' -%}
+    {%- when '02-components' -%}{%- assign section = 'Components' -%}
+    {%- when '03-challenges' -%}
+      {%- if entry.name == 'README.md' -%}{%- assign section = 'Challenges' -%}{%- endif -%}
+    {%- when '04-case-studies' -%}{%- assign section = 'Case studies' -%}
+    {%- when 'system-design-reference.md', 'resources-and-further-reading.md' -%}
+      {%- assign section = 'Reference' -%}
+  {%- endcase -%}
+  {%- if section != '' and entry.name contains '.md' and entry.title -%}
+    {%- unless first -%},{%- endunless -%}
+    {%- assign first = false -%}
+    {"title":{{ entry.title | strip_html | replace: '&amp;', '&' | jsonify }},"section":{{ section | jsonify }},"url":{{ entry.url | relative_url | jsonify }}}
+  {%- endif -%}
+{%- endfor -%}
+]
