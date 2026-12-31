@@ -1,6 +1,6 @@
 # Core Principles
 
-Start with the quick reference in each of the 17 chapters. Follow the examples to see how a choice affects users, then use the interview playbook to practice a full design.
+Start with each chapter’s quick reference. Follow the examples to see how a choice affects users, then use the interview playbook to practice a full design.
 
 ## Distributed Systems Fundamentals
 

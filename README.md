@@ -22,15 +22,15 @@ A comprehensive, self-paced system design resource for engineers preparing for S
 
 ## Repository Structure
 
-| Section | Contents | Files |
-|---|---|---|
-| [00-learning-paths](./00-learning-paths) | Two study plans, a quick reference and a path guide | 4 |
-| [01-principles](./01-principles) | 17 principles and a topic index | 18 |
-| [02-components](./02-components) | 73 component guides and a topic index | 74 |
-| [03-challenges](./03-challenges) | 38 design challenges with six guides each and a shared index | 229 |
-| [04-case-studies](./04-case-studies) | Netflix, Uber, Discord, Cloudflare, Twitter, Stripe teardowns | 7 |
-| [system-design-reference.md](./system-design-reference.md) | Latency numbers, formulas, comparison tables | 1 |
-| [resources-and-further-reading.md](./resources-and-further-reading.md) | Books, papers, courses, blogs | 1 |
+| Section | What you’ll find |
+|---|---|
+| [Learning paths](./00-learning-paths/) | Study plans and a quick reference by question |
+| [Principles](./01-principles/) | The trade-offs behind distributed systems |
+| [Components](./02-components/) | How individual technologies work and when to use them |
+| [Design challenges](./03-challenges/) | Practice problems, diagrams and worked solutions |
+| [Case studies](./04-case-studies/) | Architecture decisions from Netflix, Uber, Discord, Cloudflare, Twitter and Stripe |
+| [System design reference](./system-design-reference.md) | Latency numbers, formulas and comparison tables |
+| [Further reading](./resources-and-further-reading.md) | Books, papers, courses and blogs |
 
 ### Practicing a system design challenge
 
@@ -62,9 +62,9 @@ Pick a problem in the [challenge index](./03-challenges/README.md). Try the inte
 
 ## Category 2: Components Deep Dive (Folder: [02-components](./02-components))
 
-> **📁 Organized into 10 logical categories for easier navigation:**
+> **📁 Component categories**
 > - 🌐 **Communication** (Protocols, APIs, Real-time, Load Balancers, API Gateway, Service Mesh, DNS)
-> - 🗄️ **Databases** (20 database deep dives including Object Storage, Time Series, Vector DBs, Distributed SQL & CQRS!)
+> - 🗄️ **Databases** (Object Storage, Time Series, Vector DBs, Distributed SQL & CQRS)
 > - ⚡ **Caching** (Redis, Memcached, Consistent Hashing, CDN)
 > - 📨 **Messaging & Streaming** (Kafka, Spark, Flink, Message Queues, Event Sourcing)
 > - 🔒 **Security & Observability** (Auth, OAuth/JWT, Monitoring, Prometheus/Grafana, Logging, ELK Stack, Distributed Tracing)

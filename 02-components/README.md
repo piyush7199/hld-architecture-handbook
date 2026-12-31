@@ -1,6 +1,6 @@
 # System Components
 
-These 73 guides cover ten categories. Each chapter starts with a quick reference and includes an architecture diagram, trade-offs and a worked design challenge.
+Each component guide starts with a quick reference and includes an architecture diagram, trade-offs and a worked design challenge.
 
 **For a design review**, start with the operation you need to support. Compare the examples and trade-offs, then check what happens under failure. For interview practice, try the challenge before reading its solution.
 
