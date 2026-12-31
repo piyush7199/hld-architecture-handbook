@@ -151,6 +151,8 @@ graph TB
 
 ---
 
+<!-- {% raw %} -->
+
 ## 2. Notification Service Component Architecture
 
 **Flow Explanation:**
@@ -728,6 +730,8 @@ graph TB
 ```
 
 ---
+
+<!-- {% endraw %} -->
 
 ## 8. Data Flow: Notification Delivery
 

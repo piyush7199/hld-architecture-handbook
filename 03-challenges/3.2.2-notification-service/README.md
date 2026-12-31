@@ -200,6 +200,8 @@ ensuring resilience and scalability.
 
 ---
 
+<!-- {% raw %} -->
+
 ## 4. Data Model
 
 ### 4.1 User Preferences (PostgreSQL)
@@ -317,6 +319,8 @@ CREATE INDEX idx_device_tokens_token ON device_tokens(device_token);
 **Caching Strategy**: Cache active device tokens in Redis for fast lookup.
 
 ---
+
+<!-- {% endraw %} -->
 
 ## 5. Component Design
 

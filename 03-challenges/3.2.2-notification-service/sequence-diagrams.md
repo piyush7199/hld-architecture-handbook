@@ -23,6 +23,8 @@ scenarios.
 
 ---
 
+<!-- {% raw %} -->
+
 ## 1. Complete Notification Creation Flow (Happy Path)
 
 **Flow:**
@@ -105,6 +107,8 @@ sequenceDiagram
 ```
 
 ---
+
+<!-- {% endraw %} -->
 
 ## 2. Email Notification Delivery
 
