@@ -1345,7 +1345,7 @@ unacceptable.
 
 ## 12. Future Enhancements
 
-### 13.1 End-to-End Encryption
+### 12.1 End-to-End Encryption
 
 **Challenge:**
 OT server must see plaintext to transform operations.
@@ -1358,7 +1358,7 @@ OT server must see plaintext to transform operations.
 
 ---
 
-### 13.2 AI-Powered Collaboration
+### 12.2 AI-Powered Collaboration
 
 **Features:**
 
@@ -1374,7 +1374,7 @@ OT server must see plaintext to transform operations.
 
 ---
 
-### 13.3 Voice/Video Integration
+### 12.3 Voice/Video Integration
 
 **Use Case:**
 Collaborative editing during video call.
@@ -1387,7 +1387,7 @@ Collaborative editing during video call.
 
 ---
 
-### 13.4 Mobile Optimization
+### 12.4 Mobile Optimization
 
 **Challenges:**
 

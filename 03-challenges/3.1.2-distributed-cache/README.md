@@ -143,7 +143,7 @@ Optional: Sentinel / Cluster Manager
 
 ## 4. Detailed Component Design
 
-### 3.1 Data Partitioning Strategy
+### 4.1 Data Partitioning Strategy
 
 #### Why Consistent Hashing?
 
@@ -195,7 +195,7 @@ node = hash("user:123") % 4  // Now goes to node 3! ❌
 
 ---
 
-### 3.2 Replication Strategy
+### 4.2 Replication Strategy
 
 #### Master-Replica (Leader-Follower) Architecture
 
@@ -245,7 +245,7 @@ node = hash("user:123") % 4  // Now goes to node 3! ❌
 
 ---
 
-### 3.3 Write Policies
+### 4.3 Write Policies
 
 #### Cache-Aside (Lazy Loading) - Recommended for Distributed Cache
 
@@ -286,7 +286,7 @@ node = hash("user:123") % 4  // Now goes to node 3! ❌
 
 ---
 
-### 3.4 Eviction Policies
+### 4.4 Eviction Policies
 
 #### LRU (Least Recently Used) Implementation
 
@@ -329,7 +329,7 @@ node = hash("user:123") % 4  // Now goes to node 3! ❌
 
 ---
 
-### 3.5 TTL (Time-to-Live) Management
+### 4.5 TTL (Time-to-Live) Management
 
 #### Implementation Strategies
 
@@ -367,7 +367,7 @@ Combines both strategies:
 
 ---
 
-### 3.6 Concurrency Control: Preventing Cache Stampede
+### 4.6 Concurrency Control: Preventing Cache Stampede
 
 #### Problem: Cache Stampede / Thundering Herd
 
@@ -435,7 +435,7 @@ Uses distributed locking to ensure only one request fetches from the database wh
 
 ## 5. Availability and Fault Tolerance
 
-### 4.1 Failover Strategy
+### 5.1 Failover Strategy
 
 #### Automatic Failover with Sentinel
 
@@ -479,7 +479,7 @@ sentinel failover-timeout mymaster 10000
 
 ---
 
-### 4.2 Cluster Mode (Sharding + Replication)
+### 5.2 Cluster Mode (Sharding + Replication)
 
 ```
 Redis Cluster:
@@ -509,7 +509,7 @@ Node redirects if wrong slot (MOVED response)
 
 ## 6. Bottlenecks and Optimizations
 
-### 5.1 Performance Bottlenecks
+### 6.1 Performance Bottlenecks
 
 | Bottleneck                | Symptoms                   | Solution                                       |
 |---------------------------|----------------------------|------------------------------------------------|
@@ -519,7 +519,7 @@ Node redirects if wrong slot (MOVED response)
 | **Slow Commands**         | Occasional latency spikes  | Use `SLOWLOG`, avoid `KEYS *`, `FLUSHALL`      |
 | **Large Values**          | High bandwidth usage       | Compress values, split large objects           |
 
-### 5.2 Optimization Techniques
+### 6.2 Optimization Techniques
 
 #### Connection Pooling
 
@@ -640,7 +640,7 @@ cache.set('user:123', user_data, TTL=300)  // 5 minutes
 
 ### Anti-Pattern 2: Cache Stampede
 
-Already covered in Section 3.6 with solutions.
+See [section 4.6 on preventing a cache stampede](#46-concurrency-control-preventing-cache-stampede).
 
 ### Anti-Pattern 3: Storing Large Objects
 

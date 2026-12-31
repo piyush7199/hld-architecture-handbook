@@ -1016,7 +1016,7 @@ UPDATE payments SET status='refunded'  // Lost history
 
 ## 17. Deployment and Infrastructure
 
-### 18.1 Multi-Region Deployment Strategy
+### 17.1 Multi-Region Deployment Strategy
 
 **Region Selection:**
 
@@ -1052,7 +1052,7 @@ Each Region:
 - **Backup Strategy**: Continuous backups to S3, daily snapshots
 - **Runbook**: Automated failover scripts tested quarterly
 
-### 18.2 Database Sharding Implementation
+### 17.2 Database Sharding Implementation
 
 **Shard Mapping Table:**
 
@@ -1105,7 +1105,7 @@ Migration strategy:
 
 ## 18. Advanced Features
 
-### 19.1 3D Secure (3DS) Authentication
+### 18.1 3D Secure (3DS) Authentication
 
 **Purpose**: Additional authentication layer for high-risk transactions.
 
@@ -1141,7 +1141,7 @@ Authorization with 3DS:
 
 *See pseudocode.md::handle_3ds_challenge() for implementation*
 
-### 19.2 Recurring Payments / Subscriptions
+### 18.2 Recurring Payments / Subscriptions
 
 **Use Case**: Netflix, Spotify subscriptions.
 
@@ -1218,7 +1218,7 @@ CREATE TABLE subscriptions (
 
 *See pseudocode.md::process_subscription_billing() for implementation*
 
-### 19.3 Payment Links
+### 18.3 Payment Links
 
 **Use Case**: Send payment link via email/SMS (no website needed).
 
@@ -1276,7 +1276,7 @@ CREATE TABLE payment_links (
 
 *See pseudocode.md::create_payment_link() for implementation*
 
-### 19.4 Split Payments (Marketplace Model)
+### 18.4 Split Payments (Marketplace Model)
 
 **Use Case**: Uber, Airbnb, Stripe Connect.
 
@@ -1369,7 +1369,7 @@ CREATE TABLE transfers (
 
 ## 19. Performance Optimization
 
-### 20.1 Database Connection Pooling
+### 19.1 Database Connection Pooling
 
 **Problem**: Opening new DB connection per request is slow (100ms handshake).
 
@@ -1391,7 +1391,7 @@ With 60 Payment Service instances:
 - PostgreSQL max_connections: 500 (safe margin)
 ```
 
-### 20.2 Read Replicas for Analytics
+### 19.2 Read Replicas for Analytics
 
 **Problem**: Merchant dashboard queries slow down payment processing.
 
@@ -1411,7 +1411,7 @@ Replication:
   Primary → Replica 2 (async, lag < 1s)
 ```
 
-### 20.3 Caching Strategy
+### 19.3 Caching Strategy
 
 **Multi-Level Cache:**
 
@@ -1431,7 +1431,7 @@ Level 3: Database
   - Source of truth
 ```
 
-### 20.4 API Rate Limiting
+### 19.4 API Rate Limiting
 
 **Strategy**: Token bucket algorithm per merchant.
 

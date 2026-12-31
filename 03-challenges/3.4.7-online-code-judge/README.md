@@ -1425,7 +1425,7 @@ Cannot trust client for competitive programming (cheating too easy). Need server
 
 ## 12. Future Enhancements
 
-### 13.1 AI-Powered Code Review
+### 12.1 AI-Powered Code Review
 
 **Feature:**
 
@@ -1441,7 +1441,7 @@ Cannot trust client for competitive programming (cheating too easy). Need server
 
 ---
 
-### 13.2 Live Collaborative Debugging
+### 12.2 Live Collaborative Debugging
 
 **Feature:**
 
@@ -1457,7 +1457,7 @@ Cannot trust client for competitive programming (cheating too easy). Need server
 
 ---
 
-### 13.3 GPU-Accelerated Judging
+### 12.3 GPU-Accelerated Judging
 
 **Feature:**
 

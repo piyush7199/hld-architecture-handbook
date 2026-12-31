@@ -172,7 +172,7 @@ efficiently distributing one tweet to millions of followers' timelines.
 
 ## 4. Detailed Component Design
 
-### 3.1 Data Model and Storage
+### 4.1 Data Model and Storage
 
 Since timelines are **read-heavy** and follow the $\text{BASE}$ principle (eventual consistency is acceptable), we use
 different storage systems optimized for different access patterns.
@@ -275,7 +275,7 @@ CREATE INDEX idx_followee ON followers(followee_id);  -- For reverse lookup
 
 ---
 
-### 3.2 Alias Generation for Tweets: Snowflake IDs
+### 4.2 Alias Generation for Tweets: Snowflake IDs
 
 Tweets need globally unique, time-sortable identifiers for chronological ordering.
 
@@ -300,7 +300,7 @@ Tweets need globally unique, time-sortable identifiers for chronological orderin
 
 ---
 
-### 3.3 Write Path: Posting a Tweet
+### 4.3 Write Path: Posting a Tweet
 
 **Sequence:**
 
@@ -330,7 +330,7 @@ absorbs the spike. Fanout workers process at their own pace (backpressure handli
 
 ---
 
-### 3.4 Read Path: Loading Timeline
+### 4.4 Read Path: Loading Timeline
 
 **Sequence:**
 
@@ -360,7 +360,7 @@ GET /timeline?cursor=<last_tweet_id>&limit=50
 
 ---
 
-### 3.5 Fanout Strategies: The Core Challenge
+### 4.5 Fanout Strategies: The Core Challenge
 
 The **Fanout Problem** is the central challenge. When @Cristiano (500M followers) posts, how do we efficiently deliver
 it to all followers?
@@ -475,7 +475,7 @@ Else:
 
 ---
 
-### 3.6 Handling Celebrity Problem: Optimizations
+### 4.6 Handling Celebrity Problem: Optimizations
 
 **Problem:** When @Cristiano (500M followers) posts, hybrid model still requires fetching his tweet for every timeline
 load.
@@ -512,7 +512,7 @@ Else:
 
 ## 5. Bottlenecks and Future Scaling
 
-### 4.1 Bottleneck: Celebrity Problem (High Fanout)
+### 5.1 Bottleneck: Celebrity Problem (High Fanout)
 
 **Problem:** When @BarackObama (130M followers) posts, system must handle 130M timeline inserts.
 
@@ -529,7 +529,7 @@ Else:
 
 ---
 
-### 4.2 Bottleneck: Cache Hotspots
+### 5.2 Bottleneck: Cache Hotspots
 
 **Problem:** Timelines of popular users (followed by millions) requested millions of times/sec.
 
@@ -543,7 +543,7 @@ Else:
 
 ---
 
-### 4.3 Bottleneck: Storage Growth
+### 5.3 Bottleneck: Storage Growth
 
 **Problem:** $200$ million tweets/day = $73$ TB/year. Timeline storage grows even faster (denormalized).
 
@@ -556,7 +556,7 @@ Else:
 
 ---
 
-### 4.4 Bottleneck: Kafka Throughput
+### 5.4 Bottleneck: Kafka Throughput
 
 **Problem:** At peak (viral event), Kafka might receive $50,000$ messages/sec.
 

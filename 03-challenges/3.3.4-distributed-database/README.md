@@ -882,7 +882,7 @@ Bottleneck: Follower 1 replication (20ms)
 
 ## 15. Real-World Examples
 
-### 16.1 Google Spanner
+### 15.1 Google Spanner
 
 **Usage:** Google Ads, Gmail, Google Cloud Platform
 
@@ -904,7 +904,7 @@ Colossus (GFS successor) → Persistent storage
 Chubby (Distributed lock) → Metadata coordination
 ```
 
-### 16.2 CockroachDB
+### 15.2 CockroachDB
 
 **Usage:** Digital Ocean, Comcast, Netflix
 
@@ -927,7 +927,7 @@ Chubby (Distributed lock) → Metadata coordination
 | **Storage** | Colossus (custom) | RocksDB (open-source) |
 | **Deployment** | Google Cloud only | Multi-cloud (AWS, GCP, Azure) |
 
-### 16.3 YugabyteDB
+### 15.3 YugabyteDB
 
 **Usage:** Kroger, Xignite
 

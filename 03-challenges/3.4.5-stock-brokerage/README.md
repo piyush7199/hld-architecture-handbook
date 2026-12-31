@@ -1060,7 +1060,7 @@ Disadvantage: Ignores market volume patterns
 
 ---
 
-### 5.6 FIX Protocol Integration (Exchange Connectivity)
+### 5.10 FIX Protocol Integration (Exchange Connectivity)
 
 **Problem:** Communicate with stock exchanges (NSE/BSE) for order routing and market data using industry-standard FIX
 protocol.
@@ -1302,7 +1302,7 @@ Total: ~100ms (order placed to user notification)
 
 ---
 
-### 5.7 Risk Management System
+### 5.11 Risk Management System
 
 **Problem:** Prevent users from taking excessive risk that could lead to default (user loses more than account value).
 
@@ -1508,7 +1508,7 @@ Example:
 
 ---
 
-### 5.8 Performance Optimization Techniques
+### 5.12 Performance Optimization Techniques
 
 **Problem:** Further reduce latency and improve throughput beyond base architecture.
 
@@ -1643,7 +1643,7 @@ Savings:
 
 ---
 
-### 5.9 Security and Fraud Detection
+### 5.13 Security and Fraud Detection
 
 **Problem:** Protect user accounts and detect malicious activity.
 
@@ -1786,7 +1786,7 @@ WHERE round_trip_count >= 10;
 
 ---
 
-### 5.10 Cost Analysis
+### 5.14 Cost Analysis
 
 **Monthly Infrastructure Cost Breakdown:**
 

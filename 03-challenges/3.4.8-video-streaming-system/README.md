@@ -812,7 +812,7 @@ Streamer → Ingest (RTMP) → Live Transcoder → CDN → Viewers
 
 ## 13. Interview Discussion Points
 
-### 14.1 Why Kafka Over SQS for Transcode Queue?
+### 13.1 Why Kafka Over SQS for Transcode Queue?
 
 **Kafka Advantages**:
 
@@ -826,7 +826,7 @@ Streamer → Ingest (RTMP) → Live Transcoder → CDN → Viewers
 - Want fully managed service
 - Don't need ordering
 
-### 14.2 Why NoSQL Over SQL for Metadata?
+### 13.2 Why NoSQL Over SQL for Metadata?
 
 **Cassandra Advantages**:
 
@@ -840,7 +840,7 @@ Streamer → Ingest (RTMP) → Live Transcoder → CDN → Viewers
 - Small scale (<1M videos)
 - ACID transactions required
 
-### 14.3 HLS vs DASH?
+### 13.3 HLS vs DASH?
 
 **HLS (Apple)**:
 
@@ -856,7 +856,7 @@ Streamer → Ingest (RTMP) → Live Transcoder → CDN → Viewers
 
 **Decision**: Use HLS for broader compatibility
 
-### 14.4 How to Handle Copyright Detection?
+### 13.4 How to Handle Copyright Detection?
 
 **Content ID System**:
 

@@ -931,7 +931,7 @@ Breakdown:
 
 ## 14. Real-World Examples
 
-### 15.1 NASDAQ (US Stock Exchange)
+### 14.1 NASDAQ (US Stock Exchange)
 
 **Scale:**
 
@@ -953,7 +953,7 @@ Breakdown:
 - Halt/resume trading (circuit breakers)
 - Multi-tier market data (Level 1, 2, 3)
 
-### 15.2 CME Group (Futures Exchange)
+### 14.2 CME Group (Futures Exchange)
 
 **Scale:**
 
@@ -975,7 +975,7 @@ Breakdown:
 - Sub-10μs latency (fastest in industry)
 - 24/7 trading (futures never close)
 
-### 15.3 Coinbase (Crypto Exchange)
+### 14.3 Coinbase (Crypto Exchange)
 
 **Scale:**
 

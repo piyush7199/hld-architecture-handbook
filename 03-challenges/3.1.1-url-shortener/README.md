@@ -161,7 +161,7 @@ Related component — [Caching](../../02-components/2.2-caching/2.2.1-caching-de
 
 ## 4. Detailed Component Design
 
-### 3.1 Data Model and Storage
+### 4.1 Data Model and Storage
 
 Since we require **ACID** properties (we cannot afford to lose the mapping or have conflicting keys) and the total data
 volume is manageable ($\sim 1.8 \text{TB}$), we start with a **Relational Database (PostgreSQL)**.
@@ -182,7 +182,7 @@ volume is manageable ($\sim 1.8 \text{TB}$), we start with a **Relational Databa
 The table must be **sharded** horizontally by the `short_alias` to distribute the read/write load across multiple
 database instances. This is because lookups are based on the primary key, making lookups efficient across shards.
 
-### 3.2 Alias Generation Strategy
+### 4.2 Alias Generation Strategy
 
 The alias must be short (7-8 characters), unique, and URL-safe.
 
@@ -288,7 +288,7 @@ Client                Shortening Service    ID Generator    Database          Ca
   │                          │                    │            │               │
 ```
 
-### 3.3 Redirection Strategy (The Read Path)
+### 4.3 Redirection Strategy (The Read Path)
 
 The Read Path must prioritize speed and offload the database.
 

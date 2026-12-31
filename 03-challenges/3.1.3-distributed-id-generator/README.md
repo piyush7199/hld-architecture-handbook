@@ -160,7 +160,7 @@ Our need: 100K IDs/sec (well within capacity)
 
 ## 4. Detailed Component Design
 
-### 3.1 Snowflake ID Structure
+### 4.1 Snowflake ID Structure
 
 #### 64-bit Layout
 
@@ -204,7 +204,7 @@ S: Sign bit (always 0 for positive)
 
 ---
 
-### 3.2 Snowflake Algorithm Implementation
+### 4.2 Snowflake Algorithm Implementation
 
 #### Core Algorithm
 
@@ -269,7 +269,7 @@ parsed = generator.parse_id(id1)
 
 ---
 
-### 3.3 Worker ID Assignment
+### 4.3 Worker ID Assignment
 
 #### Challenge
 
@@ -324,7 +324,7 @@ workers:
 
 ---
 
-### 3.4 Clock Synchronization & Drift Handling
+### 4.4 Clock Synchronization & Drift Handling
 
 #### Problem: Clock Drift
 
@@ -494,7 +494,7 @@ INSERT INTO users (name) VALUES ('Alice');
 
 ## 6. Handling Edge Cases & Failures
 
-### 5.1 Sequence Exhaustion
+### 6.1 Sequence Exhaustion
 
 **Problem:** Node needs to generate > 4,096 IDs in 1 millisecond
 
@@ -524,7 +524,7 @@ if sequence == 0:  // Overflowed
 
 ---
 
-### 5.2 Worker ID Conflicts
+### 6.2 Worker ID Conflicts
 
 **Problem:** Two nodes accidentally get same worker ID
 
@@ -554,7 +554,7 @@ IDGeneratorWithDuplicateDetection:
 
 ---
 
-### 5.3 Clock Drift Monitoring
+### 6.3 Clock Drift Monitoring
 
 ```
 // Monitoring metrics
