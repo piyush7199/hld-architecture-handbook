@@ -595,7 +595,7 @@ Region US          Region EU          Region Asia
 
 **Why It's Bad:**
 
-- ❌ **Memory Cost:** $45 \text{PB}$ in Redis = $\$$millions/year
+- ❌ **Memory Cost:** $45 \text{PB}$ in Redis = millions of dollars per year
 - ❌ **Volatile:** Redis data lost if cluster fails (need RDB/AOF)
 - ❌ **Limited Query:** Can't efficiently query by timestamp range
 

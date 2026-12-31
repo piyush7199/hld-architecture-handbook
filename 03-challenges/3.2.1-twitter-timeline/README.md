@@ -233,7 +233,7 @@ SELECT * FROM user_timeline WHERE user_id = ? LIMIT 50;
 **Why Cassandra?**
 
 - Optimized for high-throughput writes (fanout writes billions of timeline entries/day)
-- Cheap storage compared to Redis ($\sim \$50$/TB vs $\sim \$500$/TB)
+- Cheap storage compared to Redis (≈ USD 50/TB vs ≈ USD 500/TB)
 - Naturally scales horizontally via consistent hashing
 - Query pattern is simple: `user_id` → list of `tweet_ids`
 
