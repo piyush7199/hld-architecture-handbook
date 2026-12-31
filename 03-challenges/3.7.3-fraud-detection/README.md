@@ -1,5 +1,7 @@
 # 3.7.3 Design a Real-Time Fraud Detection System
 
+[← Previous — 3.7.2 Job Scheduler](../3.7.2-job-scheduler/README.md) · [Challenges](../README.md) · [Next — 3.7.4 Search Engine →](../3.7.4-search-engine/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -372,3 +374,7 @@ Blocking a legitimate transaction angers the customer. For borderline cases (sco
 **Google Pay:** Federated learning (models trained on-device without sending raw data to server).
 
 **Visa/Mastercard:** Network-level fraud scoring (they see patterns across all cards globally).
+
+---
+
+[← Previous — 3.7.2 Job Scheduler](../3.7.2-job-scheduler/README.md) · [Challenges](../README.md) · [Next — 3.7.4 Search Engine →](../3.7.4-search-engine/README.md)

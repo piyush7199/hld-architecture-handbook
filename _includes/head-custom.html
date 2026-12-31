@@ -1,0 +1,19 @@
+<link rel="stylesheet" href="{{ '/assets/search.css' | relative_url }}">
+<template id="topic-search-template">
+  <div class="topic-search" role="search" data-index="{{ '/assets/topics.json' | relative_url }}">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="10" cy="10" r="7"></circle>
+      <path d="m15 15 6 6"></path>
+    </svg>
+    <input type="search" role="combobox" aria-label="Search handbook topics" aria-autocomplete="list"
+           aria-controls="topic-results" aria-expanded="false" autocomplete="off" spellcheck="false"
+           placeholder="Search topics by name or number">
+    <kbd aria-hidden="true">/</kbd>
+    <div class="topic-popup" hidden>
+      <div id="topic-results" role="listbox" aria-label="Matching topics"></div>
+      <div role="status"></div>
+    </div>
+  </div>
+</template>
+<script defer src="{{ '/assets/search.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/handbook.js' | relative_url }}"></script>

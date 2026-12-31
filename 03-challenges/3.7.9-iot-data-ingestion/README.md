@@ -1,5 +1,7 @@
 # 3.7.9 Design an IoT Data Ingestion System
 
+[← Previous — 3.7.8 Multiplayer Game Backend](../3.7.8-multiplayer-game-backend/README.md) · [Challenges](../README.md) · [Next — 3.7.10 Distributed Task Queue →](../3.7.10-distributed-task-queue/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -175,3 +177,7 @@ MQTT offers persistent subscriptions for commands and small publishes. HTTPS wit
 ## 7. Recovery Exercise
 
 Disconnect a sensor just after its broker acknowledgment. Reboot it, publish a fresh reading, then replay its old buffer twice. Verify the old reading appears once in history, the latest value stays fresh and the device receives a durable receipt for each distinct ID.
+
+---
+
+[← Previous — 3.7.8 Multiplayer Game Backend](../3.7.8-multiplayer-game-backend/README.md) · [Challenges](../README.md) · [Next — 3.7.10 Distributed Task Queue →](../3.7.10-distributed-task-queue/README.md)

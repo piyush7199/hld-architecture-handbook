@@ -1,5 +1,7 @@
 # 3.4.2 Design a Global News Feed (Google News/Aggregator)
 
+[← Previous — 3.4.1 Stock Exchange](../3.4.1-stock-exchange/README.md) · [Challenges](../README.md) · [Next — 3.4.3 Monitoring System →](../3.4.3-monitoring-system/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1161,3 +1163,7 @@ Example:
 
 - *Information Retrieval* by Manning, Raghavan, Schütze - Search algorithms and ranking
 - *Mining of Massive Datasets* by Leskovec, Rajaraman, Ullman - LSH, similarity search, clustering
+
+---
+
+[← Previous — 3.4.1 Stock Exchange](../3.4.1-stock-exchange/README.md) · [Challenges](../README.md) · [Next — 3.4.3 Monitoring System →](../3.4.3-monitoring-system/README.md)

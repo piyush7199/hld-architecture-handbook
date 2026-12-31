@@ -1,5 +1,7 @@
 # 3.5.4 Design Instagram/Pinterest Feed (Media-Heavy, Personalized)
 
+[← Previous — 3.5.3 YouTube Top K](../3.5.3-youtube-top-k/README.md) · [Challenges](../README.md) · [Next — 3.5.5 Live Commenting →](../3.5.5-live-commenting/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -112,7 +114,7 @@ Related component — [CDN](../../02-components/2.2-caching/2.2.4-cdn-deep-dive.
 | **Media per Feed View** | 50 images                                         | 50 images           |
 | **Bandwidth per View**  | $50 \times 500 \text{KB}$                         | $25$ MB             |
 | **Daily Bandwidth**     | $10B \times 25 \text{MB}$                         | $250$ PB/day        |
-| **Monthly CDN Cost**    | $250 \text{PB} \times 30 \times \$0.02/\text{GB}$ | $\sim \$150M/month$ |
+| **Monthly CDN Cost**    | 250,000,000 GB/day × 30 days × USD 0.02/GB | ≈ USD 150M/month |
 
 **Key Insight**: CDN bandwidth cost is the dominant infrastructure expense, making image optimization critical.
 
@@ -1234,7 +1236,7 @@ Total: 1ms
 | What You Gain                                   | What You Sacrifice                                    |
 |-------------------------------------------------|-------------------------------------------------------|
 | ✅ **Ultra-low feed latency** ($< 150$ ms)       | ❌ Eventual consistency (feed may be stale by seconds) |
-| ✅ **Petabyte-scale media storage**              | ❌ High CDN costs ($\sim \$150$M/month)                |
+| ✅ **Petabyte-scale media storage**              | ❌ High CDN costs (≈ USD 150M/month)                |
 | ✅ **Highly personalized recommendations**       | ❌ Expensive ML training ($\sim 10$K GPU hours/day)    |
 | ✅ **Real-time engagement** (likes, comments)    | ❌ Hot key problem (requires distributed counters)     |
 | ✅ **Global availability** (multi-region)        | ❌ Complex cross-region replication                    |
@@ -1475,7 +1477,7 @@ function can_view_post(viewer_id, post):
 3. **Compress older images** → Save $10M/month in storage
 4. **Use spot instances for ML training** → Save $2.5M/month
 
-**Revenue**: $\sim \$50$B/year (ads) → Infrastructure is $\sim 6$% of revenue
+**Revenue**: ≈ USD 50B/year (ads) → Infrastructure is $\sim 6$% of revenue
 
 ---
 
@@ -1602,3 +1604,7 @@ CREATE TABLE post_product_tags (
 - Allow users to mint posts as NFTs
 - Blockchain integration for ownership verification
 - Decentralized storage (IPFS) for permanence
+
+---
+
+[← Previous — 3.5.3 YouTube Top K](../3.5.3-youtube-top-k/README.md) · [Challenges](../README.md) · [Next — 3.5.5 Live Commenting →](../3.5.5-live-commenting/README.md)

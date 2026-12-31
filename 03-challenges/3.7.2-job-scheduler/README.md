@@ -1,5 +1,7 @@
 # 3.7.2 Design a Distributed Job Scheduler
 
+[← Previous — 3.7.1 File Storage System](../3.7.1-file-storage-system/README.md) · [Challenges](../README.md) · [Next — 3.7.3 Fraud Detection →](../3.7.3-fraud-detection/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -344,3 +346,7 @@ Topic: batch         (priority 8-10) → Large worker pool, optimized for throug
 **Celery (Python):** Task queue with scheduling. Workers are Python processes. Limited dependency support.
 
 **Sidekiq (Ruby) / BullMQ (Node):** Redis-backed, lightweight, good for web applications.
+
+---
+
+[← Previous — 3.7.1 File Storage System](../3.7.1-file-storage-system/README.md) · [Challenges](../README.md) · [Next — 3.7.3 Fraud Detection →](../3.7.3-fraud-detection/README.md)

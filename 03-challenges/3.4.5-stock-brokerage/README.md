@@ -1,5 +1,7 @@
 # 3.4.5 Design a Stock Brokerage Platform (Zerodha/Groww)
 
+[← Previous — 3.4.4 Recommendation System](../3.4.4-recommendation-system/README.md) · [Challenges](../README.md) · [Next — 3.4.6 Collaborative Editor →](../3.4.6-collaborative-editor/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1058,7 +1060,7 @@ Disadvantage: Ignores market volume patterns
 
 ---
 
-### 5.6 FIX Protocol Integration (Exchange Connectivity)
+### 5.10 FIX Protocol Integration (Exchange Connectivity)
 
 **Problem:** Communicate with stock exchanges (NSE/BSE) for order routing and market data using industry-standard FIX
 protocol.
@@ -1300,7 +1302,7 @@ Total: ~100ms (order placed to user notification)
 
 ---
 
-### 5.7 Risk Management System
+### 5.11 Risk Management System
 
 **Problem:** Prevent users from taking excessive risk that could lead to default (user loses more than account value).
 
@@ -1506,7 +1508,7 @@ Example:
 
 ---
 
-### 5.8 Performance Optimization Techniques
+### 5.12 Performance Optimization Techniques
 
 **Problem:** Further reduce latency and improve throughput beyond base architecture.
 
@@ -1641,7 +1643,7 @@ Savings:
 
 ---
 
-### 5.9 Security and Fraud Detection
+### 5.13 Security and Fraud Detection
 
 **Problem:** Protect user accounts and detect malicious activity.
 
@@ -1784,7 +1786,7 @@ WHERE round_trip_count >= 10;
 
 ---
 
-### 5.10 Cost Analysis
+### 5.14 Cost Analysis
 
 **Monthly Infrastructure Cost Breakdown:**
 
@@ -2189,3 +2191,7 @@ Node.js (Single-Threaded Event Loop)
 
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Event sourcing, WebSocket patterns, financial systems
 - *Building Microservices* by Sam Newman - Event-driven architecture patterns
+
+---
+
+[← Previous — 3.4.4 Recommendation System](../3.4.4-recommendation-system/README.md) · [Challenges](../README.md) · [Next — 3.4.6 Collaborative Editor →](../3.4.6-collaborative-editor/README.md)

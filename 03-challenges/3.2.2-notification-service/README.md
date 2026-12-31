@@ -1,5 +1,7 @@
 # 3.2.2 Design a Notification Service
 
+[← Previous — 3.2.1 Twitter Timeline](../3.2.1-twitter-timeline/README.md) · [Challenges](../README.md) · [Next — 3.2.3 Web Crawler →](../3.2.3-web-crawler/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -198,6 +200,8 @@ ensuring resilience and scalability.
 
 ---
 
+<!-- {% raw %} -->
+
 ## 4. Data Model
 
 ### 4.1 User Preferences (PostgreSQL)
@@ -315,6 +319,8 @@ CREATE INDEX idx_device_tokens_token ON device_tokens(device_token);
 **Caching Strategy**: Cache active device tokens in Redis for fast lookup.
 
 ---
+
+<!-- {% endraw %} -->
 
 ## 5. Component Design
 
@@ -1111,3 +1117,7 @@ Use **ELK Stack** (Elasticsearch, Logstash, Kibana) for centralized logging:
   event-driven architecture
 - *Building Microservices* by Sam Newman - Microservices patterns and best practices
 - *Kafka: The Definitive Guide* by Neha Narkhede - Comprehensive guide to Apache Kafka
+
+---
+
+[← Previous — 3.2.1 Twitter Timeline](../3.2.1-twitter-timeline/README.md) · [Challenges](../README.md) · [Next — 3.2.3 Web Crawler →](../3.2.3-web-crawler/README.md)

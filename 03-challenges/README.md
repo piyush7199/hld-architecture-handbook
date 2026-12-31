@@ -1,6 +1,6 @@
 # System design challenges
 
-Choose one of the 38 challenges below. Start with its quick overview and answer the interview question before reading the solution. In the full design, trace one request and predict what happens if a dependency fails halfway through.
+Choose a challenge below. Start with its quick overview and answer the interview question before reading the solution. In the full design, trace one request and predict what happens if a dependency fails halfway through.
 
 ## How to use a challenge
 

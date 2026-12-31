@@ -1,5 +1,7 @@
 # Stripe and the payment response that never arrived
 
+[← Previous — Twitter](./twitter-timeline.md) · [Case studies](./README.md)
+
 A customer confirms a $49 order. The connection drops. Their order page still says “Pay now,” but a bank notification has already appeared. Should the checkout service try again?
 
 **The decision.** Give each payment operation a durable identity and record what the merchant knows about its outcome. A timeout leaves that outcome unknown. Treating it as a decline can lead to a second payment.
@@ -86,4 +88,8 @@ For this single-package order, one. The event ledger can contain two distinct ev
 
 ## Practice in the handbook
 
-Connect [idempotency](../01-principles/1.1.7-idempotency.md) to the [payment gateway challenge](../03-challenges/3.5.1-payment-gateway/). Then extend the [checkout challenge](../03-challenges/3.7.5-ecommerce-checkout/) with a stock hold that expires while the payment outcome is unknown.
+Connect [idempotency](../01-principles/1.7-idempotency.md) to the [payment gateway challenge](../03-challenges/3.5.1-payment-gateway/). Then extend the [checkout challenge](../03-challenges/3.7.5-ecommerce-checkout/) with a stock hold that expires while the payment outcome is unknown.
+
+---
+
+[← Previous — Twitter](./twitter-timeline.md) · [Case studies](./README.md)

@@ -1,0 +1,43 @@
+theme: jekyll-theme-primer
+plugins:
+  - jekyll-redirect-from
+
+# Keep published bookmarks working after simplifying the principle numbers.
+defaults:
+  - scope: {path: "01-principles/1.1-cap-theorem.md"}
+    values: {redirect_from: "/01-principles/1.1.1-cap-theorem.html"}
+  - scope: {path: "01-principles/1.2-latency-throughput-scale.md"}
+    values: {redirect_from: "/01-principles/1.1.2-latency-throughput-scale.html"}
+  - scope: {path: "01-principles/1.3-availability-reliability.md"}
+    values: {redirect_from: "/01-principles/1.1.3-availability-reliability.html"}
+  - scope: {path: "01-principles/1.4-data-consistency-models.md"}
+    values: {redirect_from: "/01-principles/1.1.4-data-consistency-models.html"}
+  - scope: {path: "01-principles/1.5-back-of-envelope-calculations.md"}
+    values: {redirect_from: "/01-principles/1.1.5-back-of-envelope-calculations.html"}
+  - scope: {path: "01-principles/1.6-failure-modes-fault-tolerance.md"}
+    values: {redirect_from: "/01-principles/1.1.6-failure-modes-fault-tolerance.html"}
+  - scope: {path: "01-principles/1.7-idempotency.md"}
+    values: {redirect_from: "/01-principles/1.1.7-idempotency.html"}
+  - scope: {path: "01-principles/1.8-data-partitioning-sharding.md"}
+    values: {redirect_from: "/01-principles/1.1.8-data-partitioning-sharding.html"}
+  - scope: {path: "01-principles/1.9-replication-strategies.md"}
+    values: {redirect_from: "/01-principles/1.1.9-replication-strategies.html"}
+  - scope: {path: "01-principles/1.10-message-delivery-guarantees.md"}
+    values: {redirect_from: "/01-principles/1.1.10-message-delivery-guarantees.html"}
+  - scope: {path: "01-principles/1.11-pacelc-theorem-consensus.md"}
+    values: {redirect_from: "/01-principles/1.1.11-pacelc-theorem-consensus.html"}
+  - scope: {path: "01-principles/1.12-system-architecture-styles.md"}
+    values:
+      redirect_from:
+        - /01-principles/1.2.1-system-architecture-styles.html
+        - /01-principles/1.2.4-domain-driven-design.html
+  - scope: {path: "01-principles/1.13-networking-components.md"}
+    values: {redirect_from: "/01-principles/1.2.2-networking-components.html"}
+  - scope: {path: "01-principles/1.14-api-gateway-servicemesh.md"}
+    values: {redirect_from: "/01-principles/1.2.3-api-gateway-servicemesh.html"}
+  - scope: {path: "01-principles/1.15-service-discovery.md"}
+    values: {redirect_from: "/01-principles/1.2.5-service-discovery.html"}
+  - scope: {path: "01-principles/1.16-multi-region-active-active.md"}
+    values: {redirect_from: "/01-principles/1.2.6-multi-region-active-active.html"}
+  - scope: {path: "01-principles/1.17-hld-interview-playbook.md"}
+    values: {redirect_from: "/01-principles/1.2.7-hld-interview-playbook.html"}

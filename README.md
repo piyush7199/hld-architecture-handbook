@@ -22,15 +22,15 @@ A comprehensive, self-paced system design resource for engineers preparing for S
 
 ## Repository Structure
 
-| Section | Contents | Files |
-|---|---|---|
-| [00-learning-paths](./00-learning-paths) | Structured study plans and topic index | 3 |
-| [01-principles](./01-principles) | Foundational distributed systems theory | 19 |
-| [02-components](./02-components) | 73 component guides and a topic index | 74 |
-| [03-challenges](./03-challenges) | 38 design challenges with six guides each and a shared index | 229 |
-| [04-case-studies](./04-case-studies) | Netflix, Uber, Discord, Cloudflare, Twitter, Stripe teardowns | 7 |
-| [system-design-reference.md](./system-design-reference.md) | Latency numbers, formulas, comparison tables | 1 |
-| [resources-and-further-reading.md](./resources-and-further-reading.md) | Books, papers, courses, blogs | 1 |
+| Section | What you’ll find |
+|---|---|
+| [Learning paths](./00-learning-paths/) | Study plans and a quick reference by question |
+| [Principles](./01-principles/) | The trade-offs behind distributed systems |
+| [Components](./02-components/) | How individual technologies work and when to use them |
+| [Design challenges](./03-challenges/) | Practice problems, diagrams and worked solutions |
+| [Case studies](./04-case-studies/) | Architecture decisions from Netflix, Uber, Discord, Cloudflare, Twitter and Stripe |
+| [System design reference](./system-design-reference.md) | Latency numbers, formulas and comparison tables |
+| [Further reading](./resources-and-further-reading.md) | Books, papers, courses and blogs |
 
 ### Practicing a system design challenge
 
@@ -42,30 +42,29 @@ Pick a problem in the [challenge index](./03-challenges/README.md). Try the inte
 
 | Topic ID | Concept |
 |---|---|
-| 1.1.1 | [CAP Theorem](01-principles/1.1.1-cap-theorem.md) |
-| 1.1.2 | [Latency, Throughput, and Scaling](01-principles/1.1.2-latency-throughput-scale.md) |
-| 1.1.3 | [Availability and Reliability](01-principles/1.1.3-availability-reliability.md) |
-| 1.1.4 | [Data Consistency Models](01-principles/1.1.4-data-consistency-models.md) |
-| 1.1.5 | [Back-of-the-Envelope Calculations](01-principles/1.1.5-back-of-envelope-calculations.md) |
-| 1.1.6 | [Failure Modes and Fault Tolerance](01-principles/1.1.6-failure-modes-fault-tolerance.md) |
-| 1.1.7 | [Idempotency](01-principles/1.1.7-idempotency.md) |
-| 1.1.8 | [Data Partitioning and Sharding](01-principles/1.1.8-data-partitioning-sharding.md) |
-| 1.1.9 | [Replication Strategies](01-principles/1.1.9-replication-strategies.md) |
-| 1.1.10 | [Message Delivery Guarantees](01-principles/1.1.10-message-delivery-guarantees.md) |
-| 1.1.11 | [PACELC Theorem & Consensus Mechanics](01-principles/1.1.11-pacelc-theorem-consensus.md) |
-| 1.2.1 | [System Architecture Styles](01-principles/1.2.1-system-architecture-styles.md) |
-| 1.2.2 | [Networking Components](01-principles/1.2.2-networking-components.md) |
-| 1.2.3 | [API Gateway and Service Mesh](01-principles/1.2.3-api-gateway-servicemesh.md) |
-| 1.2.4 | [Domain-Driven Design (DDD) Basics](01-principles/1.2.4-domain-driven-design.md) |
-| 1.2.5 | [Service Discovery](01-principles/1.2.5-service-discovery.md) |
-| 1.2.6 | [Multi-Region Active-Active Systems](01-principles/1.2.6-multi-region-active-active.md) |
-| 1.2.7 | [The Master HLD System Design Interview Framework](01-principles/1.2.7-hld-interview-playbook.md) |
+| 1.1 | [CAP Theorem](01-principles/1.1-cap-theorem.md) |
+| 1.2 | [Latency, Throughput, and Scaling](01-principles/1.2-latency-throughput-scale.md) |
+| 1.3 | [Availability and Reliability](01-principles/1.3-availability-reliability.md) |
+| 1.4 | [Data Consistency Models](01-principles/1.4-data-consistency-models.md) |
+| 1.5 | [Back-of-the-Envelope Calculations](01-principles/1.5-back-of-envelope-calculations.md) |
+| 1.6 | [Failure Modes and Fault Tolerance](01-principles/1.6-failure-modes-fault-tolerance.md) |
+| 1.7 | [Idempotency](01-principles/1.7-idempotency.md) |
+| 1.8 | [Data Partitioning and Sharding](01-principles/1.8-data-partitioning-sharding.md) |
+| 1.9 | [Replication Strategies](01-principles/1.9-replication-strategies.md) |
+| 1.10 | [Message Delivery Guarantees](01-principles/1.10-message-delivery-guarantees.md) |
+| 1.11 | [PACELC Theorem & Consensus Mechanics](01-principles/1.11-pacelc-theorem-consensus.md) |
+| 1.12 | [System Architecture Styles](01-principles/1.12-system-architecture-styles.md) |
+| 1.13 | [Networking Components](01-principles/1.13-networking-components.md) |
+| 1.14 | [API Gateway and Service Mesh](01-principles/1.14-api-gateway-servicemesh.md) |
+| 1.15 | [Service Discovery](01-principles/1.15-service-discovery.md) |
+| 1.16 | [Multi-Region Active-Active Systems](01-principles/1.16-multi-region-active-active.md) |
+| 1.17 | [High-Level Design Interview Playbook](01-principles/1.17-hld-interview-playbook.md) |
 
 ## Category 2: Components Deep Dive (Folder: [02-components](./02-components))
 
-> **📁 Organized into 10 logical categories for easier navigation:**
+> **📁 Component categories**
 > - 🌐 **Communication** (Protocols, APIs, Real-time, Load Balancers, API Gateway, Service Mesh, DNS)
-> - 🗄️ **Databases** (20 database deep dives including Object Storage, Time Series, Vector DBs, Distributed SQL & CQRS!)
+> - 🗄️ **Databases** (Object Storage, Time Series, Vector DBs, Distributed SQL & CQRS)
 > - ⚡ **Caching** (Redis, Memcached, Consistent Hashing, CDN)
 > - 📨 **Messaging & Streaming** (Kafka, Spark, Flink, Message Queues, Event Sourcing)
 > - 🔒 **Security & Observability** (Auth, OAuth/JWT, Monitoring, Prometheus/Grafana, Logging, ELK Stack, Distributed Tracing)
@@ -75,7 +74,7 @@ Pick a problem in the [challenge index](./03-challenges/README.md). Try the inte
 > - 🛡️ **Resilience Engineering** (Chaos Engineering, Circuit Breakers, Bulkhead, Cascading Failures)
 > - 📐 **API & Schema Evolution** (Protobuf/Avro Schema Registries, Backward/Forward Compatibility)
 
-### 2.0 Communication (Folder: [2.0-communication](./02-components/2.0-communication))
+### [2.0 Communication](./02-components/README.md#20-communication)
 
 | Topic ID | Concept | Focus |
 |---|---|---|
@@ -87,7 +86,7 @@ Pick a problem in the [challenge index](./03-challenges/README.md). Try the inte
 | 2.0.6 | [Service Mesh Deep Dive](02-components/2.0-communication/2.0.6-service-mesh-deep-dive.md) | Sidecar pattern, mTLS, retries, circuit breakers, distributed tracing. |
 | 2.0.7 | [DNS Deep Dive](02-components/2.0-communication/2.0.7-dns-deep-dive.md) | DNS resolution, record types, caching, load balancing, geographic routing. |
 
-### 2.1 Databases (Folder: [2.1-databases](./02-components/2.1-databases)) — 20 Deep Dives
+### [2.1 Databases](./02-components/README.md#21-databases)
 
 #### Core Database Concepts
 
@@ -129,7 +128,7 @@ Pick a problem in the [challenge index](./03-challenges/README.md). Try the inte
 | 2.1.19 | [Distributed SQL Databases Deep Dive](02-components/2.1-databases/2.1.19-distributed-sql-databases-deep-dive.md) | CockroachDB, TiDB, Google Spanner, Raft consensus. |
 | 2.1.20 | [CQRS Deep Dive](02-components/2.1-databases/2.1.20-cqrs-deep-dive.md) | Command-Query Responsibility Segregation, read/write models. |
 
-### 2.2 Caching (Folder: [2.2-caching](./02-components/2.2-caching))
+### [2.2 Caching](./02-components/README.md#22-caching)
 
 | Topic ID | Concept | Focus |
 |---|---|---|
@@ -138,7 +137,7 @@ Pick a problem in the [challenge index](./03-challenges/README.md). Try the inte
 | 2.2.3 | [Memcached Deep Dive](02-components/2.2-caching/2.2.3-memcached-deep-dive.md) | Slab Allocation, LRU Eviction, Multi-Threading. |
 | 2.2.4 | [CDN Deep Dive](02-components/2.2-caching/2.2.4-cdn-deep-dive.md) | Content Delivery Networks, edge caching, invalidation. |
 
-### 2.3 Messaging & Streaming (Folder: [2.3-messaging-streaming](./02-components/2.3-messaging-streaming))
+### [2.3 Messaging and Streaming](./02-components/README.md#23-messaging-and-streaming)
 
 | Topic ID | Concept | Focus |
 |---|---|---|
@@ -152,7 +151,7 @@ Pick a problem in the [challenge index](./03-challenges/README.md). Try the inte
 | 2.3.8 | [Apache Flink Deep Dive](02-components/2.3-messaging-streaming/2.3.8-apache-flink-deep-dive.md) | True Stream Processing, Stateful Operators. |
 | 2.3.9 | [Event Sourcing Deep Dive](02-components/2.3-messaging-streaming/2.3.9-event-sourcing-deep-dive.md) | Immutable event logs, state reconstruction. |
 
-### 2.4 Security & Observability (Folder: [2.4-security-observability](./02-components/2.4-security-observability))
+### [2.4 Security and Observability](./02-components/README.md#24-security-and-observability)
 
 | Topic ID | Concept | Focus |
 |---|---|---|
@@ -163,7 +162,7 @@ Pick a problem in the [challenge index](./03-challenges/README.md). Try the inte
 | 2.4.5 | [ELK Stack & Logging Deep Dive](02-components/2.4-security-observability/2.4.5-elk-stack-logging-deep-dive.md) | Elasticsearch, Logstash, Kibana, Beats. |
 | 2.4.6 | [Distributed Tracing Deep Dive](02-components/2.4-security-observability/2.4.6-distributed-tracing-deep-dive.md) | Jaeger, Zipkin, OpenTelemetry. |
 
-### 2.5 Distributed Algorithms (Folder: [2.5-algorithms](./02-components/2.5-algorithms))
+### [2.5 Distributed Algorithms](./02-components/README.md#25-distributed-algorithms)
 
 | Topic ID | Concept | Focus |
 |---|---|---|
@@ -172,7 +171,7 @@ Pick a problem in the [challenge index](./03-challenges/README.md). Try the inte
 | 2.5.3 | [Distributed Locking](02-components/2.5-algorithms/2.5.3-distributed-locking.md) | Redis locks, TTL, Fencing Tokens. |
 | 2.5.4 | [Bloom Filters](02-components/2.5-algorithms/2.5.4-bloom-filters.md) | Hash Functions, False Positives. |
 
-### 2.6 Infrastructure (Folder: [2.6-infrastructure](./02-components/2.6-infrastructure))
+### [2.6 Infrastructure](./02-components/README.md#26-infrastructure)
 
 | Topic ID | Concept | Focus |
 |---|---|---|
@@ -180,7 +179,7 @@ Pick a problem in the [challenge index](./03-challenges/README.md). Try the inte
 | 2.6.2 | [Configuration Management Deep Dive](02-components/2.6-infrastructure/2.6.2-configuration-management-deep-dive.md) | etcd, Consul, Vault, secrets management. |
 | 2.6.3 | [Infrastructure as Code Deep Dive](02-components/2.6-infrastructure/2.6.3-infrastructure-as-code-deep-dive.md) | Terraform, CloudFormation, Pulumi. |
 
-### 2.7 AI & Generative ML Systems (Folder: [2.7-ai-ml-systems](./02-components/2.7-ai-ml-systems))
+### [2.7 AI and ML Systems](./02-components/README.md#27-ai-and-ml-systems)
 
 | Topic ID | Concept | Focus |
 |---|---|---|
@@ -195,7 +194,7 @@ Pick a problem in the [challenge index](./03-challenges/README.md). Try the inte
 | 2.7.9 | [Multimodal AI Systems](02-components/2.7-ai-ml-systems/2.7.9-multimodal-ai-systems.md) | Vision-language models, audio processing, video understanding, multimodal RAG. |
 | 2.7.10 | [Agentic AI System Design](02-components/2.7-ai-ml-systems/2.7.10-agentic-ai-system-design.md) | ReAct, tool design, memory architecture, multi-agent orchestration, safety, observability. |
 
-### 2.8 Resilience Engineering (Folder: [2.8-resilience-engineering](./02-components/2.8-resilience-engineering))
+### [2.8 Resilience Engineering](./02-components/README.md#28-resilience-engineering)
 
 | Topic ID | Concept | Focus |
 |---|---|---|
@@ -206,7 +205,7 @@ Pick a problem in the [challenge index](./03-challenges/README.md). Try the inte
 | 2.8.5 | [Disaster Recovery and Business Continuity](02-components/2.8-resilience-engineering/2.8.5-disaster-recovery-and-business-continuity.md) | RTO/RPO, active-active vs passive, backup strategies, DR drills, failover mechanisms. |
 | 2.8.6 | [Load Shedding and Backpressure](02-components/2.8-resilience-engineering/2.8.6-load-shedding-and-backpressure.md) | Admission control, priority-based shedding, bounded queues, backpressure propagation. |
 
-### 2.9 API & Schema Evolution (Folder: [2.9-api-schema-design](./02-components/2.9-api-schema-design))
+### [2.9 API and Schema Design](./02-components/README.md#29-api-and-schema-design)
 
 | Topic ID | Concept | Focus |
 |---|---|---|
@@ -308,7 +307,7 @@ follow these guidelines:
 1. **Clarity and Depth:** Content must maintain the project's goal: providing **intuitive**, easy-to-understand
    definitions while retaining technical **depth**.
 2. **Naming Convention:** All new topic files must be placed in the correct category folder (e.g., 01-principles/,
-   02-components/) and follow the format: `[ID]-[short-name].md` (e.g., `1.2.1-architecture-styles.md`).
+   02-components/) and follow the format: `[ID]-[short-name].md` (e.g., `1.12-system-architecture-styles.md`).
 
 ### Template for Adding a New Concept Topic (Category 1 or 2)
 
@@ -333,8 +332,8 @@ technical details.
 
 ---
 
-## ✏️ Design Challenge
-[Create a concise, open-ended question that forces the reader to apply the concepts from the file.]
+## Design Challenge
+[For component guides, give the reader a practical decision to make and explain a possible solution.]
 
 ```
 

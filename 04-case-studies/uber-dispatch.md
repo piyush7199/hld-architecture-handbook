@@ -1,5 +1,7 @@
 # Uber and the cost of choosing the nearest driver
 
+[← Previous — Netflix](./netflix-streaming.md) · [Case studies](./README.md) · [Next — Discord →](./discord-messaging.md)
+
 A rider can see a car across the river. A second car is a little farther away, on the same side of the river. Which driver should get the offer? The answer can change again when a second rider requests a trip.
 
 **The decision.** Geography narrows the search, travel time helps compare pairs, and batching lets the marketplace consider who else needs each driver. A separate operation records the result when an offer is accepted.
@@ -79,4 +81,8 @@ It shortens the search, but two requests can still observe the same available dr
 
 ## Practice in the handbook
 
-Use [data partitioning](../01-principles/1.1.8-data-partitioning-sharding.md) to design a lookup near a cell boundary. Then add a stale acceptance to the [ride matching challenge](../03-challenges/3.3.2-uber-ride-matching/) and trace it using [transactions and idempotency](../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md).
+Use [data partitioning](../01-principles/1.8-data-partitioning-sharding.md) to design a lookup near a cell boundary. Then add a stale acceptance to the [ride matching challenge](../03-challenges/3.3.2-uber-ride-matching/) and trace it using [transactions and idempotency](../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md).
+
+---
+
+[← Previous — Netflix](./netflix-streaming.md) · [Case studies](./README.md) · [Next — Discord →](./discord-messaging.md)

@@ -1,5 +1,7 @@
 # 3.7.7 Design an API Gateway
 
+[← Previous — 3.7.6 Log Aggregation](../3.7.6-log-aggregation/README.md) · [Challenges](../README.md) · [Next — 3.7.8 Multiplayer Game Backend →](../3.7.8-multiplayer-game-backend/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -213,3 +215,7 @@ Shared quota state constrains a caller across nodes but adds a dependency to eac
 | Rate limiting | Redis shared state | Shared store latency vs. per-node inconsistency |
 | Circuit breaker | Per-backend | Prevents cascading failures vs. complexity |
 | Gateway nodes | Local snapshots | Fast routing vs. policy propagation delay |
+
+---
+
+[← Previous — 3.7.6 Log Aggregation](../3.7.6-log-aggregation/README.md) · [Challenges](../README.md) · [Next — 3.7.8 Multiplayer Game Backend →](../3.7.8-multiplayer-game-backend/README.md)

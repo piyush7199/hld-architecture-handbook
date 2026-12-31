@@ -1,5 +1,7 @@
 # 3.3.1 Design a Live Chat System (WhatsApp/Slack)
 
+[← Previous — 3.2.4 Global Rate Limiter](../3.2.4-global-rate-limiter/README.md) · [Challenges](../README.md) · [Next — 3.3.2 Uber Ride Matching →](../3.3.2-uber-ride-matching/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -593,7 +595,7 @@ Region US          Region EU          Region Asia
 
 **Why It's Bad:**
 
-- ❌ **Memory Cost:** $45 \text{PB}$ in Redis = $\$$millions/year
+- ❌ **Memory Cost:** $45 \text{PB}$ in Redis = millions of dollars per year
 - ❌ **Volatile:** Redis data lost if cluster fails (need RDB/AOF)
 - ❌ **Limited Query:** Can't efficiently query by timestamp range
 
@@ -1227,7 +1229,7 @@ Pool 3: Enterprise customer "globex" (dedicated)
   scaling
 - **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - In-memory storage, presence tracking
 - **[2.5.3 Distributed Locking](../../02-components/2.5-algorithms/2.5.3-distributed-locking.md)** - Sequence Manager coordination
-- **[1.2.3 API Gateway & Service Mesh](../../01-principles/1.2.3-api-gateway-servicemesh.md)** - WebSocket routing
+- **[1.14 API Gateway & Service Mesh](../../01-principles/1.14-api-gateway-servicemesh.md)** - WebSocket routing
 - **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5-algorithms/2.5.1-rate-limiting-algorithms.md)** - Spam prevention
 
 ### Related Design Challenges
@@ -1250,3 +1252,7 @@ Pool 3: Enterprise customer "globex" (dedicated)
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Chapters on message queues, ordering, and real-time
   systems
 - *High Performance Browser Networking* by Ilya Grigorik - WebSocket optimization and real-time communication
+
+---
+
+[← Previous — 3.2.4 Global Rate Limiter](../3.2.4-global-rate-limiter/README.md) · [Challenges](../README.md) · [Next — 3.3.2 Uber Ride Matching →](../3.3.2-uber-ride-matching/README.md)

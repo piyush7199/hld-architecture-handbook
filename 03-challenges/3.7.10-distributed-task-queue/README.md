@@ -1,5 +1,7 @@
 # 3.7.10 Design a Distributed Task Queue (Celery/BullMQ-Scale)
 
+[← Previous — 3.7.9 IoT Data Ingestion](../3.7.9-iot-data-ingestion/README.md) · [Challenges](../README.md) · [Next — Netflix →](../../04-case-studies/netflix-streaming.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -124,3 +126,7 @@ A transactional queue makes scheduling and lease inspection explicit. An append-
 ## 8. Recovery Exercise
 
 Submit a delayed task twice under one key. Check that it becomes eligible once and never runs early. Kill the first worker after its external effect, allow a second worker to claim the task, then send the first worker's late acknowledgment. Verify that the stale epoch is rejected, the new lease survives and one durable result is recorded.
+
+---
+
+[← Previous — 3.7.9 IoT Data Ingestion](../3.7.9-iot-data-ingestion/README.md) · [Challenges](../README.md) · [Next — Netflix →](../../04-case-studies/netflix-streaming.md)

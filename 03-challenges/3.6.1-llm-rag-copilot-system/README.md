@@ -1,5 +1,7 @@
 # 3.6.1 Design an Enterprise LLM and RAG Copilot
 
+[← Previous — 3.5.8 Single Sign-On (SSO)](../3.5.8-single-sign-on-sso/README.md) · [Challenges](../README.md) · [Next — 3.7.1 File Storage System →](../3.7.1-file-storage-system/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -139,3 +141,7 @@ When one search backend fails, use the remaining authorized path only if evidenc
 Test exact identifiers, ambiguous terms, conflicting sources, unanswerable questions and recently revoked documents. Compare lexical, vector and hybrid recall on the same authorized corpus. Score citation support and abstention independently of retrieval. Treat an unauthorized passage in the prompt as a failure even if the response hides it.
 
 Canary a new embedding model against a separate compatible index. Keep the previous model and index paired for rollback. Monitor first-token latency by context size, tokens per second, queue time, access-check failures, stale citations and cold-start behavior.
+
+---
+
+[← Previous — 3.5.8 Single Sign-On (SSO)](../3.5.8-single-sign-on-sso/README.md) · [Challenges](../README.md) · [Next — 3.7.1 File Storage System →](../3.7.1-file-storage-system/README.md)

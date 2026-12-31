@@ -1,5 +1,7 @@
 # 3.1.1 Design URL Shortener (TinyURL/Bitly)
 
+[← Previous — 2.9.4 gRPC and Protocol Buffers](../../02-components/2.9-api-schema-design/2.9.4-grpc-and-protobuf-deep-dive.md) · [Challenges](../README.md) · [Next — 3.1.2 Distributed Cache →](../3.1.2-distributed-cache/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -159,7 +161,7 @@ Related component — [Caching](../../02-components/2.2-caching/2.2.1-caching-de
 
 ## 4. Detailed Component Design
 
-### 3.1 Data Model and Storage
+### 4.1 Data Model and Storage
 
 Since we require **ACID** properties (we cannot afford to lose the mapping or have conflicting keys) and the total data
 volume is manageable ($\sim 1.8 \text{TB}$), we start with a **Relational Database (PostgreSQL)**.
@@ -180,7 +182,7 @@ volume is manageable ($\sim 1.8 \text{TB}$), we start with a **Relational Databa
 The table must be **sharded** horizontally by the `short_alias` to distribute the read/write load across multiple
 database instances. This is because lookups are based on the primary key, making lookups efficient across shards.
 
-### 3.2 Alias Generation Strategy
+### 4.2 Alias Generation Strategy
 
 The alias must be short (7-8 characters), unique, and URL-safe.
 
@@ -286,7 +288,7 @@ Client                Shortening Service    ID Generator    Database          Ca
   │                          │                    │            │               │
 ```
 
-### 3.3 Redirection Strategy (The Read Path)
+### 4.3 Redirection Strategy (The Read Path)
 
 The Read Path must prioritize speed and offload the database.
 
@@ -1531,9 +1533,9 @@ Challenges:
 - **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - Caching strategies
 - **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5-algorithms/2.5.1-rate-limiting-algorithms.md)** - Token
   bucket, sliding window
-- **[1.1.2 Horizontal vs Vertical Scaling](../../01-principles/1.1.2-latency-throughput-scale.md)** - Scaling
+- **[1.2 Horizontal vs Vertical Scaling](../../01-principles/1.2-latency-throughput-scale.md)** - Scaling
   strategies
-- **[1.1.1 CAP Theorem](../../01-principles/1.1.1-cap-theorem.md)** - Consistency trade-offs
+- **[1.1 CAP Theorem](../../01-principles/1.1-cap-theorem.md)** - Consistency trade-offs
 
 ### Related Design Challenges
 
@@ -1555,3 +1557,7 @@ Challenges:
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Chapters on caching and partitioning
 - *System Design Interview Vol 1* by Alex Xu - URL shortener design patterns
 - *Database Internals* by Alex Petrov - B-tree indexing and query optimization
+
+---
+
+[← Previous — 2.9.4 gRPC and Protocol Buffers](../../02-components/2.9-api-schema-design/2.9.4-grpc-and-protobuf-deep-dive.md) · [Challenges](../README.md) · [Next — 3.1.2 Distributed Cache →](../3.1.2-distributed-cache/README.md)

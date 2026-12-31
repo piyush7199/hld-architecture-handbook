@@ -1,5 +1,7 @@
 # 3.4.7 Design an Online Code Editor / Judge (LeetCode / HackerRank)
 
+[← Previous — 3.4.6 Collaborative Editor](../3.4.6-collaborative-editor/README.md) · [Challenges](../README.md) · [Next — 3.4.8 Video Streaming System →](../3.4.8-video-streaming-system/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1423,7 +1425,7 @@ Cannot trust client for competitive programming (cheating too easy). Need server
 
 ## 12. Future Enhancements
 
-### 13.1 AI-Powered Code Review
+### 12.1 AI-Powered Code Review
 
 **Feature:**
 
@@ -1439,7 +1441,7 @@ Cannot trust client for competitive programming (cheating too easy). Need server
 
 ---
 
-### 13.2 Live Collaborative Debugging
+### 12.2 Live Collaborative Debugging
 
 **Feature:**
 
@@ -1455,7 +1457,7 @@ Cannot trust client for competitive programming (cheating too easy). Need server
 
 ---
 
-### 13.3 GPU-Accelerated Judging
+### 12.3 GPU-Accelerated Judging
 
 **Feature:**
 
@@ -1537,7 +1539,7 @@ Cannot trust client for competitive programming (cheating too easy). Need server
   ** - Queue-based architecture
 - **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Submission queue
   implementation
-- **[1.1.2 Latency, Throughput, Scale](../../01-principles/1.1.2-latency-throughput-scale.md)** - Scaling strategies
+- **[1.2 Latency, Throughput, Scale](../../01-principles/1.2-latency-throughput-scale.md)** - Scaling strategies
 - **[2.4.1 Security Fundamentals](../../02-components/2.4-security-observability/2.4.1-security-fundamentals.md)** -
   Security principles, sandboxing
 - **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Database sharding strategies
@@ -1561,3 +1563,7 @@ Cannot trust client for competitive programming (cheating too easy). Need server
 
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Queue-based architectures, distributed systems
 - *The Linux Programming Interface* by Michael Kerrisk - Process isolation, cgroups, namespaces
+
+---
+
+[← Previous — 3.4.6 Collaborative Editor](../3.4.6-collaborative-editor/README.md) · [Challenges](../README.md) · [Next — 3.4.8 Video Streaming System →](../3.4.8-video-streaming-system/README.md)

@@ -40,6 +40,8 @@ document references these functions.
 
 ---
 
+<!-- {% raw %} -->
+
 ## 1. Notification Service Core
 
 ### processNotification()
@@ -275,6 +277,8 @@ function enrichTemplate(template, variables):
 **Space Complexity:** $O(m)$
 
 ---
+
+<!-- {% endraw %} -->
 
 ## 2. Idempotency & Deduplication
 

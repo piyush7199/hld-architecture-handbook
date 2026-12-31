@@ -1,5 +1,7 @@
 # 3.3.3 Design an E-commerce Flash Sale System (High-Contention Inventory)
 
+[← Previous — 3.3.2 Uber Ride Matching](../3.3.2-uber-ride-matching/README.md) · [Challenges](../README.md) · [Next — 3.3.4 Distributed Database →](../3.3.4-distributed-database/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1316,3 +1318,7 @@ challenges are:
 The architecture scales from 100 items to 10,000+ items by sharding Redis keys and increasing infrastructure capacity.
 The patterns learned here apply to any high-contention, limited-resource system: concert tickets, limited edition
 sneakers, vaccine appointments, etc.
+
+---
+
+[← Previous — 3.3.2 Uber Ride Matching](../3.3.2-uber-ride-matching/README.md) · [Challenges](../README.md) · [Next — 3.3.4 Distributed Database →](../3.3.4-distributed-database/README.md)

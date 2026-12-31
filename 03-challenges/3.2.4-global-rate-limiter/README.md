@@ -1,5 +1,7 @@
 # 3.2.4 Design a Global Rate Limiter
 
+[← Previous — 3.2.3 Web Crawler](../3.2.3-web-crawler/README.md) · [Challenges](../README.md) · [Next — 3.3.1 Live Chat System →](../3.3.1-live-chat-system/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -740,7 +742,7 @@ provides more flexibility.
 - **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - In-memory storage, atomic operations
 - **[2.2.2 Consistent Hashing](../../02-components/2.2-caching/2.2.2-consistent-hashing.md)** - Distributing load across Redis
   shards
-- **[1.2.3 API Gateway & Service Mesh](../../01-principles/1.2.3-api-gateway-servicemesh.md)** - Gateway architecture
+- **[1.14 API Gateway & Service Mesh](../../01-principles/1.14-api-gateway-servicemesh.md)** - Gateway architecture
 - **[2.5.3 Distributed Locking](../../02-components/2.5-algorithms/2.5.3-distributed-locking.md)** - Why locks are not needed for rate
   limiting
 
@@ -764,3 +766,7 @@ provides more flexibility.
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Chapters on distributed systems, consistency, and rate
   limiting
 - *Redis in Action* by Josiah Carlson - Redis patterns and best practices
+
+---
+
+[← Previous — 3.2.3 Web Crawler](../3.2.3-web-crawler/README.md) · [Challenges](../README.md) · [Next — 3.3.1 Live Chat System →](../3.3.1-live-chat-system/README.md)

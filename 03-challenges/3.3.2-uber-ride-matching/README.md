@@ -1,5 +1,7 @@
 # 3.3.2 Design Uber/Lyft Ride Matching System
 
+[← Previous — 3.3.1 Live Chat System](../3.3.1-live-chat-system/README.md) · [Challenges](../README.md) · [Next — 3.3.3 Flash Sale →](../3.3.3-flash-sale/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1279,3 +1281,7 @@ For new rider C:
 
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Chapters on geo-spatial indexing and real-time systems
 - *Redis in Action* by Josiah Carlson - Redis Geo commands and patterns
+
+---
+
+[← Previous — 3.3.1 Live Chat System](../3.3.1-live-chat-system/README.md) · [Challenges](../README.md) · [Next — 3.3.3 Flash Sale →](../3.3.3-flash-sale/README.md)

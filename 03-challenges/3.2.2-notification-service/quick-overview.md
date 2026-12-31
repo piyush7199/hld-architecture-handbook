@@ -92,6 +92,8 @@ guarantees delivery even during third-party service outages, and provides tracki
 
 ---
 
+<!-- {% raw %} -->
+
 ## Data Model
 
 ### User Preferences (PostgreSQL)
@@ -135,6 +137,8 @@ For push notifications, store device tokens:
 - **Caching Strategy:** Cache active device tokens in Redis for fast lookup
 
 ---
+
+<!-- {% endraw %} -->
 
 ## Architecture Flow
 

@@ -672,6 +672,8 @@ Metrics:
 
 ---
 
+<!-- {% raw %} -->
+
 ## 6. Template-Based vs Hard-Coded Notifications
 
 ### The Problem
@@ -807,6 +809,8 @@ Track your order: {{tracking_url}}
 - **Intercom**: Message templates with liquid syntax
 
 ---
+
+<!-- {% endraw %} -->
 
 ## 7. Push Model vs Pull Model
 

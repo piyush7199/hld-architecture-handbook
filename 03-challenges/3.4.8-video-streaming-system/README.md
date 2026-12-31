@@ -1,5 +1,7 @@
 # 3.4.8 Design a Video Streaming System (YouTube / Netflix)
 
+[← Previous — 3.4.7 Online Code Judge](../3.4.7-online-code-judge/README.md) · [Challenges](../README.md) · [Next — 3.5.1 Payment Gateway →](../3.5.1-payment-gateway/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -810,7 +812,7 @@ Streamer → Ingest (RTMP) → Live Transcoder → CDN → Viewers
 
 ## 13. Interview Discussion Points
 
-### 14.1 Why Kafka Over SQS for Transcode Queue?
+### 13.1 Why Kafka Over SQS for Transcode Queue?
 
 **Kafka Advantages**:
 
@@ -824,7 +826,7 @@ Streamer → Ingest (RTMP) → Live Transcoder → CDN → Viewers
 - Want fully managed service
 - Don't need ordering
 
-### 14.2 Why NoSQL Over SQL for Metadata?
+### 13.2 Why NoSQL Over SQL for Metadata?
 
 **Cassandra Advantages**:
 
@@ -838,7 +840,7 @@ Streamer → Ingest (RTMP) → Live Transcoder → CDN → Viewers
 - Small scale (<1M videos)
 - ACID transactions required
 
-### 14.3 HLS vs DASH?
+### 13.3 HLS vs DASH?
 
 **HLS (Apple)**:
 
@@ -854,7 +856,7 @@ Streamer → Ingest (RTMP) → Live Transcoder → CDN → Viewers
 
 **Decision**: Use HLS for broader compatibility
 
-### 14.4 How to Handle Copyright Detection?
+### 13.4 How to Handle Copyright Detection?
 
 **Content ID System**:
 
@@ -943,3 +945,7 @@ Streamer → Ingest (RTMP) → Live Transcoder → CDN → Viewers
 
 - *Designing Data-Intensive Applications* by Martin Kleppmann - CDN architecture, video streaming patterns
 - *High Performance Browser Networking* by Ilya Grigorik - HTTP/2, video streaming protocols
+
+---
+
+[← Previous — 3.4.7 Online Code Judge](../3.4.7-online-code-judge/README.md) · [Challenges](../README.md) · [Next — 3.5.1 Payment Gateway →](../3.5.1-payment-gateway/README.md)

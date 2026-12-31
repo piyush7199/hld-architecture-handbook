@@ -1,5 +1,7 @@
 # 3.5.2 Design Ad Click Aggregator (Low-Latency Analytics)
 
+[← Previous — 3.5.1 Payment Gateway](../3.5.1-payment-gateway/README.md) · [Challenges](../README.md) · [Next — 3.5.3 YouTube Top K →](../3.5.3-youtube-top-k/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1214,3 +1216,7 @@ heatmap:ad_123:coordinates → [{x: 100, y: 50, count: 45}, ...]
 - **Low latency:** Use Flink + Redis (~$30k/month)
 - **Low cost:** Use batch only (~$5k/month)
 - **Decision:** Hybrid approach, real-time for UX, batch for billing
+
+---
+
+[← Previous — 3.5.1 Payment Gateway](../3.5.1-payment-gateway/README.md) · [Challenges](../README.md) · [Next — 3.5.3 YouTube Top K →](../3.5.3-youtube-top-k/README.md)

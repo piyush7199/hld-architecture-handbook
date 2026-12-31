@@ -1,5 +1,7 @@
 # 3.3.4 Design a Distributed Database (CockroachDB/Spanner)
 
+[← Previous — 3.3.3 Flash Sale](../3.3.3-flash-sale/README.md) · [Challenges](../README.md) · [Next — 3.4.1 Stock Exchange →](../3.4.1-stock-exchange/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -880,7 +882,7 @@ Bottleneck: Follower 1 replication (20ms)
 
 ## 15. Real-World Examples
 
-### 16.1 Google Spanner
+### 15.1 Google Spanner
 
 **Usage:** Google Ads, Gmail, Google Cloud Platform
 
@@ -902,7 +904,7 @@ Colossus (GFS successor) → Persistent storage
 Chubby (Distributed lock) → Metadata coordination
 ```
 
-### 16.2 CockroachDB
+### 15.2 CockroachDB
 
 **Usage:** Digital Ocean, Comcast, Netflix
 
@@ -925,7 +927,7 @@ Chubby (Distributed lock) → Metadata coordination
 | **Storage** | Colossus (custom) | RocksDB (open-source) |
 | **Deployment** | Google Cloud only | Multi-cloud (AWS, GCP, Azure) |
 
-### 16.3 YugabyteDB
+### 15.3 YugabyteDB
 
 **Usage:** Kroger, Xignite
 
@@ -1051,7 +1053,7 @@ Designing a distributed database is one of the hardest problems in systems engin
 - **[2.5.2 Consensus Algorithms](../../02-components/2.5-algorithms/2.5.2-consensus-algorithms.md)** - Raft, Paxos
 - **[2.5.3 Distributed Locking](../../02-components/2.5-algorithms/2.5.3-distributed-locking.md)** - Lock management
 - **[2.3.4 Distributed Transactions & Idempotency](../../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md)** - 2PC, Sagas
-- **[1.1.1 CAP Theorem](../../01-principles/1.1.1-cap-theorem.md)** - Consistency vs Availability
+- **[1.1 CAP Theorem](../../01-principles/1.1-cap-theorem.md)** - Consistency vs Availability
 - **[2.1.7 PostgreSQL Deep Dive](../../02-components/2.1-databases/2.1.7-postgresql-deep-dive.md)** - ACID transactions, WAL
 
 ### Related Design Challenges
@@ -1074,3 +1076,7 @@ Designing a distributed database is one of the hardest problems in systems engin
 
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Chapter 9: Consistency and Consensus
 - *Database Internals* by Alex Petrov - Part II: Distributed Systems
+
+---
+
+[← Previous — 3.3.3 Flash Sale](../3.3.3-flash-sale/README.md) · [Challenges](../README.md) · [Next — 3.4.1 Stock Exchange →](../3.4.1-stock-exchange/README.md)

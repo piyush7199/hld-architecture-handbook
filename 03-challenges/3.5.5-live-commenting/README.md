@@ -1,5 +1,7 @@
 # 3.5.5 Design Live Commenting (Facebook Live/Twitch)
 
+[← Previous — 3.5.4 Instagram/Pinterest Feed](../3.5.4-instagram-pinterest-feed/README.md) · [Challenges](../README.md) · [Next — 3.5.6 Yelp/Google Maps →](../3.5.6-yelp-google-maps/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -929,7 +931,7 @@ Region: ASIA-PACIFIC
 | What You Gain | What You Sacrifice |
 |---------------|-------------------|
 | ✅ **Ultra-low latency** ($< 500$ ms) | ❌ Eventual consistency (comments may be out of order) |
-| ✅ **Massive fanout** (50B pushes/sec) | ❌ High bandwidth cost ($\sim \$5$M/month) |
+| ✅ **Massive fanout** (50B pushes/sec) | ❌ High bandwidth cost (≈ USD 5M/month) |
 | ✅ **Real-time moderation** | ❌ Offensive content visible for 1-2 seconds |
 | ✅ **Horizontal scalability** | ❌ Complex connection management (registry needed) |
 | ✅ **Adaptive throttling** (handles peaks) | ❌ Not all comments shown during extreme traffic |
@@ -1035,7 +1037,7 @@ across all regions.
 
 - 10M connections → 20k servers (500k connections/server)
 - Bandwidth: 10 TB/sec → 1 TB/sec (with 90% sampling)
-- Cost: $\sim \$100$k for 2-hour event (acceptable for major events)
+- Cost: ≈ USD 100k for 2-hour event (acceptable for major events)
 
 ---
 
@@ -1076,7 +1078,7 @@ across all regions.
 | **Redis Pub/Sub** | 100 nodes | 1000 nodes | Shard by stream_id |
 | **Kafka** | 100 partitions | 1000 partitions | Partition by stream_id |
 | **Bandwidth** | 1 TB/sec | 10 TB/sec | Enable 90% sampling by default |
-| **Cost** | $\sim \$5$M/month | $\sim \$50$M/month | Optimize compression, sampling |
+| **Cost** | ≈ USD 5M/month | ≈ USD 50M/month | Optimize compression, sampling |
 
 **Key Insight**: Bandwidth cost dominates. At 50M scale, adaptive sampling is mandatory (not optional).
 
@@ -1200,7 +1202,7 @@ WebSocket server validates:
 3. **Adaptive Sampling**: 80% bandwidth savings during peaks
 4. **Autoscaling**: Scale down during off-peak hours (40% savings)
 
-**Optimized Cost**: $\sim \$2.5$M/month (50% reduction)
+**Optimized Cost**: ≈ USD 2.5M/month (50% reduction)
 
 ---
 
@@ -1247,9 +1249,9 @@ handle this extreme scale? What trade-offs would you accept?
 
 | Approach | Fanout Bandwidth | Latency | Cost | Sampling |
 |----------|------------------|---------|------|----------|
-| **Full Broadcast** | 50k × 30M × 200B = 300 TB/sec | 500ms | $\sim \$10$M/hour | None |
-| **Hybrid + 10% Sampling** | 5k × 30M × 200B = 30 TB/sec | 600ms | $\sim \$1$M/hour | 90% |
-| **Hybrid + 5% Sampling** | 2.5k × 30M × 200B = 15 TB/sec | 650ms | $\sim \$500$k/hour | 95% |
+| **Full Broadcast** | 50k × 30M × 200B = 300 TB/sec | 500ms | ≈ USD 10M/hour | None |
+| **Hybrid + 10% Sampling** | 5k × 30M × 200B = 30 TB/sec | 600ms | ≈ USD 1M/hour | 90% |
+| **Hybrid + 5% Sampling** | 2.5k × 30M × 200B = 15 TB/sec | 650ms | ≈ USD 500k/hour | 95% |
 
 **Decision**: 5% sampling (show 1 in 20 comments during peak).
 
@@ -1361,7 +1363,7 @@ Architecture:
 
 **Challenge 1: Bandwidth Cost During Sampling**
 
-**Problem**: Even with 5% sampling, bandwidth cost is $\sim \$500$k/hour.
+**Problem**: Even with 5% sampling, bandwidth cost is ≈ USD 500k/hour.
 
 **Solution**:
 
@@ -1369,7 +1371,7 @@ Architecture:
 - Enable Brotli compression (additional 30% savings)
 - Use MessagePack serialization (50% smaller than JSON)
 
-**Result**: Cost reduced to $\sim \$250$k/hour.
+**Result**: Cost reduced to ≈ USD 250k/hour.
 
 **Challenge 2: User Experience During Heavy Sampling**
 
@@ -1425,7 +1427,7 @@ Architecture:
 
 - **Latency**: 650ms p95 (vs 500ms target, acceptable during peak)
 - **Bandwidth**: 15 TB/sec (vs 300 TB/sec without sampling)
-- **Cost**: $\sim \$1$M for 4-hour event (acceptable for Super Bowl)
+- **Cost**: ≈ USD 1M for 4-hour event (acceptable for Super Bowl)
 - **Uptime**: 99.9% (minor connection drops acceptable)
 
 **Why NOT Full Broadcast (No Sampling):**
@@ -1446,3 +1448,7 @@ Architecture:
 
 This comprehensive design covers all aspects of building a live commenting system at extreme scale, with deep dives into
 architecture, trade-offs, and real-world implementation strategies.
+
+---
+
+[← Previous — 3.5.4 Instagram/Pinterest Feed](../3.5.4-instagram-pinterest-feed/README.md) · [Challenges](../README.md) · [Next — 3.5.6 Yelp/Google Maps →](../3.5.6-yelp-google-maps/README.md)

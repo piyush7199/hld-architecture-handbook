@@ -1,5 +1,7 @@
 # 3.1.3 Design a Distributed ID Generator (Snowflake)
 
+[← Previous — 3.1.2 Distributed Cache](../3.1.2-distributed-cache/README.md) · [Challenges](../README.md) · [Next — 3.2.1 Twitter Timeline →](../3.2.1-twitter-timeline/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -158,7 +160,7 @@ Our need: 100K IDs/sec (well within capacity)
 
 ## 4. Detailed Component Design
 
-### 3.1 Snowflake ID Structure
+### 4.1 Snowflake ID Structure
 
 #### 64-bit Layout
 
@@ -202,7 +204,7 @@ S: Sign bit (always 0 for positive)
 
 ---
 
-### 3.2 Snowflake Algorithm Implementation
+### 4.2 Snowflake Algorithm Implementation
 
 #### Core Algorithm
 
@@ -267,7 +269,7 @@ parsed = generator.parse_id(id1)
 
 ---
 
-### 3.3 Worker ID Assignment
+### 4.3 Worker ID Assignment
 
 #### Challenge
 
@@ -322,7 +324,7 @@ workers:
 
 ---
 
-### 3.4 Clock Synchronization & Drift Handling
+### 4.4 Clock Synchronization & Drift Handling
 
 #### Problem: Clock Drift
 
@@ -492,7 +494,7 @@ INSERT INTO users (name) VALUES ('Alice');
 
 ## 6. Handling Edge Cases & Failures
 
-### 5.1 Sequence Exhaustion
+### 6.1 Sequence Exhaustion
 
 **Problem:** Node needs to generate > 4,096 IDs in 1 millisecond
 
@@ -522,7 +524,7 @@ if sequence == 0:  // Overflowed
 
 ---
 
-### 5.2 Worker ID Conflicts
+### 6.2 Worker ID Conflicts
 
 **Problem:** Two nodes accidentally get same worker ID
 
@@ -552,7 +554,7 @@ IDGeneratorWithDuplicateDetection:
 
 ---
 
-### 5.3 Clock Drift Monitoring
+### 6.3 Clock Drift Monitoring
 
 ```
 // Monitoring metrics
@@ -832,9 +834,9 @@ The Snowflake algorithm is the **gold standard** for distributed ID generation i
 
 - **[2.5.2 Consensus Algorithms](../../02-components/2.5-algorithms/2.5.2-consensus-algorithms.md)** - Coordination
   patterns for distributed systems
-- **[1.1.2 Latency, Throughput, and Scale](../../01-principles/1.1.2-latency-throughput-scale.md)** - Performance
+- **[1.2 Latency, Throughput, and Scale](../../01-principles/1.2-latency-throughput-scale.md)** - Performance
   fundamentals
-- **[1.1.6 Failure Modes and Fault Tolerance](../../01-principles/1.1.6-failure-modes-fault-tolerance.md)** - High
+- **[1.6 Failure Modes and Fault Tolerance](../../01-principles/1.6-failure-modes-fault-tolerance.md)** - High
   availability patterns
 - **[2.2.2 Consistent Hashing](../../02-components/2.2-caching/2.2.2-consistent-hashing.md)** - Distributed system
   partitioning
@@ -863,3 +865,7 @@ The Snowflake algorithm is the **gold standard** for distributed ID generation i
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Chapters on distributed systems and coordination
 - *Distributed Systems: Concepts and Design* by George Coulouris - Coordination and consensus algorithms
 - *System Design Interview Vol 1* by Alex Xu - ID generation patterns and trade-offs
+
+---
+
+[← Previous — 3.1.2 Distributed Cache](../3.1.2-distributed-cache/README.md) · [Challenges](../README.md) · [Next — 3.2.1 Twitter Timeline →](../3.2.1-twitter-timeline/README.md)

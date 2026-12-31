@@ -1,5 +1,7 @@
 # 3.4.6 Design a Collaborative Editor (Google Docs)
 
+[← Previous — 3.4.5 Stock Brokerage](../3.4.5-stock-brokerage/README.md) · [Challenges](../README.md) · [Next — 3.4.7 Online Code Judge →](../3.4.7-online-code-judge/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1343,7 +1345,7 @@ unacceptable.
 
 ## 12. Future Enhancements
 
-### 13.1 End-to-End Encryption
+### 12.1 End-to-End Encryption
 
 **Challenge:**
 OT server must see plaintext to transform operations.
@@ -1356,7 +1358,7 @@ OT server must see plaintext to transform operations.
 
 ---
 
-### 13.2 AI-Powered Collaboration
+### 12.2 AI-Powered Collaboration
 
 **Features:**
 
@@ -1372,7 +1374,7 @@ OT server must see plaintext to transform operations.
 
 ---
 
-### 13.3 Voice/Video Integration
+### 12.3 Voice/Video Integration
 
 **Use Case:**
 Collaborative editing during video call.
@@ -1385,7 +1387,7 @@ Collaborative editing during video call.
 
 ---
 
-### 13.4 Mobile Optimization
+### 12.4 Mobile Optimization
 
 **Challenges:**
 
@@ -1478,7 +1480,7 @@ Collaborative editing during video call.
 - *
   *[2.3.4 Distributed Transactions and Idempotency](../../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md)
   ** - Ensuring exactly-once processing
-- **[1.1.4 Data Consistency Models](../../01-principles/1.1.4-data-consistency-models.md)** - Strong vs eventual
+- **[1.4 Data Consistency Models](../../01-principles/1.4-data-consistency-models.md)** - Strong vs eventual
   consistency
 - **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Sharding strategies
 
@@ -1510,3 +1512,7 @@ Collaborative editing during video call.
 
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Event sourcing, CRDTs, consistency models
 - *Building Microservices* by Sam Newman - CQRS patterns, event-driven architecture
+
+---
+
+[← Previous — 3.4.5 Stock Brokerage](../3.4.5-stock-brokerage/README.md) · [Challenges](../README.md) · [Next — 3.4.7 Online Code Judge →](../3.4.7-online-code-judge/README.md)

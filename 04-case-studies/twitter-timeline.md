@@ -1,5 +1,7 @@
 # Twitter and the cost of delivering one post
 
+[← Previous — Cloudflare](./cloudflare-cdn.md) · [Case studies](./README.md) · [Next — Stripe →](./stripe-payments.md)
+
 A musician posts a tour announcement to millions of followers. Some open their feeds immediately. Others will never see the announcement. When should the system spend the work to put that post in front of each reader?
 
 **The decision.** A feed can prepare entries when an author publishes, gather posts when a reader opens the feed, or combine the two. The distribution of work matters as much as the total amount.
@@ -69,3 +71,7 @@ If a few authors dominate the backlog, isolate their fanout work or pull their r
 ## Practice in the handbook
 
 Estimate the cost of the two paths in the [Twitter timeline challenge](../03-challenges/3.2.1-twitter-timeline/). Then switch to a [ranked news feed](../03-challenges/3.4.2-news-feed/) and explain which assumptions about chronological pagination would break.
+
+---
+
+[← Previous — Cloudflare](./cloudflare-cdn.md) · [Case studies](./README.md) · [Next — Stripe →](./stripe-payments.md)

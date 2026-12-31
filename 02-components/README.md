@@ -1,12 +1,12 @@
 # System Components
 
-These 73 guides cover ten categories. Each chapter starts with a quick reference and includes an architecture diagram, trade-offs, an interview question and a worked design challenge.
+Each component guide starts with a quick reference and includes an architecture diagram, trade-offs and a worked design challenge.
 
 **For a design review**, start with the operation you need to support. Compare the examples and trade-offs, then check what happens under failure. For interview practice, try the challenge before reading its solution.
 
 ## Component Index
 
-### 🌐 [2.0-communication](./2.0-communication/) — Communication Protocols & APIs (7 files)
+### 2.0 Communication
 - **[2.0.1 Foundational Communication Protocols](./2.0-communication/2.0.1-foundational-communication-protocols.md)** — TCP/UDP, HTTP/S, WebSockets, WebRTC
 - **[2.0.2 API Communication Styles](./2.0-communication/2.0.2-api-communication-styles.md)** — REST, gRPC, GraphQL, SOAP
 - **[2.0.3 Real-Time Communication](./2.0-communication/2.0.3-real-time-communication.md)** — Long Polling, SSE, WebSockets
@@ -15,7 +15,7 @@ These 73 guides cover ten categories. Each chapter starts with a quick reference
 - **[2.0.6 Service Mesh Deep Dive](./2.0-communication/2.0.6-service-mesh-deep-dive.md)** — Sidecar pattern, mTLS, circuit breakers, traffic management
 - **[2.0.7 DNS Deep Dive](./2.0-communication/2.0.7-dns-deep-dive.md)** — Resolution, record types, caching, geographic routing
 
-### 🗄️ [2.1-databases](./2.1-databases/) — Database Systems (20 files)
+### 2.1 Databases
 - **[2.1.1 RDBMS Deep Dive](./2.1-databases/2.1.1-rdbms-deep-dive.md)** — SQL, ACID, Transactions
 - **[2.1.2 NoSQL Deep Dive](./2.1-databases/2.1.2-no-sql-deep-dive.md)** — BASE, Document/Key-Value/Column stores
 - **[2.1.3 Specialized Databases](./2.1-databases/2.1.3-specialized-databases.md)** — Time-series, Graph, Geospatial
@@ -37,13 +37,13 @@ These 73 guides cover ten categories. Each chapter starts with a quick reference
 - **[2.1.19 Distributed SQL Databases Deep Dive](./2.1-databases/2.1.19-distributed-sql-databases-deep-dive.md)** — CockroachDB, TiDB, Spanner
 - **[2.1.20 CQRS Deep Dive](./2.1-databases/2.1.20-cqrs-deep-dive.md)** — Command-Query Responsibility Segregation
 
-### ⚡ [2.2-caching](./2.2-caching/) — Caching Systems (4 files)
+### 2.2 Caching
 - **[2.2.1 Caching Deep Dive](./2.2-caching/2.2.1-caching-deep-dive.md)** — Cache-aside, Write-through, CDN
 - **[2.2.2 Consistent Hashing](./2.2-caching/2.2.2-consistent-hashing.md)** — Ring algorithm, Virtual nodes
 - **[2.2.3 Memcached Deep Dive](./2.2-caching/2.2.3-memcached-deep-dive.md)** — Slab allocation, LRU eviction
 - **[2.2.4 CDN Deep Dive](./2.2-caching/2.2.4-cdn-deep-dive.md)** — Edge caching, cache invalidation, global distribution
 
-### 📨 [2.3-messaging-streaming](./2.3-messaging-streaming/) — Messaging & Stream Processing (9 files)
+### 2.3 Messaging and Streaming
 - **[2.3.1 Asynchronous Communication](./2.3-messaging-streaming/2.3.1-asynchronous-communication.md)** — Queues vs Streams
 - **[2.3.2 Kafka Deep Dive](./2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** — Distributed streaming
 - **[2.3.3 Advanced Message Queues](./2.3-messaging-streaming/2.3.3-advanced-message-queues.md)** — RabbitMQ, SQS, SNS
@@ -54,7 +54,7 @@ These 73 guides cover ten categories. Each chapter starts with a quick reference
 - **[2.3.8 Apache Flink Deep Dive](./2.3-messaging-streaming/2.3.8-apache-flink-deep-dive.md)** — True streaming, CEP
 - **[2.3.9 Event Sourcing Deep Dive](./2.3-messaging-streaming/2.3.9-event-sourcing-deep-dive.md)** — Immutable event logs, state reconstruction
 
-### 🔒 [2.4-security-observability](./2.4-security-observability/) — Security & Monitoring (6 files)
+### 2.4 Security and Observability
 - **[2.4.1 Security Fundamentals](./2.4-security-observability/2.4.1-security-fundamentals.md)** — Auth, TLS, XSS/CSRF
 - **[2.4.2 Observability](./2.4-security-observability/2.4.2-observability.md)** — Logging, Metrics, Tracing
 - **[2.4.3 Prometheus & Grafana Deep Dive](./2.4-security-observability/2.4.3-prometheus-grafana-deep-dive.md)** — Time-series, PromQL
@@ -62,18 +62,18 @@ These 73 guides cover ten categories. Each chapter starts with a quick reference
 - **[2.4.5 ELK Stack & Logging Deep Dive](./2.4-security-observability/2.4.5-elk-stack-logging-deep-dive.md)** — Logstash, Kibana, Beats
 - **[2.4.6 Distributed Tracing Deep Dive](./2.4-security-observability/2.4.6-distributed-tracing-deep-dive.md)** — Jaeger, Zipkin, OpenTelemetry
 
-### 🧮 [2.5-algorithms](./2.5-algorithms/) — Distributed Algorithms (4 files)
+### 2.5 Distributed Algorithms
 - **[2.5.1 Rate Limiting Algorithms](./2.5-algorithms/2.5.1-rate-limiting-algorithms.md)** — Token bucket, Leaky bucket
 - **[2.5.2 Consensus Algorithms](./2.5-algorithms/2.5.2-consensus-algorithms.md)** — Paxos, Raft
 - **[2.5.3 Distributed Locking](./2.5-algorithms/2.5.3-distributed-locking.md)** — Redis locks, Fencing tokens
 - **[2.5.4 Bloom Filters](./2.5-algorithms/2.5.4-bloom-filters.md)** — Probabilistic data structure
 
-### 🏗️ [2.6-infrastructure](./2.6-infrastructure/) — Infrastructure & Orchestration (3 files)
+### 2.6 Infrastructure
 - **[2.6.1 Kubernetes and Docker Deep Dive](./2.6-infrastructure/2.6.1-kubernetes-docker-deep-dive.md)** — Container orchestration
 - **[2.6.2 Configuration Management Deep Dive](./2.6-infrastructure/2.6.2-configuration-management-deep-dive.md)** — etcd, Consul, Vault
 - **[2.6.3 Infrastructure as Code Deep Dive](./2.6-infrastructure/2.6.3-infrastructure-as-code-deep-dive.md)** — Terraform, CloudFormation
 
-### [2.7-ai-ml-systems](./2.7-ai-ml-systems/) — AI and ML Systems (10 files)
+### 2.7 AI and ML Systems
 
 - **[2.7.1 Generative AI & LLM Inference RAG Architecture](./2.7-ai-ml-systems/2.7.1-llm-inference-rag-architecture.md)** — LLM serving, PagedAttention, KV Cache, RAG hybrid search, streaming tokens.
 - **[2.7.2 Machine Learning Feature Store](./2.7-ai-ml-systems/2.7.2-machine-learning-feature-store.md)** — Point-in-time joins, online/offline feature sync, Feast/Tecton.
@@ -86,7 +86,7 @@ These 73 guides cover ten categories. Each chapter starts with a quick reference
 - **[2.7.9 Multimodal AI Systems](./2.7-ai-ml-systems/2.7.9-multimodal-ai-systems.md)** — Vision-language models, audio processing, video understanding, multimodal RAG.
 - **[2.7.10 Agentic AI System Design](./2.7-ai-ml-systems/2.7.10-agentic-ai-system-design.md)** — ReAct, tool design, memory architecture, multi-agent orchestration, safety, observability.
 
-### [2.8-resilience-engineering](./2.8-resilience-engineering/) — Resilience Engineering (6 files)
+### 2.8 Resilience Engineering
 
 - **[2.8.1 Chaos Engineering & Resilience](./2.8-resilience-engineering/2.8.1-chaos-engineering-resilience.md)** — Chaos Monkey, fault injection, resilience principles, RPO/RTO.
 - **[2.8.2 Circuit Breaker Patterns](./2.8-resilience-engineering/2.8.2-circuit-breaker-patterns.md)** — States, configuration, fallback strategies, Resilience4j, service mesh integration.
@@ -95,7 +95,7 @@ These 73 guides cover ten categories. Each chapter starts with a quick reference
 - **[2.8.5 Disaster Recovery and Business Continuity](./2.8-resilience-engineering/2.8.5-disaster-recovery-and-business-continuity.md)** — RTO/RPO, active-active vs passive, backup strategies, DR drills, failover mechanisms.
 - **[2.8.6 Load Shedding and Backpressure](./2.8-resilience-engineering/2.8.6-load-shedding-and-backpressure.md)** — Admission control, priority-based shedding, bounded queues, backpressure propagation.
 
-### [2.9-api-schema-design](./2.9-api-schema-design/) — API and Schema Design (4 files)
+### 2.9 API and Schema Design
 
 - **[2.9.1 API Design & Schema Evolution](./2.9-api-schema-design/2.9.1-api-design-schema-evolution.md)** — Backward/forward compatibility, Protobuf/Avro schema registries, versioning strategies.
 - **[2.9.2 REST API Design Best Practices](./2.9-api-schema-design/2.9.2-rest-api-design-best-practices.md)** — Resource design, HTTP semantics, pagination, versioning, idempotency keys.

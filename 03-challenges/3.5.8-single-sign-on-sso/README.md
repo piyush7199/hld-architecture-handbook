@@ -1,5 +1,7 @@
 # 3.5.8 Design Single Sign-On (SSO) System (Okta / Auth0 / Microsoft Azure AD)
 
+[← Previous — 3.5.7 Authenticator App](../3.5.7-authenticator-app/README.md) · [Challenges](../README.md) · [Next — 3.6.1 LLM and RAG Copilot →](../3.6.1-llm-rag-copilot-system/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -875,3 +877,7 @@ Set-Cookie: access_token=...; HttpOnly; Secure; SameSite=Strict
 7. **Security**: Token signing, encryption, MFA, token blacklist
 
 **Design Philosophy**: **Security and scalability over simplicity** - multiple protocols, token management, and identity federation prioritize security and enterprise requirements, even if it means more complexity.
+
+---
+
+[← Previous — 3.5.7 Authenticator App](../3.5.7-authenticator-app/README.md) · [Challenges](../README.md) · [Next — 3.6.1 LLM and RAG Copilot →](../3.6.1-llm-rag-copilot-system/README.md)

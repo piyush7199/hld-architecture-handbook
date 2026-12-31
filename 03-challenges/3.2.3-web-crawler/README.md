@@ -1,5 +1,7 @@
 # 3.2.3 Design a Distributed Web Crawler
 
+[← Previous — 3.2.2 Notification Service](../3.2.2-notification-service/README.md) · [Challenges](../README.md) · [Next — 3.2.4 Global Rate Limiter →](../3.2.4-global-rate-limiter/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -966,3 +968,7 @@ Severity: Low
   storage
 - *Web Scraping with Python* by Ryan Mitchell - Practical web crawling techniques
 - *Introduction to Information Retrieval* by Christopher Manning - Search engine architecture
+
+---
+
+[← Previous — 3.2.2 Notification Service](../3.2.2-notification-service/README.md) · [Challenges](../README.md) · [Next — 3.2.4 Global Rate Limiter →](../3.2.4-global-rate-limiter/README.md)

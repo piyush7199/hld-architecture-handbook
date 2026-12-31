@@ -1,5 +1,7 @@
 # 3.4.1 Design a Stock Exchange Matching Engine
 
+[← Previous — 3.3.4 Distributed Database](../3.3.4-distributed-database/README.md) · [Challenges](../README.md) · [Next — 3.4.2 News Feed →](../3.4.2-news-feed/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -929,7 +931,7 @@ Breakdown:
 
 ## 14. Real-World Examples
 
-### 15.1 NASDAQ (US Stock Exchange)
+### 14.1 NASDAQ (US Stock Exchange)
 
 **Scale:**
 
@@ -951,7 +953,7 @@ Breakdown:
 - Halt/resume trading (circuit breakers)
 - Multi-tier market data (Level 1, 2, 3)
 
-### 15.2 CME Group (Futures Exchange)
+### 14.2 CME Group (Futures Exchange)
 
 **Scale:**
 
@@ -973,7 +975,7 @@ Breakdown:
 - Sub-10μs latency (fastest in industry)
 - 24/7 trading (futures never close)
 
-### 15.3 Coinbase (Crypto Exchange)
+### 14.3 Coinbase (Crypto Exchange)
 
 **Scale:**
 
@@ -1139,3 +1141,7 @@ Resume: Manually restart matching engines
 - *Trading and Exchanges* by Larry Harris - Market microstructure and exchange design
 - *Flash Boys* by Michael Lewis - HFT and latency arbitrage
 - *The Linux Programming Interface* by Michael Kerrisk - Low-level system optimization
+
+---
+
+[← Previous — 3.3.4 Distributed Database](../3.3.4-distributed-database/README.md) · [Challenges](../README.md) · [Next — 3.4.2 News Feed →](../3.4.2-news-feed/README.md)

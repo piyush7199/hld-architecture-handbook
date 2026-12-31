@@ -1,5 +1,7 @@
 # 3.5.7 Design Authenticator App (Microsoft Authenticator / Google Authenticator)
 
+[← Previous — 3.5.6 Yelp/Google Maps](../3.5.6-yelp-google-maps/README.md) · [Challenges](../README.md) · [Next — 3.5.8 Single Sign-On (SSO) →](../3.5.8-single-sign-on-sso/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1259,7 +1261,7 @@ encrypted = AES_256_GCM(account, key, nonce)
 - **[2.4.1 Security Fundamentals](../../02-components/2.4-security-observability/2.4.1-security-fundamentals.md)** - Encryption, hashing, authentication
 - **[2.4.4 OAuth & JWT Deep Dive](../../02-components/2.4-security-observability/2.4.4-oauth-jwt-deep-dive.md)** - Authentication protocols
 - **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Client-side caching strategies
-- **[1.1.7 Idempotency](../../01-principles/1.1.7-idempotency.md)** - Idempotent operations
+- **[1.7 Idempotency](../../01-principles/1.7-idempotency.md)** - Idempotent operations
 
 ### Related Design Challenges
 
@@ -1293,3 +1295,7 @@ encrypted = AES_256_GCM(account, key, nonce)
 7. **Scalability**: Most operations client-side (minimal server infrastructure needed)
 
 **Design Philosophy**: **Security over convenience** - offline operation, zero-knowledge, hardware encryption prioritize security, even if it means manual setup and no password reset.
+
+---
+
+[← Previous — 3.5.6 Yelp/Google Maps](../3.5.6-yelp-google-maps/README.md) · [Challenges](../README.md) · [Next — 3.5.8 Single Sign-On (SSO) →](../3.5.8-single-sign-on-sso/README.md)
