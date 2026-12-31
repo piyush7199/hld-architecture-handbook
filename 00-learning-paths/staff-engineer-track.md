@@ -335,7 +335,7 @@ Stage 6: Data lakehouse (Delta Lake/Iceberg: ACID on object storage)
 **Study:**
 - [LLM Inference & RAG Architecture](../02-components/2.7-ai-ml-systems/2.7.1-llm-inference-rag-architecture.md)
 - [Feature Store](../02-components/2.7-ai-ml-systems/2.7.2-machine-learning-feature-store.md)
-- All new 2.7 files (see [AI/ML Systems directory](../02-components/2.7-ai-ml-systems/))
+- All new 2.7 files (see [AI and ML Systems](../02-components/README.md#27-ai-and-ml-systems))
 - [Enterprise LLM Copilot Challenge](../03-challenges/3.6.1-llm-rag-copilot-system/)
 
 **ML system design is different from API design:**
