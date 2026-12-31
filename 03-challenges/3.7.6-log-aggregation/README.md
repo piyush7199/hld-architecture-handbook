@@ -1,5 +1,7 @@
 # 3.7.6 Design a Log Aggregation System (ELK-Scale)
 
+[← Previous — 3.7.5 E-commerce Checkout](../3.7.5-ecommerce-checkout/README.md) · [Challenges](../README.md) · [Next — 3.7.7 API Gateway →](../3.7.7-api-gateway/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -190,3 +192,7 @@ Benchmark representative searches. An inverted index suits message searches such
 | Warm storage | ClickHouse | Analytics speed vs. full-text capability |
 | Indexing | Near-real-time indexing | Refresh latency vs. batch efficiency |
 | Tiering | Verified exports and expiry | Cost optimization vs. complexity |
+
+---
+
+[← Previous — 3.7.5 E-commerce Checkout](../3.7.5-ecommerce-checkout/README.md) · [Challenges](../README.md) · [Next — 3.7.7 API Gateway →](../3.7.7-api-gateway/README.md)

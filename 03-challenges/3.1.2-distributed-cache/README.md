@@ -1,5 +1,7 @@
 # 3.1.2 Design a Distributed Cache (Redis/Memcached)
 
+[← Previous — 3.1.1 URL Shortener](../3.1.1-url-shortener/README.md) · [Challenges](../README.md) · [Next — 3.1.3 Distributed ID Generator →](../3.1.3-distributed-id-generator/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -836,3 +838,7 @@ A distributed cache system requires careful design decisions balancing:
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Chapters on caching, partitioning, and replication
 - *Redis in Action* by Josiah Carlson - Practical Redis patterns and use cases
 - *High Performance Browser Networking* by Ilya Grigorik - Caching strategies for web applications
+
+---
+
+[← Previous — 3.1.1 URL Shortener](../3.1.1-url-shortener/README.md) · [Challenges](../README.md) · [Next — 3.1.3 Distributed ID Generator →](../3.1.3-distributed-id-generator/README.md)

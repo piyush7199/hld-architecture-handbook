@@ -1,5 +1,7 @@
 # Cloudflare and the limits of a distributed edge
 
+[← Previous — Discord](./discord-messaging.md) · [Case studies](./README.md) · [Next — Twitter →](./twitter-timeline.md)
+
 A site runs behind a global CDN. During a release, cache hits remain fast but requests for new files slow down. Later, unrelated sites across the network start returning errors. Should the operator add origin capacity, change routing or roll back an edge deployment?
 
 **The decision.** Cloudflare distributes traffic across locations and lets caches share upstream work. That protects the origin from some kinds of load. A change deployed everywhere can still make every location fail in the same way.
@@ -68,3 +70,7 @@ The count alone cannot establish that. Requests could be failing before they rea
 ## Practice in the handbook
 
 Use the [CDN guide](../02-components/2.2-caching/2.2.4-cdn-deep-dive.md) to estimate cold-cache traffic. In the [global rate limiter challenge](../03-challenges/3.2.4-global-rate-limiter/), decide how to handle an overloaded location without moving all its work to a second one.
+
+---
+
+[← Previous — Discord](./discord-messaging.md) · [Case studies](./README.md) · [Next — Twitter →](./twitter-timeline.md)

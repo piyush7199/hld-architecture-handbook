@@ -1,5 +1,7 @@
 # 3.7.1 Design a File Storage System (Dropbox / Google Drive)
 
+[← Previous — 3.6.1 LLM and RAG Copilot](../3.6.1-llm-rag-copilot-system/README.md) · [Challenges](../README.md) · [Next — 3.7.2 Job Scheduler →](../3.7.2-job-scheduler/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -404,3 +406,7 @@ Recipient accesses:
 - Azure Blob Storage
 - Delta sync (only changed bytes within a file)
 - Deep Windows OS integration (placeholder files)
+
+---
+
+[← Previous — 3.6.1 LLM and RAG Copilot](../3.6.1-llm-rag-copilot-system/README.md) · [Challenges](../README.md) · [Next — 3.7.2 Job Scheduler →](../3.7.2-job-scheduler/README.md)

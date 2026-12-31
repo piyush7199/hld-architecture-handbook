@@ -1,5 +1,7 @@
 # 3.4.1 Design a Stock Exchange Matching Engine
 
+[← Previous — 3.3.4 Distributed Database](../3.3.4-distributed-database/README.md) · [Challenges](../README.md) · [Next — 3.4.2 News Feed →](../3.4.2-news-feed/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1139,3 +1141,7 @@ Resume: Manually restart matching engines
 - *Trading and Exchanges* by Larry Harris - Market microstructure and exchange design
 - *Flash Boys* by Michael Lewis - HFT and latency arbitrage
 - *The Linux Programming Interface* by Michael Kerrisk - Low-level system optimization
+
+---
+
+[← Previous — 3.3.4 Distributed Database](../3.3.4-distributed-database/README.md) · [Challenges](../README.md) · [Next — 3.4.2 News Feed →](../3.4.2-news-feed/README.md)

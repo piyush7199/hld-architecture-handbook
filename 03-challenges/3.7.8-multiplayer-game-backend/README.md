@@ -1,5 +1,7 @@
 # 3.7.8 Design a Multiplayer Game Backend
 
+[← Previous — 3.7.7 API Gateway](../3.7.7-api-gateway/README.md) · [Challenges](../README.md) · [Next — 3.7.9 IoT Data Ingestion →](../3.7.9-iot-data-ingestion/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -222,3 +224,7 @@ Alice has descending rank 0 in this two-player example. Display rank 1. A global
 ## 7. Failure Exercise
 
 Drop two snapshots, duplicate an action and disconnect the owner during result publication. Check that the client recovers a valid baseline, the action counts once and a retried result changes the rating once. Decide explicitly whether an interrupted live match can be restored from a checkpoint or must be voided.
+
+---
+
+[← Previous — 3.7.7 API Gateway](../3.7.7-api-gateway/README.md) · [Challenges](../README.md) · [Next — 3.7.9 IoT Data Ingestion →](../3.7.9-iot-data-ingestion/README.md)

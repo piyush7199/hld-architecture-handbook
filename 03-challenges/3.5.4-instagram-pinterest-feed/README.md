@@ -1,5 +1,7 @@
 # 3.5.4 Design Instagram/Pinterest Feed (Media-Heavy, Personalized)
 
+[← Previous — 3.5.3 YouTube Top K](../3.5.3-youtube-top-k/README.md) · [Challenges](../README.md) · [Next — 3.5.5 Live Commenting →](../3.5.5-live-commenting/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1602,3 +1604,7 @@ CREATE TABLE post_product_tags (
 - Allow users to mint posts as NFTs
 - Blockchain integration for ownership verification
 - Decentralized storage (IPFS) for permanence
+
+---
+
+[← Previous — 3.5.3 YouTube Top K](../3.5.3-youtube-top-k/README.md) · [Challenges](../README.md) · [Next — 3.5.5 Live Commenting →](../3.5.5-live-commenting/README.md)

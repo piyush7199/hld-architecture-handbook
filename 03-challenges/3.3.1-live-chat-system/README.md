@@ -1,5 +1,7 @@
 # 3.3.1 Design a Live Chat System (WhatsApp/Slack)
 
+[← Previous — 3.2.4 Global Rate Limiter](../3.2.4-global-rate-limiter/README.md) · [Challenges](../README.md) · [Next — 3.3.2 Uber Ride Matching →](../3.3.2-uber-ride-matching/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1250,3 +1252,7 @@ Pool 3: Enterprise customer "globex" (dedicated)
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Chapters on message queues, ordering, and real-time
   systems
 - *High Performance Browser Networking* by Ilya Grigorik - WebSocket optimization and real-time communication
+
+---
+
+[← Previous — 3.2.4 Global Rate Limiter](../3.2.4-global-rate-limiter/README.md) · [Challenges](../README.md) · [Next — 3.3.2 Uber Ride Matching →](../3.3.2-uber-ride-matching/README.md)

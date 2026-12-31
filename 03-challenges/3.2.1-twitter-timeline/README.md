@@ -1,5 +1,7 @@
 # 3.2.1 Design a Twitter/X Timeline (Microblogging Feed)
 
+[← Previous — 3.1.3 Distributed ID Generator](../3.1.3-distributed-id-generator/README.md) · [Challenges](../README.md) · [Next — 3.2.2 Notification Service →](../3.2.2-notification-service/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -883,3 +885,7 @@ Does not scale for celebrity users. When @Cristiano posts, fanning out to 500M f
   consistency
 - *System Design Interview Vol 1* by Alex Xu - Twitter timeline design patterns
 - *Building Microservices* by Sam Newman - Microservices architecture patterns
+
+---
+
+[← Previous — 3.1.3 Distributed ID Generator](../3.1.3-distributed-id-generator/README.md) · [Challenges](../README.md) · [Next — 3.2.2 Notification Service →](../3.2.2-notification-service/README.md)

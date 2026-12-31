@@ -1,5 +1,7 @@
 # Discord and the hot message partition
 
+[← Previous — Uber](./uber-dispatch.md) · [Case studies](./README.md) · [Next — Cloudflare →](./cloudflare-cdn.md)
+
 An announcement links to one message in a busy channel. Thousands of people open it together. Users reading other channels start seeing slower history loads. How can one message have that effect?
 
 **The decision.** Discord changed how it partitioned history, how it handled simultaneous reads and eventually which database it ran. Each change addressed a different source of latency.
@@ -83,3 +85,7 @@ There is almost no identical work to share. Inspect the busiest replica set and 
 ## Practice in the handbook
 
 Compare [Cassandra's partition model](../02-components/2.1-databases/2.1.9-cassandra-deep-dive.md) with [consistent hashing](../02-components/2.2-caching/2.2.2-consistent-hashing.md). In the [live chat challenge](../03-challenges/3.3.1-live-chat-system/), design separate tests for repeated reads of one message and distinct reads of a single busy channel.
+
+---
+
+[← Previous — Uber](./uber-dispatch.md) · [Case studies](./README.md) · [Next — Cloudflare →](./cloudflare-cdn.md)

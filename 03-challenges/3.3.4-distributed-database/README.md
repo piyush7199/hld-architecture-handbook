@@ -1,5 +1,7 @@
 # 3.3.4 Design a Distributed Database (CockroachDB/Spanner)
 
+[← Previous — 3.3.3 Flash Sale](../3.3.3-flash-sale/README.md) · [Challenges](../README.md) · [Next — 3.4.1 Stock Exchange →](../3.4.1-stock-exchange/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1074,3 +1076,7 @@ Designing a distributed database is one of the hardest problems in systems engin
 
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Chapter 9: Consistency and Consensus
 - *Database Internals* by Alex Petrov - Part II: Distributed Systems
+
+---
+
+[← Previous — 3.3.3 Flash Sale](../3.3.3-flash-sale/README.md) · [Challenges](../README.md) · [Next — 3.4.1 Stock Exchange →](../3.4.1-stock-exchange/README.md)

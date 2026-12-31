@@ -1,5 +1,7 @@
 # 3.1.3 Design a Distributed ID Generator (Snowflake)
 
+[← Previous — 3.1.2 Distributed Cache](../3.1.2-distributed-cache/README.md) · [Challenges](../README.md) · [Next — 3.2.1 Twitter Timeline →](../3.2.1-twitter-timeline/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -863,3 +865,7 @@ The Snowflake algorithm is the **gold standard** for distributed ID generation i
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Chapters on distributed systems and coordination
 - *Distributed Systems: Concepts and Design* by George Coulouris - Coordination and consensus algorithms
 - *System Design Interview Vol 1* by Alex Xu - ID generation patterns and trade-offs
+
+---
+
+[← Previous — 3.1.2 Distributed Cache](../3.1.2-distributed-cache/README.md) · [Challenges](../README.md) · [Next — 3.2.1 Twitter Timeline →](../3.2.1-twitter-timeline/README.md)

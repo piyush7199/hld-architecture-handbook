@@ -1,5 +1,7 @@
 # 3.5.6 Design Yelp/Google Maps (Geo-Spatial Search)
 
+[← Previous — 3.5.5 Live Commenting](../3.5.5-live-commenting/README.md) · [Challenges](../README.md) · [Next — 3.5.7 Authenticator App →](../3.5.7-authenticator-app/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1499,3 +1501,7 @@ search results for millions of POIs. Key architectural decisions include:
 
 The system scales horizontally to handle 11K+ QPS while maintaining <100ms latency through geographic sharding,
 aggressive caching, and optimized query processing.
+
+---
+
+[← Previous — 3.5.5 Live Commenting](../3.5.5-live-commenting/README.md) · [Challenges](../README.md) · [Next — 3.5.7 Authenticator App →](../3.5.7-authenticator-app/README.md)

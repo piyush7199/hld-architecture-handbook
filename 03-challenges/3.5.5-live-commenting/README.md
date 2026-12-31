@@ -1,5 +1,7 @@
 # 3.5.5 Design Live Commenting (Facebook Live/Twitch)
 
+[← Previous — 3.5.4 Instagram/Pinterest Feed](../3.5.4-instagram-pinterest-feed/README.md) · [Challenges](../README.md) · [Next — 3.5.6 Yelp/Google Maps →](../3.5.6-yelp-google-maps/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1446,3 +1448,7 @@ Architecture:
 
 This comprehensive design covers all aspects of building a live commenting system at extreme scale, with deep dives into
 architecture, trade-offs, and real-world implementation strategies.
+
+---
+
+[← Previous — 3.5.4 Instagram/Pinterest Feed](../3.5.4-instagram-pinterest-feed/README.md) · [Challenges](../README.md) · [Next — 3.5.6 Yelp/Google Maps →](../3.5.6-yelp-google-maps/README.md)

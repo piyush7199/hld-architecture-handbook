@@ -1,5 +1,7 @@
 # 3.4.3 Design a Distributed Monitoring System
 
+[← Previous — 3.4.2 News Feed](../3.4.2-news-feed/README.md) · [Challenges](../README.md) · [Next — 3.4.4 Recommendation System →](../3.4.4-recommendation-system/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -979,3 +981,7 @@ Total storage cost: $244k/month
 
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Time-series data and monitoring systems
 - *Time Series Databases* by Ted Dunning and Ellen Friedman - TSDB design patterns
+
+---
+
+[← Previous — 3.4.2 News Feed](../3.4.2-news-feed/README.md) · [Challenges](../README.md) · [Next — 3.4.4 Recommendation System →](../3.4.4-recommendation-system/README.md)

@@ -1,5 +1,7 @@
 # 3.4.6 Design a Collaborative Editor (Google Docs)
 
+[← Previous — 3.4.5 Stock Brokerage](../3.4.5-stock-brokerage/README.md) · [Challenges](../README.md) · [Next — 3.4.7 Online Code Judge →](../3.4.7-online-code-judge/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1510,3 +1512,7 @@ Collaborative editing during video call.
 
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Event sourcing, CRDTs, consistency models
 - *Building Microservices* by Sam Newman - CQRS patterns, event-driven architecture
+
+---
+
+[← Previous — 3.4.5 Stock Brokerage](../3.4.5-stock-brokerage/README.md) · [Challenges](../README.md) · [Next — 3.4.7 Online Code Judge →](../3.4.7-online-code-judge/README.md)

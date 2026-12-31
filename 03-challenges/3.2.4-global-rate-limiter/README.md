@@ -1,5 +1,7 @@
 # 3.2.4 Design a Global Rate Limiter
 
+[← Previous — 3.2.3 Web Crawler](../3.2.3-web-crawler/README.md) · [Challenges](../README.md) · [Next — 3.3.1 Live Chat System →](../3.3.1-live-chat-system/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -764,3 +766,7 @@ provides more flexibility.
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Chapters on distributed systems, consistency, and rate
   limiting
 - *Redis in Action* by Josiah Carlson - Redis patterns and best practices
+
+---
+
+[← Previous — 3.2.3 Web Crawler](../3.2.3-web-crawler/README.md) · [Challenges](../README.md) · [Next — 3.3.1 Live Chat System →](../3.3.1-live-chat-system/README.md)

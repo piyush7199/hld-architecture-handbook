@@ -1,5 +1,7 @@
 # 3.7.4 Design a Search Engine (Elasticsearch-Scale)
 
+[← Previous — 3.7.3 Fraud Detection](../3.7.3-fraud-detection/README.md) · [Challenges](../README.md) · [Next — 3.7.5 E-commerce Checkout →](../3.7.5-ecommerce-checkout/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -379,3 +381,7 @@ Database B-Tree index: good for range queries and exact match, poor for full-tex
 **Google Search:** PageRank + hundreds of signals. Inverted index but personalized and semantic at massive scale.
 
 **Vespa (Yahoo):** Combines inverted index + vector search + ML ranking in one system.
+
+---
+
+[← Previous — 3.7.3 Fraud Detection](../3.7.3-fraud-detection/README.md) · [Challenges](../README.md) · [Next — 3.7.5 E-commerce Checkout →](../3.7.5-ecommerce-checkout/README.md)

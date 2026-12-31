@@ -1,5 +1,7 @@
 # Netflix and the path from Play to the first frame
 
+[← Previous — 3.7.10 Distributed Task Queue](../03-challenges/3.7.10-distributed-task-queue/README.md) · [Case studies](./README.md) · [Next — Uber →](./uber-dispatch.md)
+
 Two households press Play on the same film. One starts instantly. The other waits, even though both saw the same catalog and both received a successful response from the playback service. Where would you look?
 
 **The decision.** Netflix separates the services that decide what a device can play and where to fetch it from the infrastructure that sends the video. A playback request and a stream of video bytes have very different costs and failure modes.
@@ -74,3 +76,7 @@ A lower bitrate reduces the sustained throughput required once the device can fe
 ## Practice in the handbook
 
 Apply the [CDN design guide](../02-components/2.2-caching/2.2.4-cdn-deep-dive.md) to the [video streaming challenge](../03-challenges/3.4.8-video-streaming-system/). Use the [chaos engineering guide](../02-components/2.8-resilience-engineering/2.8.1-chaos-engineering-resilience.md) to choose a stop condition for an appliance failure.
+
+---
+
+[← Previous — 3.7.10 Distributed Task Queue](../03-challenges/3.7.10-distributed-task-queue/README.md) · [Case studies](./README.md) · [Next — Uber →](./uber-dispatch.md)

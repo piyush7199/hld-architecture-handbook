@@ -1,5 +1,7 @@
 # 3.7.5 Design an E-Commerce Checkout System
 
+[← Previous — 3.7.4 Search Engine](../3.7.4-search-engine/README.md) · [Challenges](../README.md) · [Next — 3.7.6 Log Aggregation →](../3.7.6-log-aggregation/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -172,3 +174,7 @@ A saga makes intermediate states visible and requires recovery workers. It works
 ## 8. Verification
 
 Run 100,000 concurrent one-unit attempts against 1,000 units. Drop selected charge responses and replay callbacks. Check that available, reserved and sold units sum to 1,000 and none becomes negative. Compare provider captures with order totals and alert on the oldest unresolved protected hold.
+
+---
+
+[← Previous — 3.7.4 Search Engine](../3.7.4-search-engine/README.md) · [Challenges](../README.md) · [Next — 3.7.6 Log Aggregation →](../3.7.6-log-aggregation/README.md)

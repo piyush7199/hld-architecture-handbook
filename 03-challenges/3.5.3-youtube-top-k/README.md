@@ -1,5 +1,7 @@
 # 3.5.3 Design YouTube Top K (Trending Algorithm)
 
+[← Previous — 3.5.2 Ad Click Aggregator](../3.5.2-ad-click-aggregator/README.md) · [Challenges](../README.md) · [Next — 3.5.4 Instagram/Pinterest Feed →](../3.5.4-instagram-pinterest-feed/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1193,3 +1195,7 @@ tcp-keepalive 300
 6. **Monitor freshness** (alert on stale trending)
 7. **A/B test decay parameters** (optimize engagement)
 8. **Separate speed and batch layers** (different SLAs)
+
+---
+
+[← Previous — 3.5.2 Ad Click Aggregator](../3.5.2-ad-click-aggregator/README.md) · [Challenges](../README.md) · [Next — 3.5.4 Instagram/Pinterest Feed →](../3.5.4-instagram-pinterest-feed/README.md)

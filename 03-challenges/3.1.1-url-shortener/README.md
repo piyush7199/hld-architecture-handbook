@@ -1,5 +1,7 @@
 # 3.1.1 Design URL Shortener (TinyURL/Bitly)
 
+[← Previous — 2.9.4 gRPC and Protocol Buffers](../../02-components/2.9-api-schema-design/2.9.4-grpc-and-protobuf-deep-dive.md) · [Challenges](../README.md) · [Next — 3.1.2 Distributed Cache →](../3.1.2-distributed-cache/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1555,3 +1557,7 @@ Challenges:
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Chapters on caching and partitioning
 - *System Design Interview Vol 1* by Alex Xu - URL shortener design patterns
 - *Database Internals* by Alex Petrov - B-tree indexing and query optimization
+
+---
+
+[← Previous — 2.9.4 gRPC and Protocol Buffers](../../02-components/2.9-api-schema-design/2.9.4-grpc-and-protobuf-deep-dive.md) · [Challenges](../README.md) · [Next — 3.1.2 Distributed Cache →](../3.1.2-distributed-cache/README.md)

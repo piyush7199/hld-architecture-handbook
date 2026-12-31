@@ -1,5 +1,7 @@
 # 3.4.5 Design a Stock Brokerage Platform (Zerodha/Groww)
 
+[← Previous — 3.4.4 Recommendation System](../3.4.4-recommendation-system/README.md) · [Challenges](../README.md) · [Next — 3.4.6 Collaborative Editor →](../3.4.6-collaborative-editor/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -2189,3 +2191,7 @@ Node.js (Single-Threaded Event Loop)
 
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Event sourcing, WebSocket patterns, financial systems
 - *Building Microservices* by Sam Newman - Event-driven architecture patterns
+
+---
+
+[← Previous — 3.4.4 Recommendation System](../3.4.4-recommendation-system/README.md) · [Challenges](../README.md) · [Next — 3.4.6 Collaborative Editor →](../3.4.6-collaborative-editor/README.md)

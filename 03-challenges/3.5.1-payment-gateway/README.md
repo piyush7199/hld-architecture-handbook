@@ -1,5 +1,7 @@
 # 3.5.1 Design a Payment Gateway (Stripe / PayPal)
 
+[← Previous — 3.4.8 Video Streaming System](../3.4.8-video-streaming-system/README.md) · [Challenges](../README.md) · [Next — 3.5.2 Ad Click Aggregator →](../3.5.2-ad-click-aggregator/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1587,3 +1589,7 @@ Response Headers:
     - Security awareness training for all employees
     - PCI-specific training for engineers with card access
     - Background checks for personnel with access
+
+---
+
+[← Previous — 3.4.8 Video Streaming System](../3.4.8-video-streaming-system/README.md) · [Challenges](../README.md) · [Next — 3.5.2 Ad Click Aggregator →](../3.5.2-ad-click-aggregator/README.md)

@@ -1,5 +1,7 @@
 # 3.4.4 Design a Recommendation System (Real-Time Personalization)
 
+[← Previous — 3.4.3 Monitoring System](../3.4.3-monitoring-system/README.md) · [Challenges](../README.md) · [Next — 3.4.5 Stock Brokerage →](../3.4.5-stock-brokerage/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -961,3 +963,7 @@ Training: Logistic regression (binary classification)
 - *Recommender Systems Handbook* by Francesco Ricci et al. - Comprehensive guide to recommendation algorithms
 - *Designing Machine Learning Systems* by Chip Huyen - ML system architecture and serving patterns
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Lambda architecture and distributed systems
+
+---
+
+[← Previous — 3.4.3 Monitoring System](../3.4.3-monitoring-system/README.md) · [Challenges](../README.md) · [Next — 3.4.5 Stock Brokerage →](../3.4.5-stock-brokerage/README.md)

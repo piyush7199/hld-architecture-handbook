@@ -1,5 +1,7 @@
 # 3.4.8 Design a Video Streaming System (YouTube / Netflix)
 
+[← Previous — 3.4.7 Online Code Judge](../3.4.7-online-code-judge/README.md) · [Challenges](../README.md) · [Next — 3.5.1 Payment Gateway →](../3.5.1-payment-gateway/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -943,3 +945,7 @@ Streamer → Ingest (RTMP) → Live Transcoder → CDN → Viewers
 
 - *Designing Data-Intensive Applications* by Martin Kleppmann - CDN architecture, video streaming patterns
 - *High Performance Browser Networking* by Ilya Grigorik - HTTP/2, video streaming protocols
+
+---
+
+[← Previous — 3.4.7 Online Code Judge](../3.4.7-online-code-judge/README.md) · [Challenges](../README.md) · [Next — 3.5.1 Payment Gateway →](../3.5.1-payment-gateway/README.md)

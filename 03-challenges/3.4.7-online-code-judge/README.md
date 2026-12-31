@@ -1,5 +1,7 @@
 # 3.4.7 Design an Online Code Editor / Judge (LeetCode / HackerRank)
 
+[← Previous — 3.4.6 Collaborative Editor](../3.4.6-collaborative-editor/README.md) · [Challenges](../README.md) · [Next — 3.4.8 Video Streaming System →](../3.4.8-video-streaming-system/README.md)
+
 > 📚 **Note on Implementation Details**
 > The guide covers the architecture and trade-offs. The pseudocode shows how the design handles individual operations.
 
@@ -1561,3 +1563,7 @@ Cannot trust client for competitive programming (cheating too easy). Need server
 
 - *Designing Data-Intensive Applications* by Martin Kleppmann - Queue-based architectures, distributed systems
 - *The Linux Programming Interface* by Michael Kerrisk - Process isolation, cgroups, namespaces
+
+---
+
+[← Previous — 3.4.6 Collaborative Editor](../3.4.6-collaborative-editor/README.md) · [Challenges](../README.md) · [Next — 3.4.8 Video Streaming System →](../3.4.8-video-streaming-system/README.md)
