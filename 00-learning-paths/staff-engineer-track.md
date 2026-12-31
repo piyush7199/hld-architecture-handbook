@@ -37,7 +37,7 @@ This track builds those muscles.
 ### 1.1 Consensus and Coordination (Week 1)
 
 **Study in depth:**
-- [PACELC Theorem and Consensus](../01-principles/1.1.11-pacelc-theorem-consensus.md)
+- [PACELC Theorem and Consensus](../01-principles/1.11-pacelc-theorem-consensus.md)
 - [Consensus Algorithms — Raft and Paxos](../02-components/2.5-algorithms/2.5.2-consensus-algorithms.md)
 - [Distributed Database Design Challenge](../03-challenges/3.3.4-distributed-database/)
 
@@ -65,8 +65,8 @@ Write out the consensus protocol step-by-step. Where does it stall? What are you
 ### 1.2 Consistency Models in Production (Week 1-2)
 
 **Study:**
-- [Data Consistency Models](../01-principles/1.1.4-data-consistency-models.md)
-- [CAP Theorem](../01-principles/1.1.1-cap-theorem.md)
+- [Data Consistency Models](../01-principles/1.4-data-consistency-models.md)
+- [CAP Theorem](../01-principles/1.1-cap-theorem.md)
 - [RDBMS Deep Dive — Isolation Levels](../02-components/2.1-databases/2.1.1-rdbms-deep-dive.md)
 - [Distributed SQL Databases](../02-components/2.1-databases/2.1.19-distributed-sql-databases-deep-dive.md)
 
@@ -88,8 +88,8 @@ Write out the consensus protocol step-by-step. Where does it stall? What are you
 ### 1.3 Replication Strategies at Depth (Week 2)
 
 **Study:**
-- [Replication Strategies](../01-principles/1.1.9-replication-strategies.md)
-- [Multi-Region Active-Active Systems](../01-principles/1.2.6-multi-region-active-active.md)
+- [Replication Strategies](../01-principles/1.9-replication-strategies.md)
+- [Multi-Region Active-Active Systems](../01-principles/1.16-multi-region-active-active.md)
 
 **The replication decision matrix:**
 
@@ -111,7 +111,7 @@ Write out the consensus protocol step-by-step. Where does it stall? What are you
 ### 1.4 Data Partitioning at Scale (Week 2-3)
 
 **Study:**
-- [Data Partitioning and Sharding](../01-principles/1.1.8-data-partitioning-sharding.md)
+- [Data Partitioning and Sharding](../01-principles/1.8-data-partitioning-sharding.md)
 - [Consistent Hashing](../02-components/2.2-caching/2.2.2-consistent-hashing.md)
 - [Database Scaling](../02-components/2.1-databases/2.1.4-database-scaling.md)
 
@@ -192,7 +192,7 @@ You have 8 database shards. Write load grew 4x. You need to go to 32 shards. How
 ### 2.1 Failure Taxonomy (Week 1)
 
 **Study:**
-- [Failure Modes and Fault Tolerance](../01-principles/1.1.6-failure-modes-fault-tolerance.md)
+- [Failure Modes and Fault Tolerance](../01-principles/1.6-failure-modes-fault-tolerance.md)
 - [Chaos Engineering & Resilience](../02-components/2.8-resilience-engineering/2.8.1-chaos-engineering-resilience.md)
 
 **Types of failures — know them all:**
@@ -236,7 +236,7 @@ Timeout: 1000ms (not the downstream SLA, your SLA for the dependency)
 
 **Study:**
 - [Disaster Recovery](../02-components/2.8-resilience-engineering/2.8.5-disaster-recovery-and-business-continuity.md) *(new file)*
-- [Multi-Region Active-Active](../01-principles/1.2.6-multi-region-active-active.md)
+- [Multi-Region Active-Active](../01-principles/1.16-multi-region-active-active.md)
 
 **RTO vs RPO — know the difference:**
 - **RTO (Recovery Time Objective):** How long can the system be down?

@@ -811,9 +811,9 @@ A distributed cache system requires careful design decisions balancing:
   consistent hashing algorithm and virtual nodes
 - **[2.2.3 Memcached Deep Dive](../../02-components/2.2-caching/2.2.3-memcached-deep-dive.md)** - Memcached architecture
   and comparison with Redis
-- **[1.1.2 Latency, Throughput, and Scale](../../01-principles/1.1.2-latency-throughput-scale.md)** - Performance
+- **[1.2 Latency, Throughput, and Scale](../../01-principles/1.2-latency-throughput-scale.md)** - Performance
   fundamentals
-- **[1.1.6 Failure Modes and Fault Tolerance](../../01-principles/1.1.6-failure-modes-fault-tolerance.md)** - High
+- **[1.6 Failure Modes and Fault Tolerance](../../01-principles/1.6-failure-modes-fault-tolerance.md)** - High
   availability patterns
 
 ### Related Design Challenges

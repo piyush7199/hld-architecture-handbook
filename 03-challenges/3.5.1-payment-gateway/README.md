@@ -983,7 +983,7 @@ UPDATE payments SET status='refunded'  // Lost history
 - **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - Idempotency cache
 - **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Event streaming for webhooks
 - **[2.3.4 Distributed Transactions and Idempotency](../../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md)** - Exactly-once processing
-- **[1.1.4 Data Consistency Models](../../01-principles/1.1.4-data-consistency-models.md)** - ACID vs BASE
+- **[1.4 Data Consistency Models](../../01-principles/1.4-data-consistency-models.md)** - ACID vs BASE
 - **[2.4.1 Security Fundamentals](../../02-components/2.4-security-observability/2.4.1-security-fundamentals.md)** - Encryption, tokenization, PCI-DSS
 - **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - PostgreSQL sharding strategies
 

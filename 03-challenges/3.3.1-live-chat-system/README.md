@@ -1227,7 +1227,7 @@ Pool 3: Enterprise customer "globex" (dedicated)
   scaling
 - **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - In-memory storage, presence tracking
 - **[2.5.3 Distributed Locking](../../02-components/2.5-algorithms/2.5.3-distributed-locking.md)** - Sequence Manager coordination
-- **[1.2.3 API Gateway & Service Mesh](../../01-principles/1.2.3-api-gateway-servicemesh.md)** - WebSocket routing
+- **[1.14 API Gateway & Service Mesh](../../01-principles/1.14-api-gateway-servicemesh.md)** - WebSocket routing
 - **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5-algorithms/2.5.1-rate-limiting-algorithms.md)** - Spam prevention
 
 ### Related Design Challenges

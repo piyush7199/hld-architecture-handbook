@@ -1051,7 +1051,7 @@ Designing a distributed database is one of the hardest problems in systems engin
 - **[2.5.2 Consensus Algorithms](../../02-components/2.5-algorithms/2.5.2-consensus-algorithms.md)** - Raft, Paxos
 - **[2.5.3 Distributed Locking](../../02-components/2.5-algorithms/2.5.3-distributed-locking.md)** - Lock management
 - **[2.3.4 Distributed Transactions & Idempotency](../../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md)** - 2PC, Sagas
-- **[1.1.1 CAP Theorem](../../01-principles/1.1.1-cap-theorem.md)** - Consistency vs Availability
+- **[1.1 CAP Theorem](../../01-principles/1.1-cap-theorem.md)** - Consistency vs Availability
 - **[2.1.7 PostgreSQL Deep Dive](../../02-components/2.1-databases/2.1.7-postgresql-deep-dive.md)** - ACID transactions, WAL
 
 ### Related Design Challenges

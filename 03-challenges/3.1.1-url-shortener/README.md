@@ -1531,9 +1531,9 @@ Challenges:
 - **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - Caching strategies
 - **[2.5.1 Rate Limiting Algorithms](../../02-components/2.5-algorithms/2.5.1-rate-limiting-algorithms.md)** - Token
   bucket, sliding window
-- **[1.1.2 Horizontal vs Vertical Scaling](../../01-principles/1.1.2-latency-throughput-scale.md)** - Scaling
+- **[1.2 Horizontal vs Vertical Scaling](../../01-principles/1.2-latency-throughput-scale.md)** - Scaling
   strategies
-- **[1.1.1 CAP Theorem](../../01-principles/1.1.1-cap-theorem.md)** - Consistency trade-offs
+- **[1.1 CAP Theorem](../../01-principles/1.1-cap-theorem.md)** - Consistency trade-offs
 
 ### Related Design Challenges
 

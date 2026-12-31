@@ -28,4 +28,4 @@ Pick a question you find difficult. Sketch the answer before opening the case, t
 3. Change one assumption in the worked example. Explain whether the same design still makes sense.
 4. Name one measurement that could disprove your recommendation.
 
-For a timed practice session, use the [interview playbook](../01-principles/1.2.7-hld-interview-playbook.md). For a longer review, continue with the [staff engineer track](../00-learning-paths/staff-engineer-track.md).
+For a timed practice session, use the [interview playbook](../01-principles/1.17-hld-interview-playbook.md). For a longer review, continue with the [staff engineer track](../00-learning-paths/staff-engineer-track.md).

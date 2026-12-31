@@ -32,9 +32,9 @@
 ### Day 1 — CAP, Consistency, and Trade-offs
 
 **Study:**
-- [CAP Theorem](../01-principles/1.1.1-cap-theorem.md)
-- [Data Consistency Models](../01-principles/1.1.4-data-consistency-models.md)
-- [PACELC Theorem](../01-principles/1.1.11-pacelc-theorem-consensus.md)
+- [CAP Theorem](../01-principles/1.1-cap-theorem.md)
+- [Data Consistency Models](../01-principles/1.4-data-consistency-models.md)
+- [PACELC Theorem](../01-principles/1.11-pacelc-theorem-consensus.md)
 
 **Key questions to answer before moving on:**
 - What does CP vs AP mean in a real database choice?
@@ -48,8 +48,8 @@
 ### Day 2 — Latency, Throughput, and Estimation
 
 **Study:**
-- [Latency, Throughput, and Scaling](../01-principles/1.1.2-latency-throughput-scale.md)
-- [Back-of-the-Envelope Calculations](../01-principles/1.1.5-back-of-envelope-calculations.md)
+- [Latency, Throughput, and Scaling](../01-principles/1.2-latency-throughput-scale.md)
+- [Back-of-the-Envelope Calculations](../01-principles/1.5-back-of-envelope-calculations.md)
 - [System Design Reference — Latency Numbers and Formulas](../system-design-reference.md)
 
 **Memorize these numbers (they come up in every interview):**
@@ -138,8 +138,8 @@ Need fan-out pub/sub?                                 → SNS + SQS / Kafka topi
 ### Day 6 — Replication and Sharding
 
 **Study:**
-- [Replication Strategies](../01-principles/1.1.9-replication-strategies.md)
-- [Data Partitioning and Sharding](../01-principles/1.1.8-data-partitioning-sharding.md)
+- [Replication Strategies](../01-principles/1.9-replication-strategies.md)
+- [Data Partitioning and Sharding](../01-principles/1.8-data-partitioning-sharding.md)
 
 **Sharding decision tree:**
 
@@ -251,7 +251,7 @@ Data has complex queries?         → Consider directory-based sharding
 
 **Study:**
 - [Distributed Transactions](../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md)
-- [Idempotency](../01-principles/1.1.7-idempotency.md)
+- [Idempotency](../01-principles/1.7-idempotency.md)
 
 **Saga pattern — know both variants:**
 - Choreography: each service listens for events and reacts (simpler, but harder to track)
@@ -519,7 +519,7 @@ Pick two cases from the [case study index](../04-case-studies/README.md). Try ea
 ### Day 29 — Failure Modes and Resilience
 
 **Study:**
-- [Failure Modes and Fault Tolerance](../01-principles/1.1.6-failure-modes-fault-tolerance.md)
+- [Failure Modes and Fault Tolerance](../01-principles/1.6-failure-modes-fault-tolerance.md)
 - [Chaos Engineering & Resilience](../02-components/2.8-resilience-engineering/2.8.1-chaos-engineering-resilience.md)
 
 **Resilience patterns every design should include:**

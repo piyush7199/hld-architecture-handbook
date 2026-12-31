@@ -740,7 +740,7 @@ provides more flexibility.
 - **[2.1.11 Redis Deep Dive](../../02-components/2.1-databases/2.1.11-redis-deep-dive.md)** - In-memory storage, atomic operations
 - **[2.2.2 Consistent Hashing](../../02-components/2.2-caching/2.2.2-consistent-hashing.md)** - Distributing load across Redis
   shards
-- **[1.2.3 API Gateway & Service Mesh](../../01-principles/1.2.3-api-gateway-servicemesh.md)** - Gateway architecture
+- **[1.14 API Gateway & Service Mesh](../../01-principles/1.14-api-gateway-servicemesh.md)** - Gateway architecture
 - **[2.5.3 Distributed Locking](../../02-components/2.5-algorithms/2.5.3-distributed-locking.md)** - Why locks are not needed for rate
   limiting
 

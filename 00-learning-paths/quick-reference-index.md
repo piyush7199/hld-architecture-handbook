@@ -30,15 +30,15 @@
 | Problem | Go To |
 |---|---|
 | Handle 100M+ users with one database | [Database Scaling](../02-components/2.1-databases/2.1.4-database-scaling.md) |
-| Shard data across nodes | [Data Partitioning and Sharding](../01-principles/1.1.8-data-partitioning-sharding.md) |
-| Replicate data across regions | [Replication Strategies](../01-principles/1.1.9-replication-strategies.md) |
+| Shard data across nodes | [Data Partitioning and Sharding](../01-principles/1.8-data-partitioning-sharding.md) |
+| Replicate data across regions | [Replication Strategies](../01-principles/1.9-replication-strategies.md) |
 | Cache reads to reduce DB load | [Caching Deep Dive](../02-components/2.2-caching/2.2.1-caching-deep-dive.md) |
 | Distribute cache across nodes | [Consistent Hashing](../02-components/2.2-caching/2.2.2-consistent-hashing.md) |
 | Serve static assets globally | [CDN Deep Dive](../02-components/2.2-caching/2.2.4-cdn-deep-dive.md) |
 | Distribute traffic across servers | [Load Balancers Deep Dive](../02-components/2.0-communication/2.0.4-load-balancers-deep-dive.md) |
 | Rate-limit API traffic | [Rate Limiting Algorithms](../02-components/2.5-algorithms/2.5.1-rate-limiting-algorithms.md) |
 | Generate IDs across distributed nodes | [Distributed ID Generator Challenge](../03-challenges/3.1.3-distributed-id-generator/) |
-| Handle multi-region active-active | [Multi-Region Active-Active](../01-principles/1.2.6-multi-region-active-active.md) |
+| Handle multi-region active-active | [Multi-Region Active-Active](../01-principles/1.16-multi-region-active-active.md) |
 
 ---
 
@@ -47,14 +47,14 @@
 | Problem | Go To |
 |---|---|
 | Prevent cascading failures | [Chaos Engineering & Resilience](../02-components/2.8-resilience-engineering/2.8.1-chaos-engineering-resilience.md) |
-| Understand failure modes | [Failure Modes and Fault Tolerance](../01-principles/1.1.6-failure-modes-fault-tolerance.md) |
+| Understand failure modes | [Failure Modes and Fault Tolerance](../01-principles/1.6-failure-modes-fault-tolerance.md) |
 | Implement circuit breakers | [Circuit Breaker Patterns](../02-components/2.8-resilience-engineering/2.8.2-circuit-breaker-patterns.md) |
 | Isolate failures between components | [Bulkhead and Isolation Patterns](../02-components/2.8-resilience-engineering/2.8.3-bulkhead-and-isolation-patterns.md) |
 | Handle overload gracefully | [Load Shedding and Backpressure](../02-components/2.8-resilience-engineering/2.8.6-load-shedding-and-backpressure.md) |
 | Design for disaster recovery | [Disaster Recovery](../02-components/2.8-resilience-engineering/2.8.5-disaster-recovery-and-business-continuity.md) |
 | Understand distributed failure patterns | [Distributed Failure Modes](../02-components/2.8-resilience-engineering/2.8.4-distributed-system-failure-modes.md) |
-| Handle message loss / duplicate delivery | [Message Delivery Guarantees](../01-principles/1.1.10-message-delivery-guarantees.md) |
-| Handle retried API calls safely | [Idempotency](../01-principles/1.1.7-idempotency.md) |
+| Handle message loss / duplicate delivery | [Message Delivery Guarantees](../01-principles/1.10-message-delivery-guarantees.md) |
+| Handle retried API calls safely | [Idempotency](../01-principles/1.7-idempotency.md) |
 
 ---
 
@@ -137,10 +137,10 @@
 | Situation | Model | Go To |
 |---|---|---|
 | Transfer funds across accounts | Atomic transaction with suitable isolation to protect both balances | [Distributed transactions](../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md) |
-| Reserve the last item | Linearizable conditional update | [CAP Theorem](../01-principles/1.1.1-cap-theorem.md) |
-| Shopping cart, user profile | Read-your-own-writes | [Consistency Models](../01-principles/1.1.4-data-consistency-models.md) |
-| Display like counts | Eventual with reconciliation | [CAP Theorem](../01-principles/1.1.1-cap-theorem.md) |
-| DNS, CDN edge | Eventual | [PACELC Theorem](../01-principles/1.1.11-pacelc-theorem-consensus.md) |
+| Reserve the last item | Linearizable conditional update | [CAP Theorem](../01-principles/1.1-cap-theorem.md) |
+| Shopping cart, user profile | Read-your-own-writes | [Consistency Models](../01-principles/1.4-data-consistency-models.md) |
+| Display like counts | Eventual with reconciliation | [CAP Theorem](../01-principles/1.1-cap-theorem.md) |
+| DNS, CDN edge | Eventual | [PACELC Theorem](../01-principles/1.11-pacelc-theorem-consensus.md) |
 | Collaborative editing | CRDT (conflict-free) | [Collaborative Editor Challenge](../03-challenges/3.4.6-collaborative-editor/) |
 
 ---
@@ -151,7 +151,7 @@
 |---|---|
 | Latency numbers, storage, QPS formulas | [System Design Reference](../system-design-reference.md) |
 | Powers of two, data size table | [System Design Reference — Estimation](../system-design-reference.md) |
-| Back-of-envelope methodology | [Back-of-Envelope Calculations](../01-principles/1.1.5-back-of-envelope-calculations.md) |
+| Back-of-envelope methodology | [Back-of-Envelope Calculations](../01-principles/1.5-back-of-envelope-calculations.md) |
 
 ---
 
@@ -223,24 +223,23 @@
 
 | Concept | File |
 |---|---|
-| CAP Theorem | [1.1.1](../01-principles/1.1.1-cap-theorem.md) |
-| Latency, Throughput, Scaling | [1.1.2](../01-principles/1.1.2-latency-throughput-scale.md) |
-| Availability and Reliability | [1.1.3](../01-principles/1.1.3-availability-reliability.md) |
-| Data Consistency Models | [1.1.4](../01-principles/1.1.4-data-consistency-models.md) |
-| Back-of-Envelope Calculations | [1.1.5](../01-principles/1.1.5-back-of-envelope-calculations.md) |
-| Failure Modes and Fault Tolerance | [1.1.6](../01-principles/1.1.6-failure-modes-fault-tolerance.md) |
-| Idempotency | [1.1.7](../01-principles/1.1.7-idempotency.md) |
-| Data Partitioning and Sharding | [1.1.8](../01-principles/1.1.8-data-partitioning-sharding.md) |
-| Replication Strategies | [1.1.9](../01-principles/1.1.9-replication-strategies.md) |
-| Message Delivery Guarantees | [1.1.10](../01-principles/1.1.10-message-delivery-guarantees.md) |
-| PACELC Theorem and Consensus | [1.1.11](../01-principles/1.1.11-pacelc-theorem-consensus.md) |
-| System Architecture Styles | [1.2.1](../01-principles/1.2.1-system-architecture-styles.md) |
-| Networking Components | [1.2.2](../01-principles/1.2.2-networking-components.md) |
-| API Gateway and Service Mesh | [1.2.3](../01-principles/1.2.3-api-gateway-servicemesh.md) |
-| Domain-Driven Design (DDD) | [1.2.4](../01-principles/1.2.4-domain-driven-design.md) |
-| Service Discovery | [1.2.5](../01-principles/1.2.5-service-discovery.md) |
-| Multi-Region Active-Active | [1.2.6](../01-principles/1.2.6-multi-region-active-active.md) |
-| HLD Interview Framework | [1.2.7](../01-principles/1.2.7-hld-interview-playbook.md) |
+| CAP Theorem | [1.1](../01-principles/1.1-cap-theorem.md) |
+| Latency, Throughput, Scaling | [1.2](../01-principles/1.2-latency-throughput-scale.md) |
+| Availability and Reliability | [1.3](../01-principles/1.3-availability-reliability.md) |
+| Data Consistency Models | [1.4](../01-principles/1.4-data-consistency-models.md) |
+| Back-of-Envelope Calculations | [1.5](../01-principles/1.5-back-of-envelope-calculations.md) |
+| Failure Modes and Fault Tolerance | [1.6](../01-principles/1.6-failure-modes-fault-tolerance.md) |
+| Idempotency | [1.7](../01-principles/1.7-idempotency.md) |
+| Data Partitioning and Sharding | [1.8](../01-principles/1.8-data-partitioning-sharding.md) |
+| Replication Strategies | [1.9](../01-principles/1.9-replication-strategies.md) |
+| Message Delivery Guarantees | [1.10](../01-principles/1.10-message-delivery-guarantees.md) |
+| PACELC Theorem and Consensus | [1.11](../01-principles/1.11-pacelc-theorem-consensus.md) |
+| System Architecture Styles | [1.12](../01-principles/1.12-system-architecture-styles.md) |
+| Networking Components | [1.13](../01-principles/1.13-networking-components.md) |
+| API Gateway and Service Mesh | [1.14](../01-principles/1.14-api-gateway-servicemesh.md) |
+| Service Discovery | [1.15](../01-principles/1.15-service-discovery.md) |
+| Multi-Region Active-Active | [1.16](../01-principles/1.16-multi-region-active-active.md) |
+| HLD Interview Framework | [1.17](../01-principles/1.17-hld-interview-playbook.md) |
 
 ---
 

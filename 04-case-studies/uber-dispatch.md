@@ -79,4 +79,4 @@ It shortens the search, but two requests can still observe the same available dr
 
 ## Practice in the handbook
 
-Use [data partitioning](../01-principles/1.1.8-data-partitioning-sharding.md) to design a lookup near a cell boundary. Then add a stale acceptance to the [ride matching challenge](../03-challenges/3.3.2-uber-ride-matching/) and trace it using [transactions and idempotency](../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md).
+Use [data partitioning](../01-principles/1.8-data-partitioning-sharding.md) to design a lookup near a cell boundary. Then add a stale acceptance to the [ride matching challenge](../03-challenges/3.3.2-uber-ride-matching/) and trace it using [transactions and idempotency](../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md).

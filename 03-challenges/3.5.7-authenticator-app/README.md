@@ -1259,7 +1259,7 @@ encrypted = AES_256_GCM(account, key, nonce)
 - **[2.4.1 Security Fundamentals](../../02-components/2.4-security-observability/2.4.1-security-fundamentals.md)** - Encryption, hashing, authentication
 - **[2.4.4 OAuth & JWT Deep Dive](../../02-components/2.4-security-observability/2.4.4-oauth-jwt-deep-dive.md)** - Authentication protocols
 - **[2.2.1 Caching Deep Dive](../../02-components/2.2-caching/2.2.1-caching-deep-dive.md)** - Client-side caching strategies
-- **[1.1.7 Idempotency](../../01-principles/1.1.7-idempotency.md)** - Idempotent operations
+- **[1.7 Idempotency](../../01-principles/1.7-idempotency.md)** - Idempotent operations
 
 ### Related Design Challenges
 

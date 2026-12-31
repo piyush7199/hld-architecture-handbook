@@ -25,7 +25,7 @@ A comprehensive, self-paced system design resource for engineers preparing for S
 | Section | Contents | Files |
 |---|---|---|
 | [00-learning-paths](./00-learning-paths) | Structured study plans and topic index | 3 |
-| [01-principles](./01-principles) | Foundational distributed systems theory | 19 |
+| [01-principles](./01-principles) | 17 principles and a topic index | 18 |
 | [02-components](./02-components) | 73 component guides and a topic index | 74 |
 | [03-challenges](./03-challenges) | 38 design challenges with six guides each and a shared index | 229 |
 | [04-case-studies](./04-case-studies) | Netflix, Uber, Discord, Cloudflare, Twitter, Stripe teardowns | 7 |
@@ -42,24 +42,23 @@ Pick a problem in the [challenge index](./03-challenges/README.md). Try the inte
 
 | Topic ID | Concept |
 |---|---|
-| 1.1.1 | [CAP Theorem](01-principles/1.1.1-cap-theorem.md) |
-| 1.1.2 | [Latency, Throughput, and Scaling](01-principles/1.1.2-latency-throughput-scale.md) |
-| 1.1.3 | [Availability and Reliability](01-principles/1.1.3-availability-reliability.md) |
-| 1.1.4 | [Data Consistency Models](01-principles/1.1.4-data-consistency-models.md) |
-| 1.1.5 | [Back-of-the-Envelope Calculations](01-principles/1.1.5-back-of-envelope-calculations.md) |
-| 1.1.6 | [Failure Modes and Fault Tolerance](01-principles/1.1.6-failure-modes-fault-tolerance.md) |
-| 1.1.7 | [Idempotency](01-principles/1.1.7-idempotency.md) |
-| 1.1.8 | [Data Partitioning and Sharding](01-principles/1.1.8-data-partitioning-sharding.md) |
-| 1.1.9 | [Replication Strategies](01-principles/1.1.9-replication-strategies.md) |
-| 1.1.10 | [Message Delivery Guarantees](01-principles/1.1.10-message-delivery-guarantees.md) |
-| 1.1.11 | [PACELC Theorem & Consensus Mechanics](01-principles/1.1.11-pacelc-theorem-consensus.md) |
-| 1.2.1 | [System Architecture Styles](01-principles/1.2.1-system-architecture-styles.md) |
-| 1.2.2 | [Networking Components](01-principles/1.2.2-networking-components.md) |
-| 1.2.3 | [API Gateway and Service Mesh](01-principles/1.2.3-api-gateway-servicemesh.md) |
-| 1.2.4 | [Domain-Driven Design (DDD) Basics](01-principles/1.2.4-domain-driven-design.md) |
-| 1.2.5 | [Service Discovery](01-principles/1.2.5-service-discovery.md) |
-| 1.2.6 | [Multi-Region Active-Active Systems](01-principles/1.2.6-multi-region-active-active.md) |
-| 1.2.7 | [The Master HLD System Design Interview Framework](01-principles/1.2.7-hld-interview-playbook.md) |
+| 1.1 | [CAP Theorem](01-principles/1.1-cap-theorem.md) |
+| 1.2 | [Latency, Throughput, and Scaling](01-principles/1.2-latency-throughput-scale.md) |
+| 1.3 | [Availability and Reliability](01-principles/1.3-availability-reliability.md) |
+| 1.4 | [Data Consistency Models](01-principles/1.4-data-consistency-models.md) |
+| 1.5 | [Back-of-the-Envelope Calculations](01-principles/1.5-back-of-envelope-calculations.md) |
+| 1.6 | [Failure Modes and Fault Tolerance](01-principles/1.6-failure-modes-fault-tolerance.md) |
+| 1.7 | [Idempotency](01-principles/1.7-idempotency.md) |
+| 1.8 | [Data Partitioning and Sharding](01-principles/1.8-data-partitioning-sharding.md) |
+| 1.9 | [Replication Strategies](01-principles/1.9-replication-strategies.md) |
+| 1.10 | [Message Delivery Guarantees](01-principles/1.10-message-delivery-guarantees.md) |
+| 1.11 | [PACELC Theorem & Consensus Mechanics](01-principles/1.11-pacelc-theorem-consensus.md) |
+| 1.12 | [System Architecture Styles](01-principles/1.12-system-architecture-styles.md) |
+| 1.13 | [Networking Components](01-principles/1.13-networking-components.md) |
+| 1.14 | [API Gateway and Service Mesh](01-principles/1.14-api-gateway-servicemesh.md) |
+| 1.15 | [Service Discovery](01-principles/1.15-service-discovery.md) |
+| 1.16 | [Multi-Region Active-Active Systems](01-principles/1.16-multi-region-active-active.md) |
+| 1.17 | [High-Level Design Interview Playbook](01-principles/1.17-hld-interview-playbook.md) |
 
 ## Category 2: Components Deep Dive (Folder: [02-components](./02-components))
 
@@ -308,7 +307,7 @@ follow these guidelines:
 1. **Clarity and Depth:** Content must maintain the project's goal: providing **intuitive**, easy-to-understand
    definitions while retaining technical **depth**.
 2. **Naming Convention:** All new topic files must be placed in the correct category folder (e.g., 01-principles/,
-   02-components/) and follow the format: `[ID]-[short-name].md` (e.g., `1.2.1-architecture-styles.md`).
+   02-components/) and follow the format: `[ID]-[short-name].md` (e.g., `1.12-system-architecture-styles.md`).
 
 ### Template for Adding a New Concept Topic (Category 1 or 2)
 

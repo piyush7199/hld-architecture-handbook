@@ -832,9 +832,9 @@ The Snowflake algorithm is the **gold standard** for distributed ID generation i
 
 - **[2.5.2 Consensus Algorithms](../../02-components/2.5-algorithms/2.5.2-consensus-algorithms.md)** - Coordination
   patterns for distributed systems
-- **[1.1.2 Latency, Throughput, and Scale](../../01-principles/1.1.2-latency-throughput-scale.md)** - Performance
+- **[1.2 Latency, Throughput, and Scale](../../01-principles/1.2-latency-throughput-scale.md)** - Performance
   fundamentals
-- **[1.1.6 Failure Modes and Fault Tolerance](../../01-principles/1.1.6-failure-modes-fault-tolerance.md)** - High
+- **[1.6 Failure Modes and Fault Tolerance](../../01-principles/1.6-failure-modes-fault-tolerance.md)** - High
   availability patterns
 - **[2.2.2 Consistent Hashing](../../02-components/2.2-caching/2.2.2-consistent-hashing.md)** - Distributed system
   partitioning

@@ -1478,7 +1478,7 @@ Collaborative editing during video call.
 - *
   *[2.3.4 Distributed Transactions and Idempotency](../../02-components/2.3-messaging-streaming/2.3.4-distributed-transactions-and-idempotency.md)
   ** - Ensuring exactly-once processing
-- **[1.1.4 Data Consistency Models](../../01-principles/1.1.4-data-consistency-models.md)** - Strong vs eventual
+- **[1.4 Data Consistency Models](../../01-principles/1.4-data-consistency-models.md)** - Strong vs eventual
   consistency
 - **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Sharding strategies
 

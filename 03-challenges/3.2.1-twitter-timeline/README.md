@@ -849,8 +849,8 @@ Does not scale for celebrity users. When @Cristiano posts, fanning out to 500M f
 
 ### Related System Design Components
 
-- **[1.1.1 CAP Theorem](../../01-principles/1.1.1-cap-theorem.md)** - Understanding consistency trade-offs
-- **[1.1.4 Data Consistency Models](../../01-principles/1.1.4-data-consistency-models.md)** - ACID vs BASE
+- **[1.1 CAP Theorem](../../01-principles/1.1-cap-theorem.md)** - Understanding consistency trade-offs
+- **[1.4 Data Consistency Models](../../01-principles/1.4-data-consistency-models.md)** - ACID vs BASE
 - **[2.3.1 Asynchronous Communication](../../02-components/2.3-messaging-streaming/2.3.1-asynchronous-communication.md)** - Kafka, queues,
   pub/sub patterns
 - **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Partitions, consumer groups, offset

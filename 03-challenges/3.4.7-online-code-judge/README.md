@@ -1537,7 +1537,7 @@ Cannot trust client for competitive programming (cheating too easy). Need server
   ** - Queue-based architecture
 - **[2.3.2 Kafka Deep Dive](../../02-components/2.3-messaging-streaming/2.3.2-kafka-deep-dive.md)** - Submission queue
   implementation
-- **[1.1.2 Latency, Throughput, Scale](../../01-principles/1.1.2-latency-throughput-scale.md)** - Scaling strategies
+- **[1.2 Latency, Throughput, Scale](../../01-principles/1.2-latency-throughput-scale.md)** - Scaling strategies
 - **[2.4.1 Security Fundamentals](../../02-components/2.4-security-observability/2.4.1-security-fundamentals.md)** -
   Security principles, sandboxing
 - **[2.1.4 Database Scaling](../../02-components/2.1-databases/2.1.4-database-scaling.md)** - Database sharding strategies
